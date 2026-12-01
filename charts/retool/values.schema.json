@@ -365,7 +365,7 @@
       }
     },
     "extraConfigMapMounts": {
-      "description": "ConfigMaps to mount into the Retool containers. Each item needs `name`, `configMap` and `mountPath`, and optionally `subPath`.",
+      "description": "ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead.",
       "type": [
         "array",
         "object",
@@ -597,6 +597,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "host": {
@@ -612,6 +613,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "path": {
@@ -624,6 +626,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "scheme": {
@@ -635,6 +638,7 @@
           "enum": [
             "HTTP",
             "HTTPS",
+            "",
             null
           ]
         },
@@ -644,6 +648,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         }
       }
@@ -905,6 +910,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "path": {
@@ -917,6 +923,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "scheme": {
@@ -928,6 +935,7 @@
           "enum": [
             "HTTP",
             "HTTPS",
+            "",
             null
           ]
         },
@@ -937,6 +945,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "timeoutSeconds": {
@@ -945,6 +954,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         }
       }
@@ -966,6 +976,7 @@
         "integer",
         "string"
       ],
+      "minimum": 0,
       "pattern": "^[0-9]+$"
     },
     "securityContext": {
@@ -988,6 +999,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "runAsUser": {
@@ -996,6 +1008,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         }
       }
@@ -1153,6 +1166,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "host": {
@@ -1168,6 +1182,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "path": {
@@ -1180,6 +1195,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "scheme": {
@@ -1191,6 +1207,7 @@
           "enum": [
             "HTTP",
             "HTTPS",
+            "",
             null
           ]
         },
@@ -1200,6 +1217,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "timeoutSeconds": {
@@ -1208,6 +1226,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         }
       }

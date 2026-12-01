@@ -261,6 +261,17 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_rejected("readinessProbe.periodSeconds", "--set-string", "readinessProbe.periodSeconds=-1")
         self.assert_rejected("startupProbe.failureThreshold", "--set-json", "startupProbe.failureThreshold=1.5")
 
+    def test_empty_probe_scheme_is_accepted(self):
+        # Templates omit an empty scheme, so Kubernetes uses HTTP.
+        self.assert_accepted(
+            "--set", "livenessProbe.scheme=",
+            "--set", "readinessProbe.scheme=",
+            "--set", "startupProbe.scheme=",
+        )
+
+    def test_negative_integer_probe_number_is_rejected(self):
+        self.assert_rejected("livenessProbe.periodSeconds", "--set-json", "livenessProbe.periodSeconds=-1")
+
     def test_probe_scheme_rejects_unknown_scheme(self):
         self.assert_rejected("livenessProbe.scheme", "--set", "livenessProbe.scheme=TCP")
         self.assert_rejected("startupProbe.scheme", "--set", "startupProbe.scheme=http")

@@ -184,7 +184,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | securityContext.runAsUser | int | `1000` | User ID the containers run as. |
 | securityContext.fsGroup | int | `2000` | Group ID that owns mounted volumes. |
 | securityContext.extraSecurityContext | object | `{}` | Additional pod security context fields for the main Retool pods except the dbconnector, in Kubernetes `PodSecurityContext` form. Applied when `enabled` is true. |
-| extraConfigMapMounts | list | `[]` | ConfigMaps to mount into the Retool containers. Each item needs `name`, `configMap` and `mountPath`, and optionally `subPath`. |
+| extraConfigMapMounts | list | `[]` | ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead. |
 | initContainers | object | `{}` | Init containers for the Retool pods, as a map of container name to container spec. |
 | extraManifests | list | `[]` | Extra Kubernetes manifests to deploy with the chart. Each is rendered with `tpl`, so it can use template expressions. |
 | securityGroupPolicy.enabled | bool | `false` | Create an AWS SecurityGroupPolicy for Retool pods (EKS security groups for pods). |

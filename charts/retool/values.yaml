@@ -485,20 +485,20 @@ livenessProbe:
   # -- (string) Host the probe connects to. On IPv6-primary or dual-stack clusters, set `127.0.0.1` so the kubelet probes the IPv4 loopback; some services (e.g. the code executor) listen on IPv4 only.
   # @default -- the Pod IP
   host:
-  # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+  # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
   # -- (string) Scheme the probe uses.
   # @default -- `HTTP`
   scheme:
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds after container start before the first probe.
   initialDelaySeconds: 30
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds before the probe times out.
   timeoutSeconds: 10
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds between probes. Only the backend uses it; the other pods use the Kubernetes default.
   periodSeconds: 10
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Consecutive failures before the container is restarted.
   failureThreshold: 3
 
@@ -514,20 +514,20 @@ readinessProbe:
   # -- (string) Host the probe connects to. See `livenessProbe.host`.
   # @default -- the Pod IP
   host:
-  # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+  # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
   # -- (string) Scheme the probe uses.
   # @default -- `HTTP`
   scheme:
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds after container start before the first probe.
   initialDelaySeconds: 30
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds before the probe times out.
   timeoutSeconds: 10
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds between probes.
   periodSeconds: 10
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Consecutive successes before the pod is marked ready.
   successThreshold: 5
 
@@ -549,23 +549,23 @@ startupProbe:
   # -- (string) Host the probe connects to. See `livenessProbe.host`.
   # @default -- the Pod IP
   host:
-  # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+  # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
   # -- (string) Scheme the probe uses.
   # @default -- `HTTP`
   scheme:
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds after container start before the first probe.
   initialDelaySeconds: 0
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds before the probe times out.
   timeoutSeconds: 10
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds between probes.
   periodSeconds: 10
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Consecutive successes before the probe passes.
   successThreshold: 1
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Consecutive failures before the container is restarted. With the defaults, the backend has 5 minutes to start. `0` uses the Kubernetes default.
   failureThreshold: 30
 
@@ -663,7 +663,7 @@ nodeSelector:
 # -- Annotations added to the Retool pods.
 podAnnotations: {}
 
-# @schema type: [integer, string]; pattern: ^[0-9]+$
+# @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
 # -- Number of old ReplicaSets to keep for rollbacks.
 revisionHistoryLimit: 3
 
@@ -2309,10 +2309,10 @@ securityContext:
   # @schema type: boolean
   # -- Set a pod security context with `runAsUser` and `fsGroup` on the main Retool pods. The code executor, JS executor, agent sandbox and telemetry pods set their own.
   enabled: false
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- User ID the containers run as.
   runAsUser: 1000
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Group ID that owns mounted volumes.
   fsGroup: 2000
   # See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#podsecuritycontext-v1-core
@@ -2321,14 +2321,8 @@ securityContext:
   # -- Additional pod security context fields for the main Retool pods except the dbconnector, in Kubernetes `PodSecurityContext` form. Applied when `enabled` is true.
   extraSecurityContext: {}
 
-# Example:
-#   extraConfigMapMounts:
-#     - name: ca-bundle
-#       configMap: my-ca-bundle
-#       mountPath: /etc/ssl/certs/my-ca.pem
-#       subPath: ca.pem
 # @schema type: [array, object, null]
-# -- (list) ConfigMaps to mount into the Retool containers. Each item needs `name`, `configMap` and `mountPath`, and optionally `subPath`.
+# -- (list) ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead.
 extraConfigMapMounts: []
 
 # A list also works, but its containers are named by index ("0", "1", ...).
