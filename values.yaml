@@ -775,10 +775,10 @@ workflows:
   # subchart. If you need to scale Temporal, reach out to us for guidance: the bottleneck is
   # more likely the database or `workflows.worker.replicaCount`.
   worker:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Number of workflow worker pods.
     replicaCount: 1
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Maximum size of the connection pool workflow workers use for resource queries.
     postgresPoolMaxSize: 100
 
@@ -790,27 +790,27 @@ workflows:
       # @schema type: string
       # -- HTTP path the workflow worker startup probe requests.
       path: /api/checkHealth
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds to wait before the first workflow worker startup probe.
       initialDelaySeconds: 0
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds after which a workflow worker startup probe times out.
       timeoutSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds between workflow worker startup probes.
       periodSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive successes for the workflow worker startup probe to pass.
       successThreshold: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive failures after which the workflow worker container is restarted.
       failureThreshold: 30
 
   backend:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Number of workflow backend pods.
     replicaCount: 1
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Maximum size of the connection pool workflow backends use for resource queries.
     postgresPoolMaxSize: 100
 
@@ -840,27 +840,27 @@ workflows:
       # @schema type: [string, null]
       # -- (string) Host the workflow backend startup probe connects to. Empty uses the pod IP.
       host:
-      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
       # -- (string) Scheme of the workflow backend startup probe, `HTTP` or `HTTPS`.
       # @default -- `HTTP`
       scheme:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds to wait before the first workflow backend startup probe.
       initialDelaySeconds: 0
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds after which a workflow backend startup probe times out.
       timeoutSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds between workflow backend startup probes.
       periodSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive successes for the workflow backend startup probe to pass.
       successThreshold: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive failures after which the workflow backend container is restarted.
       failureThreshold: 30
 
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
   # -- (int) Query timeout in milliseconds for the workflow backend and worker pods. Empty uses `config.dbConnectorTimeout`.
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
@@ -1334,13 +1334,13 @@ codeExecutor:
     # @default -- `image.tag`
     tag: null
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Number of code executor pods.
   replicaCount: 1
 
   # 6 minutes for in-flight requests, plus a 30 second buffer like the backend's preStop
   # hook, plus 1 second.
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds the code executor gets to finish in-flight requests before it is killed.
   terminationGracePeriodSeconds: 391
 
@@ -1360,19 +1360,19 @@ codeExecutor:
     # @schema type: string
     # -- HTTP path the code executor startup probe requests.
     path: /api/checkHealth
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds to wait before the first code executor startup probe.
     initialDelaySeconds: 0
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds after which a code executor startup probe times out.
     timeoutSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between code executor startup probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive successes for the code executor startup probe to pass.
     successThreshold: 1
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive failures after which the code executor container is restarted.
     failureThreshold: 30
 
@@ -2348,7 +2348,7 @@ temporal:
   # @schema type: [string, null]
   # -- (string) Discoverable service name of the Temporal frontend service.
   host:
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
   # -- (int) Port of the Temporal frontend service.
   port:
   # @schema type: [string, null]

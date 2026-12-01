@@ -175,6 +175,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "resources": {
@@ -215,6 +216,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "initialDelaySeconds": {
@@ -223,6 +225,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "path": {
@@ -235,6 +238,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "successThreshold": {
@@ -243,6 +247,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "timeoutSeconds": {
@@ -251,6 +256,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }
@@ -261,6 +267,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "useSeccompProfile": {
@@ -2037,6 +2044,7 @@
             "string",
             "null"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "sslCert": {
@@ -2127,6 +2135,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "replicaCount": {
@@ -2135,6 +2144,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "resources": {
@@ -2167,6 +2177,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "host": {
@@ -2182,6 +2193,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "path": {
@@ -2194,6 +2206,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "scheme": {
@@ -2205,6 +2218,7 @@
                   "enum": [
                     "HTTP",
                     "HTTPS",
+                    "",
                     null
                   ]
                 },
@@ -2214,6 +2228,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "timeoutSeconds": {
@@ -2222,6 +2237,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
               }
@@ -2273,6 +2289,7 @@
             "string",
             "null"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "enabled": {
@@ -2317,6 +2334,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "replicaCount": {
@@ -2325,6 +2343,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "startupProbe": {
@@ -2343,6 +2362,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "initialDelaySeconds": {
@@ -2351,6 +2371,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "path": {
@@ -2363,6 +2384,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "successThreshold": {
@@ -2371,6 +2393,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "timeoutSeconds": {
@@ -2379,6 +2402,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
               }

@@ -422,6 +422,12 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_workflows_worker_replica_count_rejects_non_numeric(self):
         self.assert_rejected("workflows.worker.replicaCount", "--set", "workflows.worker.replicaCount=two")
 
+    def test_workflows_negative_integer_replica_count_is_rejected(self):
+        self.assert_rejected("workflows.worker.replicaCount", "--set-json", "workflows.worker.replicaCount=-1")
+
+    def test_workflows_empty_startup_probe_scheme_is_accepted(self):
+        self.assert_accepted("--set", "workflows.backend.startupProbe.scheme=")
+
     def test_workflows_backend_replica_count_rejects_non_numeric(self):
         self.assert_rejected("workflows.backend.replicaCount", "--set", "workflows.backend.replicaCount=two")
 
