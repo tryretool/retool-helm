@@ -4819,6 +4819,7 @@
               "description": "Telemetry image tag.",
               "type": [
                 "string",
+                "number",
                 "null"
               ]
             }

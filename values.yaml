@@ -3262,7 +3262,7 @@ telemetry:
     # -- Telemetry image repository.
     repository: "tryretool/telemetry"
 
-    # @schema type: [string, null]
+    # @schema type: [string, number, null]
     # -- (string) Telemetry image tag.
     # @default -- `image.tag`
     tag:

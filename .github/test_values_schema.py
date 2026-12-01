@@ -787,8 +787,9 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_telemetry_inputs_reject_non_string_items(self):
         self.assert_rejected("telemetry.sendToRetool.inputs", "--set-json", "telemetry.sendToRetool.inputs=[1]")
 
-    def test_telemetry_image_tag_rejects_a_number(self):
-        self.assert_rejected("telemetry.image.tag", "--set-json", "telemetry.image.tag=4")
+    def test_telemetry_image_tag_accepts_a_number(self):
+        # Rendered inside a quoted image name, so `4` gives `tryretool/telemetry:4`.
+        self.assert_accepted("--set", "telemetry.enabled=true", "--set-json", "telemetry.image.tag=4")
 
     def test_telemetry_custom_vector_config_rejects_a_string(self):
         self.assert_rejected("telemetry.customVectorConfig", "--set", "telemetry.customVectorConfig=sinks")
