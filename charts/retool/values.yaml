@@ -1121,10 +1121,9 @@ multiplayer:
 #
 # The chart injects the token into both MCP and the backend. Choose how public
 # MCP requests are routed with mcp.routing.mode below.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 mcp:
-  # Set to true to deploy the MCP server.
+  # @schema type: boolean
+  # -- Deploy the MCP server.
   enabled: false
 
   # Optional public-ingress smoke test run by `helm test`. Set publicUrl to the
@@ -1141,113 +1140,186 @@ mcp:
   # Failed Jobs remain; successful Jobs are removed. Helm 4.2.0 may report a
   # log retrieval error with `helm test --logs` even after this Job succeeds.
   test:
+    # @schema type: [string, null]
+    # -- Public Retool origin checked by the `helm test` Job, e.g. `https://retool.example.com`. Empty adds no test hook.
     publicUrl: ""
-    # Use a Python 3 image with the standard library; image.pullSecrets apply.
+    # @schema type: string
+    # -- Image for the `helm test` Job. It needs Python 3 with the standard library; `image.pullSecrets` apply.
     image: python:3.12-alpine
+    # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
+    # -- Image pull policy for the `helm test` Job.
     imagePullPolicy: IfNotPresent
 
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Number of MCP server replicas.
   replicaCount: 1
 
+  # @schema type: object
+  # -- Annotations added to MCP server pods.
   annotations: {}
 
+  # @schema type: object
+  # -- Labels added to MCP server pods.
   labels: {}
 
   startupProbe:
+    # @schema type: boolean
+    # -- Enable the MCP server startup probe.
     enabled: true
+    # @schema type: string
+    # -- HTTP path the probe requests.
     path: /healthcheck
+    # @schema type: [string, null]
+    # -- (string) Host the probe connects to.
+    # @default -- the Pod IP
+    host:
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+    # -- (string) Scheme the probe uses.
+    # @default -- `HTTP`
+    scheme:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds before the probe times out.
     timeoutSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds between probes.
     periodSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive successes before the probe passes.
     successThreshold: 1
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+    # -- Consecutive failures before the container is restarted. With the defaults, the MCP server has 3 minutes to start.
     failureThreshold: 18
 
-  # Additional MCP environment variables, including valueFrom entries.
-  # Use for settings not exposed under mcp.config.
+  # Example:
+  #   environmentVariables:
+  #     - name: OAUTH_INTROSPECTION_AUTH_TOKEN
+  #       valueFrom:
+  #         secretKeyRef:
+  #           name: retool-mcp-oauth
+  #           key: token
+  # @schema type: array
+  # -- Extra environment variables for the MCP server, including `valueFrom` entries. Use for settings not exposed under `mcp.config`.
   environmentVariables: []
 
-  # MCP settings translated to environment variables. RETOOL_BACKEND_URL
-  # defaults to http://<fullname>:<service.externalPort>. Other unset settings
-  # use the MCP runtime defaults:
-  #   maxTransportSessions: 1000
-  #   sessionIdleTimeoutMs: 3600000 (1 hour)
-  #   sessionSweepIntervalMs: 60000 (1 minute)
-  #   sessionGaugeEmitIntervalMs: 30000 (30 seconds)
-  config: {}
-  # Example overrides:
-  # config:
-  #   # Internal URL used by the MCP server to call the Retool backend.
-  #   # Defaults to the release's internal Retool service when unset.
-  #   retoolBackendUrl:
-  #
-  #   # Optional override for MCP git-server API calls. When unset:
-  #   #   - If rr.gitServer.separate.enabled is true, the chart automatically
-  #   #     sets RETOOL_GIT_SERVER_URL to the split git-server Service URL.
-  #   #   - If rr.gitServer.separate.enabled is false, MCP automatically uses
-  #   #     retoolBackendUrl.
-  #   retoolGitServerUrl:
-  #
-  #   # Public Retool origin for client-facing upload URLs when the request Host
-  #   # header is insufficient. Do not include /mcp.
-  #   mcpServiceExternalUrl:
-  #
-  #   # Deprecated alias for mcpServiceExternalUrl.
-  #   retoolUrl:
-  #
-  #   # Public Retool host serving OAuth metadata and /api/oauth2/*. Defaults to
-  #   # env.BASE_DOMAIN and is usually the Retool application host, not an
-  #   # oauth.* subdomain. URL-shaped values are accepted with the scheme removed.
-  #   oauthMainDomain:
-  #
-  #   # Secret containing the OAuth introspection token shared by MCP and the
-  #   # backend. When chart-owned secrets are enabled, omitting this generates a
-  #   # token. If the token is instead set through mcp.environmentVariables, set
-  #   # the same backend value through top-level env, environmentVariables, or
-  #   # environmentSecrets.
-  #   oauthIntrospectionAuthTokenSecretName:
-  #   oauthIntrospectionAuthTokenSecretKey: oauthIntrospectionAuthToken
-  #
-  #   # Literal token for development only; prefer the secret-backed setting.
-  #   oauthIntrospectionAuthToken:
-  #
-  #   # Secret containing the private key used to sign agent sandbox requests.
-  #   # Defaults to the rr.agentSandbox external Secret and jwt-private-key key.
-  #   agentSandboxJwtPrivateKeySecretName:
-  #   agentSandboxJwtPrivateKeySecretKey: jwt-private-key
-  #
-  #   # Literal private key for development only. Defaults to
-  #   # rr.agentSandbox.jwtPrivateKey when the agent sandbox is enabled.
-  #   agentSandboxJwtPrivateKey:
-  #
-  #   # Node.js options for the MCP server process.
-  #   nodeOptions: --max_old_space_size=1024
-  #
-  #   # Restrict the enabled toolsets. All available toolsets are enabled when unset.
-  #   enabledToolsets:
-  #     - apps
-  #     - resources
-  #   # Maximum concurrent transport sessions.
-  #   maxTransportSessions: 1000
-  #   sessionIdleTimeoutMs: 1800000
-  #   sessionSweepIntervalMs: 60000
-  #   sessionGaugeEmitIntervalMs: 30000
+  # MCP settings translated to environment variables. Unset settings use the
+  # MCP runtime defaults. These session settings are read only when set, so
+  # they are not listed below; add them under config to override the runtime
+  # default:
+  #   maxTransportSessions: 1000          # maximum concurrent transport sessions
+  #   sessionIdleTimeoutMs: 3600000       # 1 hour
+  #   sessionSweepIntervalMs: 60000       # 1 minute
+  #   sessionGaugeEmitIntervalMs: 30000   # 30 seconds
+  # @schema type: [object, null]
+  # -- MCP server settings, translated to environment variables. Also accepts `maxTransportSessions`, `sessionIdleTimeoutMs`, `sessionSweepIntervalMs` and `sessionGaugeEmitIntervalMs`; the MCP server's defaults apply when they are unset.
+  # @default -- all settings unset
+  config:
+    # @schema type: [string, null]
+    # -- (string) Internal URL the MCP server uses to call the Retool backend.
+    # @default -- the release's internal Retool Service, `http://<fullname>.<namespace>.svc.<clusterDomain>:<service.externalPort>`
+    retoolBackendUrl:
 
-  # MCP pod resources. The server does not horizontally scale yet, so its
-  # default memory limit is higher than multiplayer's.
+    # When unset and rr.gitServer.separate.enabled is true, the chart points MCP
+    # at the split git-server Service. When unset and the git server is not
+    # split out, MCP uses retoolBackendUrl.
+    # @schema type: [string, null]
+    # -- (string) URL the MCP server uses for git-server API calls.
+    # @default -- the split git-server Service when `rr.gitServer.separate.enabled` is true, otherwise `retoolBackendUrl`
+    retoolGitServerUrl:
+
+    # @schema type: [string, null]
+    # -- (string) Public Retool origin for client-facing upload URLs, used when the request Host header is insufficient. Do not include `/mcp`. Without a scheme, `https://` is assumed.
+    mcpServiceExternalUrl:
+
+    # @schema type: [string, null]
+    # -- (string) Deprecated alias for `mcpServiceExternalUrl`.
+    retoolUrl:
+
+    # Usually the Retool application host, not an oauth.* subdomain.
+    # @schema type: [string, null]
+    # -- (string) Public Retool host serving OAuth metadata and `/api/oauth2/*`. URL-shaped values are accepted with the scheme removed.
+    # @default -- `env.BASE_DOMAIN`
+    oauthMainDomain:
+
+    # When chart-owned secrets are enabled, omitting this generates a token. If
+    # the token is instead set through mcp.environmentVariables, set the same
+    # backend value through top-level env, environmentVariables, or
+    # environmentSecrets.
+    # @schema type: [string, null]
+    # -- (string) Name of an existing Secret holding the OAuth introspection token shared by the MCP server and the backend.
+    # @default -- a token generated in the chart's Secret, when chart-owned secrets are enabled
+    oauthIntrospectionAuthTokenSecretName:
+    # @schema type: [string, null]
+    # -- (string) Key in `oauthIntrospectionAuthTokenSecretName` holding the token.
+    # @default -- `oauthIntrospectionAuthToken`
+    oauthIntrospectionAuthTokenSecretKey:
+
+    # @schema type: [string, null]
+    # -- (string) Literal OAuth introspection token, for development only. Prefer `oauthIntrospectionAuthTokenSecretName`.
+    oauthIntrospectionAuthToken:
+
+    # @schema type: [string, null]
+    # -- (string) Name of an existing Secret holding the private key used to sign agent sandbox requests.
+    # @default -- `rr.agentSandbox.externalSecret.name` when the agent sandbox is enabled
+    agentSandboxJwtPrivateKeySecretName:
+    # @schema type: [string, null]
+    # -- (string) Key in `agentSandboxJwtPrivateKeySecretName` holding the private key.
+    # @default -- `jwt-private-key`
+    agentSandboxJwtPrivateKeySecretKey:
+
+    # @schema type: [string, null]
+    # -- (string) Literal agent sandbox private key, for development only. Prefer `agentSandboxJwtPrivateKeySecretName`.
+    # @default -- `rr.agentSandbox.jwtPrivateKey` when the agent sandbox is enabled
+    agentSandboxJwtPrivateKey:
+
+    # @schema type: [string, null]
+    # -- (string) Node.js options for the MCP server process, e.g. `--max_old_space_size=1024`.
+    nodeOptions:
+
+    # Example:
+    #   enabledToolsets:
+    #     - apps
+    #     - resources
+    # @schema type: [array, null]
+    # -- (list) Toolsets the MCP server enables.
+    # @default -- all available toolsets
+    enabledToolsets:
+
+  # The server does not horizontally scale yet, so its default memory limit is
+  # higher than multiplayer's.
+  # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+  # -- Resources for the MCP server.
   resources:
+    # @schema hidden
     requests:
       cpu: "200m"
       memory: "256Mi"
+    # @schema hidden
     limits:
       memory: "4096Mi"
 
   # Backend API Service for OAuth authorization-server discovery in direct mode.
   backendMetadata:
     service:
+      # @schema type: boolean
+      # -- Create the backend API Service used for OAuth authorization-server discovery in `direct` routing mode.
       enabled: true
+      # @schema type: [string, null]
+      # -- Name of the backend API Service port.
       portName: http-api
+      # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+      # -- Backend API Service port.
       externalPort: 3001
+      # @schema type: [integer, string, null]
+      # -- Container port number or name the backend API Service targets.
       internalPort: 3001
+      # @schema type: [object, null]
+      # -- Annotations added to the backend API Service.
       annotations: {}
+      # @schema type: [object, null]
+      # -- Labels added to the backend API Service.
       labels: {}
 
   routing:
@@ -1276,6 +1348,8 @@ mcp:
     # to load new defaults while keeping saved overrides. Plain --reuse-values
     # can retain old chart defaults. If your Helm lacks that flag, use -f with
     # your values file instead.
+    # @schema type: string
+    # -- How public MCP and OAuth discovery requests are routed: `direct` (dedicated routes, works with every Retool version) or `backendRelay` (through the main Retool Service, Retool 4.0.7+).
     mode: direct
 
   ingress:
@@ -1284,7 +1358,18 @@ mcp:
     # backendRelay is invalid; remove an older true override when switching.
     # ingress-nginx with strict path validation rejects dots in Exact and
     # Prefix paths, so the /.well-known paths use ImplementationSpecific.
+    # The chart itself rejects anything but true, false or null, with a clearer
+    # message than the schema would give.
+    # @schema type: [boolean, null, string, number, object, array]
+    # -- (bool) Add the MCP paths to the chart's Ingress. Empty adds them in `direct` mode only; `false` leaves them to an external Ingress; `true` conflicts with `backendRelay`.
+    # @default -- added in `direct` mode
     enabled: null
+    # Each entry has a path and an optional pathType (default
+    # ImplementationSpecific), port, and target (mcp, the default, or
+    # backendInternal for the backend API Service). port defaults to the target
+    # Service's externalPort.
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", "", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
+    # -- MCP paths added to the chart's Ingress in `direct` mode.
     paths:
       - path: /.well-known/oauth-authorization-server
         pathType: ImplementationSpecific
@@ -1299,7 +1384,18 @@ mcp:
     # null adds these rules to the chart's HTTPRoute only in direct mode when
     # MCP is enabled. Set false if an external HTTPRoute supplies them. true
     # with backendRelay is invalid; remove an older true override when switching.
+    # The chart itself rejects anything but true, false or null, with a clearer
+    # message than the schema would give.
+    # @schema type: [boolean, null, string, number, object, array]
+    # -- (bool) Add the MCP rules to the chart's HTTPRoute. Empty adds them in `direct` mode only; `false` leaves them to an external HTTPRoute; `true` conflicts with `backendRelay`.
+    # @default -- added in `direct` mode
     enabled: null
+    # Each entry has a path and an optional pathType (default PathPrefix, or
+    # Exact for backendInternal), port, and target (mcp, the default, or
+    # backendInternal for the backend API Service). port defaults to the target
+    # Service's externalPort.
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", "", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
+    # -- MCP rules added to the chart's HTTPRoute in `direct` mode.
     rules:
       - path: /.well-known/oauth-authorization-server
         pathType: Exact
@@ -1309,9 +1405,17 @@ mcp:
       - path: /mcp
 
   service:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+    # -- MCP Service port.
     externalPort: 4010
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+    # -- Container port the MCP server listens on and the Service targets.
     internalPort: 4010
+    # @schema type: [object, null]
+    # -- Annotations added to the MCP Service.
     annotations: {}
+    # @schema type: [object, null]
+    # -- Labels added to the MCP Service.
     labels: {}
 
 codeExecutor:

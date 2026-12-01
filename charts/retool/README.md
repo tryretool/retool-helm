@@ -264,6 +264,53 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | multiplayer.service.internalPort | int | `3001` | Port on the multiplayer pods the Service targets, as a number or a port name. |
 | multiplayer.service.annotations | object | `{}` | Extra annotations for the multiplayer Service. |
 | multiplayer.service.labels | object | `{}` | Extra labels for the multiplayer Service. |
+| mcp.enabled | bool | `false` | Deploy the MCP server. |
+| mcp.test.publicUrl | string | `""` | Public Retool origin checked by the `helm test` Job, e.g. `https://retool.example.com`. Empty adds no test hook. |
+| mcp.test.image | string | `"python:3.12-alpine"` | Image for the `helm test` Job. It needs Python 3 with the standard library; `image.pullSecrets` apply. |
+| mcp.test.imagePullPolicy | string | `"IfNotPresent"` | Image pull policy for the `helm test` Job. |
+| mcp.replicaCount | int | `1` | Number of MCP server replicas. |
+| mcp.annotations | object | `{}` | Annotations added to MCP server pods. |
+| mcp.labels | object | `{}` | Labels added to MCP server pods. |
+| mcp.startupProbe.enabled | bool | `true` | Enable the MCP server startup probe. |
+| mcp.startupProbe.path | string | `"/healthcheck"` | HTTP path the probe requests. |
+| mcp.startupProbe.host | string | the Pod IP | Host the probe connects to. |
+| mcp.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| mcp.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| mcp.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| mcp.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| mcp.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| mcp.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. With the defaults, the MCP server has 3 minutes to start. |
+| mcp.environmentVariables | list | `[]` | Extra environment variables for the MCP server, including `valueFrom` entries. Use for settings not exposed under `mcp.config`. |
+| mcp.config | object | all settings unset | MCP server settings, translated to environment variables. Also accepts `maxTransportSessions`, `sessionIdleTimeoutMs`, `sessionSweepIntervalMs` and `sessionGaugeEmitIntervalMs`; the MCP server's defaults apply when they are unset. |
+| mcp.config.retoolBackendUrl | string | the release's internal Retool Service, `http://<fullname>.<namespace>.svc.<clusterDomain>:<service.externalPort>` | Internal URL the MCP server uses to call the Retool backend. |
+| mcp.config.retoolGitServerUrl | string | the split git-server Service when `rr.gitServer.separate.enabled` is true, otherwise `retoolBackendUrl` | URL the MCP server uses for git-server API calls. |
+| mcp.config.mcpServiceExternalUrl | string | `nil` | Public Retool origin for client-facing upload URLs, used when the request Host header is insufficient. Do not include `/mcp`. Without a scheme, `https://` is assumed. |
+| mcp.config.retoolUrl | string | `nil` | Deprecated alias for `mcpServiceExternalUrl`. |
+| mcp.config.oauthMainDomain | string | `env.BASE_DOMAIN` | Public Retool host serving OAuth metadata and `/api/oauth2/*`. URL-shaped values are accepted with the scheme removed. |
+| mcp.config.oauthIntrospectionAuthTokenSecretName | string | a token generated in the chart's Secret, when chart-owned secrets are enabled | Name of an existing Secret holding the OAuth introspection token shared by the MCP server and the backend. |
+| mcp.config.oauthIntrospectionAuthTokenSecretKey | string | `oauthIntrospectionAuthToken` | Key in `oauthIntrospectionAuthTokenSecretName` holding the token. |
+| mcp.config.oauthIntrospectionAuthToken | string | `nil` | Literal OAuth introspection token, for development only. Prefer `oauthIntrospectionAuthTokenSecretName`. |
+| mcp.config.agentSandboxJwtPrivateKeySecretName | string | `rr.agentSandbox.externalSecret.name` when the agent sandbox is enabled | Name of an existing Secret holding the private key used to sign agent sandbox requests. |
+| mcp.config.agentSandboxJwtPrivateKeySecretKey | string | `jwt-private-key` | Key in `agentSandboxJwtPrivateKeySecretName` holding the private key. |
+| mcp.config.agentSandboxJwtPrivateKey | string | `rr.agentSandbox.jwtPrivateKey` when the agent sandbox is enabled | Literal agent sandbox private key, for development only. Prefer `agentSandboxJwtPrivateKeySecretName`. |
+| mcp.config.nodeOptions | string | `nil` | Node.js options for the MCP server process, e.g. `--max_old_space_size=1024`. |
+| mcp.config.enabledToolsets | list | all available toolsets | Toolsets the MCP server enables. |
+| mcp.resources | object | `{"limits":{"memory":"4096Mi"},"requests":{"cpu":"200m","memory":"256Mi"}}` | Resources for the MCP server. |
+| mcp.backendMetadata.service.enabled | bool | `true` | Create the backend API Service used for OAuth authorization-server discovery in `direct` routing mode. |
+| mcp.backendMetadata.service.portName | string | `"http-api"` | Name of the backend API Service port. |
+| mcp.backendMetadata.service.externalPort | int | `3001` | Backend API Service port. |
+| mcp.backendMetadata.service.internalPort | int | `3001` | Container port number or name the backend API Service targets. |
+| mcp.backendMetadata.service.annotations | object | `{}` | Annotations added to the backend API Service. |
+| mcp.backendMetadata.service.labels | object | `{}` | Labels added to the backend API Service. |
+| mcp.routing.mode | string | `"direct"` | How public MCP and OAuth discovery requests are routed: `direct` (dedicated routes, works with every Retool version) or `backendRelay` (through the main Retool Service, Retool 4.0.7+). |
+| mcp.ingress.enabled | bool | added in `direct` mode | Add the MCP paths to the chart's Ingress. Empty adds them in `direct` mode only; `false` leaves them to an external Ingress; `true` conflicts with `backendRelay`. |
+| mcp.ingress.paths | list | `[{"path":"/.well-known/oauth-authorization-server","pathType":"ImplementationSpecific","target":"backendInternal"},{"path":"/.well-known/oauth-protected-resource","pathType":"ImplementationSpecific"},{"path":"/mcp","pathType":"Prefix"}]` | MCP paths added to the chart's Ingress in `direct` mode. |
+| mcp.httpRoute.enabled | bool | added in `direct` mode | Add the MCP rules to the chart's HTTPRoute. Empty adds them in `direct` mode only; `false` leaves them to an external HTTPRoute; `true` conflicts with `backendRelay`. |
+| mcp.httpRoute.rules | list | `[{"path":"/.well-known/oauth-authorization-server","pathType":"Exact","target":"backendInternal"},{"path":"/.well-known/oauth-protected-resource","pathType":"Exact"},{"path":"/mcp"}]` | MCP rules added to the chart's HTTPRoute in `direct` mode. |
+| mcp.service.externalPort | int | `4010` | MCP Service port. |
+| mcp.service.internalPort | int | `4010` | Container port the MCP server listens on and the Service targets. |
+| mcp.service.annotations | object | `{}` | Annotations added to the MCP Service. |
+| mcp.service.labels | object | `{}` | Labels added to the MCP Service. |
 | codeExecutor.enabled | bool | `workflows.enabled` | Deploy the code executor. Empty follows `workflows.enabled`; `true` deploys it also without workflows; `false` never deploys it, and fails while workflows are enabled. |
 | codeExecutor.image.repository | string | `"tryretool/code-executor-service"` | Code executor image repository. |
 | codeExecutor.image.tag | string | `image.tag` | Code executor image tag. Override only for a one-off or patched build. |

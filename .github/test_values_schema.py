@@ -509,6 +509,59 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-string", "retool-temporal-services-helm.enabled=false",
         )
 
+    # mcp
+
+    def test_mcp_negative_integers_are_rejected(self):
+        self.assert_rejected("mcp.replicaCount", "--set-json", "mcp.replicaCount=-1")
+        self.assert_rejected(
+            "mcp.ingress.paths",
+            "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","port":-1}]',
+        )
+
+    def test_empty_mcp_settings_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "mcp.service.externalPort=",
+            "--set", "mcp.service.internalPort=",
+            "--set", "mcp.startupProbe.failureThreshold=",
+            "--set", "mcp.test.imagePullPolicy=",
+            "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","pathType":""}]',
+            "--set-json", 'mcp.httpRoute.rules=[{"path":"/mcp","pathType":""}]',
+        )
+
+    def test_mcp_enabled_rejects_a_string(self):
+        # Tested with `if`, so the string "false" would deploy MCP.
+        self.assert_rejected("mcp.enabled", "--set-string", "mcp.enabled=false")
+
+    def test_mcp_test_hook_settings(self):
+        self.assert_accepted("--set-json", "mcp.test.publicUrl=null")
+        self.assert_rejected("mcp.test.imagePullPolicy", "--set", "mcp.test.imagePullPolicy=Sometimes")
+        self.assert_rejected("mcp.test.image", "--set-json", "mcp.test.image=123")
+
+    def test_mcp_replica_count_accepts_a_numeric_string(self):
+        self.assert_accepted("--set-string", "mcp.replicaCount=2")
+        self.assert_rejected("mcp.replicaCount", "--set", "mcp.replicaCount=two")
+
+    def test_mcp_environment_variables_must_be_a_list(self):
+        self.assert_accepted("--set-json", 'mcp.environmentVariables=[{"name":"FOO","value":"bar"}]')
+        self.assert_rejected("mcp.environmentVariables", "--set", "mcp.environmentVariables=FOO")
+
+    def test_mcp_route_flags_are_left_to_the_template(self):
+        # The template rejects anything but true, false or null with migration guidance.
+        self.assert_accepted("--set", "mcp.ingress.enabled=false", "--set", "mcp.httpRoute.enabled=false")
+        self.assert_accepted("--set-json", "mcp.ingress.enabled=null")
+
+    def test_mcp_ingress_paths(self):
+        self.assert_accepted("--set-json", 'mcp.ingress.paths=[{"path":"/mcp","pathType":"Prefix","port":"4010"}]')
+        self.assert_rejected("mcp.ingress.paths", "--set", "mcp.ingress.paths=/mcp")
+        self.assert_rejected("mcp.ingress.paths.0.pathType", "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","pathType":"PathPrefix"}]')
+        self.assert_rejected("mcp.ingress.paths.0.port", "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","port":"http"}]')
+
+    def test_mcp_http_route_rules(self):
+        self.assert_accepted("--set-json", 'mcp.httpRoute.rules=[{"path":"/mcp","pathType":"PathPrefix","port":4010}]')
+        self.assert_rejected("mcp.httpRoute.rules.0.pathType", "--set-json", 'mcp.httpRoute.rules=[{"path":"/mcp","pathType":"Prefix"}]')
+        self.assert_rejected("mcp.httpRoute.rules.0.path", "--set-json", 'mcp.httpRoute.rules=[{"path":1}]')
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
