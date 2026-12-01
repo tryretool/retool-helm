@@ -13,6 +13,326 @@
         "null"
       ]
     },
+    "agents": {
+      "type": "object",
+      "properties": {
+        "affinity": {
+          "description": "Affinity for agent and agent eval worker pods. `worker.affinity` and `evalWorker.affinity` take precedence.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "annotations": {
+          "description": "Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these.",
+          "type": "object"
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "environmentVariables": {
+              "description": "Extra environment variables for the worker containers only, in Kubernetes `EnvVar` form.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "nodeOptions": {
+              "description": "Node.js options for the worker processes, e.g. `--max_old_space_size=2048`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "otelCollector": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Send Temporal worker metrics to an OpenTelemetry Collector.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "endpoint": {
+                  "description": "Collector OTLP endpoint, e.g. `http://otel-collector.monitoring:4317`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "dbConnectorTimeout": {
+          "description": "Query timeout for agent and agent eval workers, in milliseconds.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "enabled": {
+          "description": "Deploy the agent and agent eval workers. Also turns on Workflows, which agents need.",
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "true",
+            "false"
+          ]
+        },
+        "evalWorker": {
+          "type": "object",
+          "properties": {
+            "affinity": {
+              "description": "Affinity for agent eval worker pods.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "annotations": {
+              "description": "Annotations added to agent eval worker pods, on top of `agents.annotations`.",
+              "type": "object"
+            },
+            "labels": {
+              "description": "Labels added to agent eval worker pods, on top of `agents.labels`.",
+              "type": "object"
+            },
+            "postgresPoolMaxSize": {
+              "description": "Maximum database connection pool size for agent eval workers.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "replicaCount": {
+              "description": "Number of agent eval worker replicas.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for agent eval worker pods.",
+                  "type": "object"
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "startupProbe": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Enable the agent eval worker startup probe.",
+                  "type": "boolean"
+                },
+                "failureThreshold": {
+                  "description": "Consecutive failures before the container is restarted.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "host": {
+                  "description": "Host the probe connects to. See `livenessProbe.host`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "initialDelaySeconds": {
+                  "description": "Seconds after container start before the first probe.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "path": {
+                  "description": "HTTP path the probe requests.",
+                  "type": "string"
+                },
+                "periodSeconds": {
+                  "description": "Seconds between probes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "scheme": {
+                  "description": "Scheme the probe uses.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "HTTP",
+                    "HTTPS",
+                    null
+                  ]
+                },
+                "successThreshold": {
+                  "description": "Consecutive successes before the probe passes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "timeoutSeconds": {
+                  "description": "Seconds before the probe times out.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          }
+        },
+        "labels": {
+          "description": "Labels added to agent and agent eval worker pods. `worker.labels` and `evalWorker.labels` add to or override these.",
+          "type": "object"
+        },
+        "worker": {
+          "type": "object",
+          "properties": {
+            "affinity": {
+              "description": "Affinity for agent worker pods.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "annotations": {
+              "description": "Annotations added to agent worker pods, on top of `agents.annotations`.",
+              "type": "object"
+            },
+            "labels": {
+              "description": "Labels added to agent worker pods, on top of `agents.labels`.",
+              "type": "object"
+            },
+            "postgresPoolMaxSize": {
+              "description": "Maximum database connection pool size for agent workers.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "replicaCount": {
+              "description": "Number of agent worker replicas.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for agent worker pods.",
+                  "type": "object"
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "startupProbe": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Enable the agent worker startup probe.",
+                  "type": "boolean"
+                },
+                "failureThreshold": {
+                  "description": "Consecutive failures before the container is restarted.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "host": {
+                  "description": "Host the probe connects to. See `livenessProbe.host`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "initialDelaySeconds": {
+                  "description": "Seconds after container start before the first probe.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "path": {
+                  "description": "HTTP path the probe requests.",
+                  "type": "string"
+                },
+                "periodSeconds": {
+                  "description": "Seconds between probes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "scheme": {
+                  "description": "Scheme the probe uses.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "HTTP",
+                    "HTTPS",
+                    null
+                  ]
+                },
+                "successThreshold": {
+                  "description": "Consecutive successes before the probe passes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "timeoutSeconds": {
+                  "description": "Seconds before the probe times out.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "backend": {
       "type": "object",
       "properties": {
@@ -2214,6 +2534,219 @@
         "enabled": {
           "description": "Deploy a new Temporal cluster alongside Retool for workflows. Incompatible with `temporal.enabled`.",
           "type": "boolean"
+        }
+      }
+    },
+    "retoolos": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these.",
+          "type": "object"
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "environmentVariables": {
+              "description": "Extra environment variables for the worker container only, in Kubernetes `EnvVar` form.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "nodeOptions": {
+              "description": "Node.js options for the worker process, e.g. `--max_old_space_size=2048`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "otelCollector": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Send Temporal worker metrics to an OpenTelemetry Collector.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "endpoint": {
+                  "description": "Collector OTLP endpoint, e.g. `http://otel-collector.monitoring:4317`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "dbConnectorTimeout": {
+          "description": "Query timeout for the RetoolOS worker, in milliseconds.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "enabled": {
+          "description": "Deploy the RetoolOS worker and enable RetoolOS search and Slack messaging.",
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "true",
+            "false"
+          ]
+        },
+        "labels": {
+          "description": "Labels added to RetoolOS worker pods. `worker.labels` adds to or overrides these.",
+          "type": "object"
+        },
+        "slack": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "description": "How Slack delivers events: `socket` (Socket Mode, outbound only) or `http` (public request URL).",
+              "type": "string",
+              "enum": [
+                "http",
+                "socket"
+              ]
+            },
+            "secretName": {
+              "description": "Name of an existing Secret in the release namespace holding the Slack app credentials. Don't combine with `RETOOLOS_SLACK_*` settings in `env`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "worker": {
+          "type": "object",
+          "properties": {
+            "affinity": {
+              "description": "Affinity for RetoolOS worker pods.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "annotations": {
+              "description": "Annotations added to RetoolOS worker pods, on top of `retoolos.annotations`.",
+              "type": "object"
+            },
+            "labels": {
+              "description": "Labels added to RetoolOS worker pods, on top of `retoolos.labels`.",
+              "type": "object"
+            },
+            "postgresPoolMaxSize": {
+              "description": "Maximum database connection pool size for the RetoolOS worker.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "replicaCount": {
+              "description": "Number of RetoolOS worker replicas.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for RetoolOS worker pods.",
+                  "type": "object"
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "startupProbe": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Enable the RetoolOS worker startup probe.",
+                  "type": "boolean"
+                },
+                "failureThreshold": {
+                  "description": "Consecutive failures before the container is restarted.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "host": {
+                  "description": "Host the probe connects to. See `livenessProbe.host`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "initialDelaySeconds": {
+                  "description": "Seconds after container start before the first probe.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "path": {
+                  "description": "HTTP path the probe requests.",
+                  "type": "string"
+                },
+                "periodSeconds": {
+                  "description": "Seconds between probes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "scheme": {
+                  "description": "Scheme the probe uses.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "HTTP",
+                    "HTTPS",
+                    null
+                  ]
+                },
+                "successThreshold": {
+                  "description": "Consecutive successes before the probe passes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "timeoutSeconds": {
+                  "description": "Seconds before the probe times out.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          }
         }
       }
     },

@@ -559,6 +559,70 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | rr.blobStorage.s3 | object | `nil` | S3 or S3-compatible bucket: `bucket`, `region`, `endpoint`, and `accessKeyId` with `secretAccessKey` or `secretAccessKeySecretName`/`secretAccessKeySecretKey` (default key `secret-access-key`). Omit the credentials to use the AWS default credential chain. |
 | rr.blobStorage.gcs | object | `nil` | Google Cloud Storage bucket: `bucket`, and `credentials` or `credentialsSecretName`/`credentialsSecretKey` (default key `credentials.json`). Omit the credentials to use Application Default Credentials. |
 | rr.blobStorage.azure | object | `nil` | Azure Blob Storage container: `container`, and `connectionString` or `connectionStringSecretName`/`connectionStringSecretKey` (default key `connection-string`). Set `accountUrl` instead to authenticate with a managed identity. |
+| agents.enabled | bool | `false` | Deploy the agent and agent eval workers. Also turns on Workflows, which agents need. |
+| agents.labels | object | `{}` | Labels added to agent and agent eval worker pods. `worker.labels` and `evalWorker.labels` add to or override these. |
+| agents.annotations | object | `{}` | Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these. |
+| agents.dbConnectorTimeout | int | `config.dbConnectorTimeout`, else `5400000` | Query timeout for agent and agent eval workers, in milliseconds. |
+| agents.affinity | object | top-level `affinity` | Affinity for agent and agent eval worker pods. `worker.affinity` and `evalWorker.affinity` take precedence. |
+| agents.config.nodeOptions | string | `--max_old_space_size=1024` | Node.js options for the worker processes, e.g. `--max_old_space_size=2048`. |
+| agents.config.otelCollector.enabled | bool | `false` | Send Temporal worker metrics to an OpenTelemetry Collector. |
+| agents.config.otelCollector.endpoint | string | port 4317 on the node's IP | Collector OTLP endpoint, e.g. `http://otel-collector.monitoring:4317`. |
+| agents.config.environmentVariables | list | `nil` | Extra environment variables for the worker containers only, in Kubernetes `EnvVar` form. |
+| agents.worker.replicaCount | int | `1` | Number of agent worker replicas. |
+| agents.worker.postgresPoolMaxSize | int | `100` | Maximum database connection pool size for agent workers. |
+| agents.worker.labels | object | `{}` | Labels added to agent worker pods, on top of `agents.labels`. |
+| agents.worker.annotations | object | `{}` | Annotations added to agent worker pods, on top of `agents.annotations`. |
+| agents.worker.affinity | object | `agents.affinity` | Affinity for agent worker pods. |
+| agents.worker.startupProbe.enabled | bool | `true` | Enable the agent worker startup probe. |
+| agents.worker.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| agents.worker.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| agents.worker.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| agents.worker.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| agents.worker.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| agents.worker.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| agents.worker.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| agents.worker.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. |
+| agents.worker.resources | object | `{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for agent worker pods. |
+| agents.evalWorker.replicaCount | int | `1` | Number of agent eval worker replicas. |
+| agents.evalWorker.postgresPoolMaxSize | int | `100` | Maximum database connection pool size for agent eval workers. |
+| agents.evalWorker.labels | object | `{}` | Labels added to agent eval worker pods, on top of `agents.labels`. |
+| agents.evalWorker.annotations | object | `{}` | Annotations added to agent eval worker pods, on top of `agents.annotations`. |
+| agents.evalWorker.affinity | object | `agents.affinity` | Affinity for agent eval worker pods. |
+| agents.evalWorker.startupProbe.enabled | bool | `true` | Enable the agent eval worker startup probe. |
+| agents.evalWorker.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| agents.evalWorker.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| agents.evalWorker.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| agents.evalWorker.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| agents.evalWorker.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| agents.evalWorker.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| agents.evalWorker.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| agents.evalWorker.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. |
+| agents.evalWorker.resources | object | `{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for agent eval worker pods. |
+| retoolos.enabled | bool | `false` | Deploy the RetoolOS worker and enable RetoolOS search and Slack messaging. |
+| retoolos.labels | object | `{}` | Labels added to RetoolOS worker pods. `worker.labels` adds to or overrides these. |
+| retoolos.annotations | object | `{}` | Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these. |
+| retoolos.dbConnectorTimeout | int | `config.dbConnectorTimeout`, else `5400000` | Query timeout for the RetoolOS worker, in milliseconds. |
+| retoolos.slack.mode | string | `"socket"` | How Slack delivers events: `socket` (Socket Mode, outbound only) or `http` (public request URL). |
+| retoolos.slack.secretName | string | `nil` | Name of an existing Secret in the release namespace holding the Slack app credentials. Don't combine with `RETOOLOS_SLACK_*` settings in `env`. |
+| retoolos.config.nodeOptions | string | `--max_old_space_size=1024` | Node.js options for the worker process, e.g. `--max_old_space_size=2048`. |
+| retoolos.config.otelCollector.enabled | bool | `false` | Send Temporal worker metrics to an OpenTelemetry Collector. |
+| retoolos.config.otelCollector.endpoint | string | port 4317 on the node's IP | Collector OTLP endpoint, e.g. `http://otel-collector.monitoring:4317`. |
+| retoolos.config.environmentVariables | list | `nil` | Extra environment variables for the worker container only, in Kubernetes `EnvVar` form. |
+| retoolos.worker.replicaCount | int | `1` | Number of RetoolOS worker replicas. |
+| retoolos.worker.postgresPoolMaxSize | int | `100` | Maximum database connection pool size for the RetoolOS worker. |
+| retoolos.worker.labels | object | `{}` | Labels added to RetoolOS worker pods, on top of `retoolos.labels`. |
+| retoolos.worker.annotations | object | `{}` | Annotations added to RetoolOS worker pods, on top of `retoolos.annotations`. |
+| retoolos.worker.affinity | object | top-level `affinity` | Affinity for RetoolOS worker pods. |
+| retoolos.worker.startupProbe.enabled | bool | `true` | Enable the RetoolOS worker startup probe. |
+| retoolos.worker.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| retoolos.worker.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| retoolos.worker.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| retoolos.worker.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| retoolos.worker.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| retoolos.worker.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| retoolos.worker.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| retoolos.worker.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. |
+| retoolos.worker.resources | object | `{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for RetoolOS worker pods. |
 | temporal.enabled | bool | `false` | Connect to an existing Temporal cluster instead of deploying one with `retool-temporal-services-helm`. |
 | temporal.host | string | `nil` | Discoverable service name of the Temporal frontend service. |
 | temporal.port | int | `nil` | Port of the Temporal frontend service. |

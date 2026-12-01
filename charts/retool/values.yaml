@@ -2669,70 +2669,212 @@ rr:
     # -- (object) Azure Blob Storage container: `container`, and `connectionString` or `connectionStringSecretName`/`connectionStringSecretKey` (default key `connection-string`). Set `accountUrl` instead to authenticate with a managed identity.
     azure:
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 agents:
-  # Enable AI Agents
+  # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+  # -- Deploy the agent and agent eval workers. Also turns on Workflows, which agents need.
   enabled: false
 
-  # Labels for agent worker pods
+  # @schema type: object
+  # -- Labels added to agent and agent eval worker pods. `worker.labels` and `evalWorker.labels` add to or override these.
   labels: {}
 
-  # Agent configuration (can be overriden per worker type)
-  config: {}
-
-  # Agent worker configuration
-  worker:
-    replicaCount: 1
-
-    startupProbe:
-      enabled: true
-      path: /api/checkHealth
-      initialDelaySeconds: 0
-      timeoutSeconds: 10
-      periodSeconds: 10
-      successThreshold: 1
-      failureThreshold: 30
-
-    resources:
-      limits:
-        cpu: 2000m
-        memory: 4096Mi
-      requests:
-        cpu: 1000m
-        memory: 2048Mi
-
-  # Agent eval worker configuration
-  evalWorker:
-    replicaCount: 1
-
-    startupProbe:
-      enabled: true
-      path: /api/checkHealth
-      initialDelaySeconds: 0
-      timeoutSeconds: 10
-      periodSeconds: 10
-      successThreshold: 1
-      failureThreshold: 30
-
-    resources:
-      limits:
-        cpu: 2000m
-        memory: 4096Mi
-      requests:
-        cpu: 1000m
-        memory: 2048Mi
-
-  # Annotations for agent worker pods
+  # @schema type: object
+  # -- Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these.
   annotations: {}
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # -- (int) Query timeout for agent and agent eval workers, in milliseconds.
+  # @default -- `config.dbConnectorTimeout`, else `5400000`
+  dbConnectorTimeout:
+
+  # @schema type: [object, null]
+  # -- (object) Affinity for agent and agent eval worker pods. `worker.affinity` and `evalWorker.affinity` take precedence.
+  # @default -- top-level `affinity`
+  affinity:
+
+  # Topology spread constraints for these workers are set with
+  # `agents.topologySpreadConstraints`, `agents.worker.topologySpreadConstraints`
+  # and `agents.evalWorker.topologySpreadConstraints`; see the top-level
+  # `topologySpreadConstraints`.
+
+  # Process settings for the agent and agent eval workers.
+  # @schema type: object
+  config:
+    # @schema type: [string, null]
+    # -- (string) Node.js options for the worker processes, e.g. `--max_old_space_size=2048`.
+    # @default -- `--max_old_space_size=1024`
+    nodeOptions:
+    # @schema type: object
+    otelCollector:
+      # @schema type: [boolean, null]
+      # -- (bool) Send Temporal worker metrics to an OpenTelemetry Collector.
+      # @default -- `false`
+      enabled:
+      # @schema type: [string, null]
+      # -- (string) Collector OTLP endpoint, e.g. `http://otel-collector.monitoring:4317`.
+      # @default -- port 4317 on the node's IP
+      endpoint:
+    # Example:
+    #   environmentVariables:
+    #     - name: EXAMPLE_WORKER_SETTING
+    #       value: example
+    # @schema type: [array, null]
+    # -- (list) Extra environment variables for the worker containers only, in Kubernetes `EnvVar` form.
+    environmentVariables:
+
+  worker:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # -- Number of agent worker replicas.
+    replicaCount: 1
+
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # -- (int) Maximum database connection pool size for agent workers.
+    # @default -- `100`
+    postgresPoolMaxSize:
+
+    # @schema type: object
+    # -- Labels added to agent worker pods, on top of `agents.labels`.
+    labels: {}
+
+    # @schema type: object
+    # -- Annotations added to agent worker pods, on top of `agents.annotations`.
+    annotations: {}
+
+    # @schema type: [object, null]
+    # -- (object) Affinity for agent worker pods.
+    # @default -- `agents.affinity`
+    affinity:
+
+    startupProbe:
+      # @schema type: boolean
+      # -- Enable the agent worker startup probe.
+      enabled: true
+      # @schema type: string
+      # -- HTTP path the probe requests.
+      path: /api/checkHealth
+      # @schema type: [string, null]
+      # -- (string) Host the probe connects to. See `livenessProbe.host`.
+      # @default -- the Pod IP
+      host:
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # -- (string) Scheme the probe uses.
+      # @default -- `HTTP`
+      scheme:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds after container start before the first probe.
+      initialDelaySeconds: 0
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds before the probe times out.
+      timeoutSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds between probes.
+      periodSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Consecutive successes before the probe passes.
+      successThreshold: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Consecutive failures before the container is restarted.
+      failureThreshold: 30
+
+    # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+    # -- Resources for agent worker pods.
+    resources:
+      # @schema hidden
+      limits:
+        cpu: 2000m
+        memory: 4096Mi
+      # @schema hidden
+      requests:
+        cpu: 1000m
+        memory: 2048Mi
+
+  evalWorker:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # -- Number of agent eval worker replicas.
+    replicaCount: 1
+
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # -- (int) Maximum database connection pool size for agent eval workers.
+    # @default -- `100`
+    postgresPoolMaxSize:
+
+    # @schema type: object
+    # -- Labels added to agent eval worker pods, on top of `agents.labels`.
+    labels: {}
+
+    # @schema type: object
+    # -- Annotations added to agent eval worker pods, on top of `agents.annotations`.
+    annotations: {}
+
+    # @schema type: [object, null]
+    # -- (object) Affinity for agent eval worker pods.
+    # @default -- `agents.affinity`
+    affinity:
+
+    startupProbe:
+      # @schema type: boolean
+      # -- Enable the agent eval worker startup probe.
+      enabled: true
+      # @schema type: string
+      # -- HTTP path the probe requests.
+      path: /api/checkHealth
+      # @schema type: [string, null]
+      # -- (string) Host the probe connects to. See `livenessProbe.host`.
+      # @default -- the Pod IP
+      host:
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # -- (string) Scheme the probe uses.
+      # @default -- `HTTP`
+      scheme:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds after container start before the first probe.
+      initialDelaySeconds: 0
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds before the probe times out.
+      timeoutSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds between probes.
+      periodSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Consecutive successes before the probe passes.
+      successThreshold: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Consecutive failures before the container is restarted.
+      failureThreshold: 30
+
+    # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+    # -- Resources for agent eval worker pods.
+    resources:
+      # @schema hidden
+      limits:
+        cpu: 2000m
+        memory: 4096Mi
+      # @schema hidden
+      requests:
+        cpu: 1000m
+        memory: 2048Mi
+
 retoolos:
-  # Enable the RetoolOS worker. A single worker pod runs the agent loop,
-  # messaging ingress and egress, search indexing and refresh, and pg-boss
-  # Jobs workers. Those workloads use separate Temporal task queues within the process.
+  # A single worker pod runs the agent loop, messaging ingress and egress, search
+  # indexing and refresh, and Jobs workers, each on its own Temporal task queue.
+  # Search is enabled on the backend, Jobs Runner and this worker. Set
+  # `env.RETOOLOS_SEARCH_ENABLED` to `false` to turn search off.
+  # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+  # -- Deploy the RetoolOS worker and enable RetoolOS search and Slack messaging.
   enabled: false
+
+  # @schema type: object
+  # -- Labels added to RetoolOS worker pods. `worker.labels` adds to or overrides these.
+  labels: {}
+
+  # @schema type: object
+  # -- Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these.
+  annotations: {}
+
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # -- (int) Query timeout for the RetoolOS worker, in milliseconds.
+  # @default -- `config.dbConnectorTimeout`, else `5400000`
+  dbConnectorTimeout:
 
   # One customer-owned Slack app serves all RetoolOS agents.
   slack:
@@ -2746,53 +2888,105 @@ retoolos:
     # only outbound internet access and no public webhook ingress. It requires an
     # app-level token and maintains a long-lived WebSocket that must reconnect when
     # Slack refreshes the connection or the network is interrupted.
+    # @schema type: string; enum: [http, socket]
+    # -- How Slack delivers events: `socket` (Socket Mode, outbound only) or `http` (public request URL).
     mode: socket
-    # Optional existing Kubernetes Secret in this release's namespace. When
-    # omitted, organization admins configure Slack in Retool and the credentials
-    # are stored encrypted in Postgres. When set, the Secret must contain
-    # client-id, client-secret, and signing-secret; socket also needs app-token.
-    # Do not combine secretName with top-level RETOOLOS_SLACK_* env settings.
-    secretName: ""
+    # When unset, organization admins configure Slack in Retool and the credentials
+    # are stored encrypted in Postgres. The Secret must contain `client-id`,
+    # `client-secret` and `signing-secret`; `socket` mode also needs `app-token`.
+    # @schema type: [string, null]
+    # -- (string) Name of an existing Secret in the release namespace holding the Slack app credentials. Don't combine with `RETOOLOS_SLACK_*` settings in `env`.
+    secretName:
 
-  # Process settings for the RetoolOS worker Deployment. These do not apply to
-  # the main backend or Jobs Runner. The shared worker template recognizes the
-  # fields shown below; other keys are ignored.
-  config: {}
-  # config:
-  #   nodeOptions: --max_old_space_size=2048
-  #   otelCollector:
-  #     enabled: true
-  #     endpoint: http://otel-collector.monitoring:4317
-  #   environmentVariables:
-  #     - name: EXAMPLE_WORKER_SETTING
-  #       value: example
-
-  # Search is enabled on the backend, Jobs Runner, and this worker when RetoolOS
-  # is enabled. Set top-level env.RETOOLOS_SEARCH_ENABLED to false as a kill switch.
+  # Process settings for the RetoolOS worker. They don't apply to the main
+  # backend or Jobs Runner.
+  # @schema type: object
+  config:
+    # @schema type: [string, null]
+    # -- (string) Node.js options for the worker process, e.g. `--max_old_space_size=2048`.
+    # @default -- `--max_old_space_size=1024`
+    nodeOptions:
+    # @schema type: object
+    otelCollector:
+      # @schema type: [boolean, null]
+      # -- (bool) Send Temporal worker metrics to an OpenTelemetry Collector.
+      # @default -- `false`
+      enabled:
+      # @schema type: [string, null]
+      # -- (string) Collector OTLP endpoint, e.g. `http://otel-collector.monitoring:4317`.
+      # @default -- port 4317 on the node's IP
+      endpoint:
+    # Example:
+    #   environmentVariables:
+    #     - name: EXAMPLE_WORKER_SETTING
+    #       value: example
+    # @schema type: [array, null]
+    # -- (list) Extra environment variables for the worker container only, in Kubernetes `EnvVar` form.
+    environmentVariables:
 
   worker:
     # RetoolOS intentionally combines its workloads in one pod by default.
+    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # -- Number of RetoolOS worker replicas.
     replicaCount: 1
 
-    # Labels for RetoolOS worker pods
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # -- (int) Maximum database connection pool size for the RetoolOS worker.
+    # @default -- `100`
+    postgresPoolMaxSize:
+
+    # @schema type: object
+    # -- Labels added to RetoolOS worker pods, on top of `retoolos.labels`.
     labels: {}
 
-    # Annotations for RetoolOS worker pods
+    # @schema type: object
+    # -- Annotations added to RetoolOS worker pods, on top of `retoolos.annotations`.
     annotations: {}
 
+    # @schema type: [object, null]
+    # -- (object) Affinity for RetoolOS worker pods.
+    # @default -- top-level `affinity`
+    affinity:
+
     startupProbe:
+      # @schema type: boolean
+      # -- Enable the RetoolOS worker startup probe.
       enabled: true
+      # @schema type: string
+      # -- HTTP path the probe requests.
       path: /api/checkHealth
+      # @schema type: [string, null]
+      # -- (string) Host the probe connects to. See `livenessProbe.host`.
+      # @default -- the Pod IP
+      host:
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # -- (string) Scheme the probe uses.
+      # @default -- `HTTP`
+      scheme:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds after container start before the first probe.
       initialDelaySeconds: 0
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds before the probe times out.
       timeoutSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Seconds between probes.
       periodSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Consecutive successes before the probe passes.
       successThreshold: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # -- Consecutive failures before the container is restarted.
       failureThreshold: 30
 
+    # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+    # -- Resources for RetoolOS worker pods.
     resources:
+      # @schema hidden
       limits:
         cpu: 2000m
         memory: 4096Mi
+      # @schema hidden
       requests:
         cpu: 1000m
         memory: 2048Mi
