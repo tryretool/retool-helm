@@ -58,7 +58,8 @@
             "string",
             "null"
           ],
-          "pattern": "^[0-9]+$"
+          "minimum": 0,
+          "pattern": "^[0-9]*$"
         },
         "encryptionKey": {
           "description": "Key used to encrypt secrets stored in the Retool database. Required on first install unless `config.encryptionKeySecretName` or external secrets supply it. Never change it after install, or stored credentials become unreadable.",
@@ -130,7 +131,8 @@
             "string",
             "null"
           ],
-          "pattern": "^[0-9]+$"
+          "minimum": 0,
+          "pattern": "^[0-9]*$"
         },
         "postgresql": {
           "type": "object",
@@ -184,6 +186,7 @@
                 "string",
                 "null"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "ssl_enabled": {
@@ -357,6 +360,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }

@@ -25,11 +25,11 @@ config:
   # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
   # -- Serve the session cookie without the `Secure` flag. Only enable this when Retool is served over plain HTTP.
   useInsecureCookies: false
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
   # -- (int) Query timeout in milliseconds. Sets `DBCONNECTOR_QUERY_TIMEOUT_MS`.
   # @default -- Retool's built-in default (120000)
   dbConnectorTimeout:
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
   # -- Maximum Postgres pool connections for the backend. Sets `DBCONNECTOR_POSTGRES_POOL_MAX_SIZE`; empty uses Retool's built-in default.
   postgresPoolMaxSize: 10
   auth:
@@ -77,7 +77,7 @@ config:
     # @schema type: [string, null]
     # -- (string) Hostname of the external Postgres database. Used when `postgresql.enabled` is false.
     host:
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- (int) Port of the external Postgres database.
     port:
     # @schema type: [string, null]
@@ -358,7 +358,7 @@ postgresql:
     # @default -- random
     postgresPassword:
   service:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Port Retool connects to. Must match the subchart's service port, `postgresql.primary.service.ports.postgresql`.
     port: 5432
   # The official image rather than bitnami/postgresql, since Retool depends on

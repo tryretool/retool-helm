@@ -111,6 +111,17 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_postgres_pool_max_size_accepts_null(self):
         self.assert_accepted("--set-json", "config.postgresPoolMaxSize=null")
 
+    def test_empty_db_connector_timeout_and_pool_size_are_accepted(self):
+        # Templates skip both when empty, so "" means "use Retool's default".
+        self.assert_accepted(
+            "--set", "config.dbConnectorTimeout=",
+            "--set", "config.postgresPoolMaxSize=",
+        )
+
+    def test_negative_integer_pool_size_is_rejected(self):
+        # `pattern` only checks strings; `minimum` covers integers.
+        self.assert_rejected("config.postgresPoolMaxSize", "--set-json", "config.postgresPoolMaxSize=-1")
+
     def test_postgres_pool_max_size_rejects_non_numeric_string(self):
         self.assert_rejected("config.postgresPoolMaxSize", "--set", "config.postgresPoolMaxSize=ten")
 
