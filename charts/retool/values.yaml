@@ -1622,7 +1622,7 @@ rr:
     # @default -- `true` below 4.58.0, `false` from 4.58.0
     requireNetAdminAndInstallIptables: null
 
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Number of JS executor replicas. Ignored when `rr.jsExecutor.autoscaling.enabled` is true.
     replicaCount: 1
 
@@ -1641,16 +1641,16 @@ rr:
       # @schema type: boolean
       # -- Create a HorizontalPodAutoscaler for the JS executor. It then controls the replica count instead of `rr.jsExecutor.replicaCount`.
       enabled: false
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Minimum number of JS executor replicas.
       minReplicas: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Maximum number of JS executor replicas.
       maxReplicas: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Target average CPU utilization, as a percentage of the CPU request. Set to `0` or `null` to not scale on CPU.
       targetCPUUtilizationPercentage: 70
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Target average memory utilization, as a percentage of the memory request. Set to `0` or `null` to not scale on memory.
       targetMemoryUtilizationPercentage: 70
       # @schema type: [object, null]
@@ -1659,7 +1659,7 @@ rr:
 
     # The default covers 6 minutes of in-flight executions, a 30-second drain
     # buffer and 1 second.
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds the JS executor has to finish in-flight executions when it is stopped.
     terminationGracePeriodSeconds: 391
 
@@ -1699,23 +1699,23 @@ rr:
       # -- (string) Host the probe connects to. See `livenessProbe.host`.
       # @default -- the Pod IP
       host:
-      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
       # -- (string) Scheme the probe uses.
       # @default -- `HTTP`
       scheme:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds after container start before the first probe.
       initialDelaySeconds: 0
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds before the probe times out.
       timeoutSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds between probes.
       periodSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive successes before the probe passes.
       successThreshold: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive failures before the container is restarted. With the defaults, the JS executor has 5 minutes to start.
       failureThreshold: 30
 
@@ -1788,7 +1788,7 @@ rr:
     annotations: {}
 
     worker:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Number of RR agent worker replicas.
       replicaCount: 1
 
@@ -1803,23 +1803,23 @@ rr:
         # -- (string) Host the probe connects to. See `livenessProbe.host`.
         # @default -- the Pod IP
         host:
-        # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
         # -- (string) Scheme the probe uses.
         # @default -- `HTTP`
         scheme:
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds before the probe times out.
         timeoutSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds between probes.
         periodSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive successes before the probe passes.
         successThreshold: 1
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive failures before the container is restarted. With the defaults, the worker has 5 minutes to start.
         failureThreshold: 30
 
@@ -2261,7 +2261,7 @@ rr:
     # @default -- `rr.enabled`
     enabled: null
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- (int) Number of loose objects that makes the git server repack them. Sets `RR_GIT_REPACK_THRESHOLD`.
     # @default -- Retool's built-in default (100)
     repackThreshold: ~
@@ -2288,10 +2288,10 @@ rr:
       # @schema type: boolean
       # -- Run the git server as its own Deployment and Service instead of inside the backend pods.
       enabled: false
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Number of git server replicas.
       replicaCount: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Port the git server listens on (`RR_GIT_SERVER_PORT`) and its Service exposes.
       port: 3010
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
@@ -2313,19 +2313,19 @@ rr:
         # @schema type: boolean
         # -- Probe the git server port with a TCP connection instead of an HTTP request.
         tcpSocket: true
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds before the probe times out.
         timeoutSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds between probes.
         periodSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive successes before the probe passes.
         successThreshold: 1
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive failures before the container is restarted. With the defaults, the git server has 3 minutes to start.
         failureThreshold: 18
       service:

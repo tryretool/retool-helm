@@ -570,6 +570,9 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-string", "rr.jsExecutor.enabled=false",
         )
 
+    def test_rr_negative_integer_replica_count_is_rejected(self):
+        self.assert_rejected("rr.jsExecutor.replicaCount", "--set-json", "rr.jsExecutor.replicaCount=-1")
+
     def test_rr_enabled_rejects_other_strings(self):
         self.assert_rejected("rr.enabled", "--set-string", "rr.enabled=yes")
 

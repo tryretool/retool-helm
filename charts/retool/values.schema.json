@@ -2275,6 +2275,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "resources": {
@@ -2301,6 +2302,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "host": {
@@ -2316,6 +2318,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "path": {
@@ -2328,6 +2331,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "scheme": {
@@ -2339,6 +2343,7 @@
                       "enum": [
                         "HTTP",
                         "HTTPS",
+                        "",
                         null
                       ]
                     },
@@ -2348,6 +2353,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "timeoutSeconds": {
@@ -2356,6 +2362,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
                   }
@@ -2435,6 +2442,7 @@
                 "string",
                 "null"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "separate": {
@@ -2462,6 +2470,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "replicaCount": {
@@ -2470,6 +2479,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "resources": {
@@ -2509,6 +2519,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "initialDelaySeconds": {
@@ -2517,6 +2528,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "periodSeconds": {
@@ -2525,6 +2537,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "successThreshold": {
@@ -2533,6 +2546,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "tcpSocket": {
@@ -2545,6 +2559,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
                   }
@@ -2595,6 +2610,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "minReplicas": {
@@ -2603,6 +2619,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "targetCPUUtilizationPercentage": {
@@ -2611,6 +2628,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "targetMemoryUtilizationPercentage": {
@@ -2619,6 +2637,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
               }
@@ -2691,6 +2710,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "requireNetAdminAndInstallIptables": {
@@ -2728,6 +2748,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "host": {
@@ -2743,6 +2764,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "path": {
@@ -2755,6 +2777,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "scheme": {
@@ -2766,6 +2789,7 @@
                   "enum": [
                     "HTTP",
                     "HTTPS",
+                    "",
                     null
                   ]
                 },
@@ -2775,6 +2799,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "timeoutSeconds": {
@@ -2783,6 +2808,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
               }
@@ -2793,6 +2819,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "tolerations": {
