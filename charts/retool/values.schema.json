@@ -4732,6 +4732,185 @@
         }
       }
     },
+    "telemetry": {
+      "type": "object",
+      "properties": {
+        "customGrafanaAgentConfig": {
+          "description": "Extra [Grafana Agent](https://grafana.com/docs/agent/latest/flow/) configuration for the telemetry pod, e.g. additional sources. Grafana Agent runs in Flow mode, so this must use River syntax.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customVectorConfig": {
+          "description": "Extra [Vector](https://vector.dev/docs/reference/configuration/) configuration for the telemetry pod, e.g. additional sinks for the collected data. Rendered with `tpl`.",
+          "type": "object"
+        },
+        "enabled": {
+          "description": "Deploy a telemetry pod that collects metrics and logs from the other pods in this release. It forwards them to Retool when `telemetry.sendToRetool.enabled` is true, and to your own destinations via `telemetry.customVectorConfig`.",
+          "type": "boolean"
+        },
+        "extraAnnotations": {
+          "description": "Extra annotations for the telemetry pod.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "extraContainerSpec": {
+          "description": "Extra fields added to the telemetry container spec.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "extraEnv": {
+          "description": "Extra environment variables for the telemetry container.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "extraPodSpec": {
+          "description": "Extra fields added to the telemetry pod spec. Its `nodeSelector` and `tolerations` replace the top-level `nodeSelector` and `tolerations`.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "extraPorts": {
+          "description": "Extra container ports for the telemetry container.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "extraVolumeMounts": {
+          "description": "Extra volume mounts for the telemetry container.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "extraVolumes": {
+          "description": "Extra volumes for the telemetry pod.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "pullPolicy": {
+              "description": "Image pull policy for the telemetry container.",
+              "type": "string",
+              "enum": [
+                "Always",
+                "IfNotPresent",
+                "Never",
+                ""
+              ]
+            },
+            "repository": {
+              "description": "Telemetry image repository.",
+              "type": "string"
+            },
+            "tag": {
+              "description": "Telemetry image tag.",
+              "type": [
+                "string",
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "nameOverride": {
+          "description": "Replaces `telemetry` in the names of the telemetry Service, ServiceAccount and ClusterRole and in its `app.kubernetes.io/name` label. That label is part of the Deployment's immutable selector, so changing it on an installed release needs the Deployment recreated.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rbac": {
+          "type": "object",
+          "properties": {
+            "create": {
+              "description": "Create a ClusterRole and ClusterRoleBinding that let the telemetry pod read namespaces, nodes, pods and pod logs.",
+              "type": "boolean"
+            }
+          }
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the telemetry container.",
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "sendToRetool": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Forward telemetry to Retool for proactive monitoring and bug identification. Only applies when `telemetry.enabled` is true.",
+              "type": "boolean"
+            },
+            "inputs": {
+              "description": "Inputs to forward to Retool. Must not be empty when `telemetry.sendToRetool.enabled` is true.",
+              "type": [
+                "array",
+                "string",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "serviceAccount": {
+          "type": "object",
+          "properties": {
+            "annotations": {
+              "description": "Annotations for the created ServiceAccount.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "automountToken": {
+              "description": "Mount the ServiceAccount token into the telemetry pod. It needs the token to read pods and logs from the Kubernetes API.",
+              "type": [
+                "boolean",
+                "string"
+              ],
+              "enum": [
+                true,
+                false,
+                "true",
+                "false"
+              ]
+            },
+            "create": {
+              "description": "Create a ServiceAccount for the telemetry pod.",
+              "type": "boolean"
+            },
+            "name": {
+              "description": "ServiceAccount for the telemetry pod.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
     "temporal": {
       "type": [
         "object",

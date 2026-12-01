@@ -3229,84 +3229,114 @@ hostAliases: []
 # -- The cluster's DNS domain. Retool gets fully qualified Service addresses (`<service>.<namespace>.svc.<clusterDomain>`), since it resolves them without the pod's DNS search list.
 clusterDomain: cluster.local
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 telemetry:
-  # When enabled, will collect metrics and logs from the other pods in the
-  # chart. These will be forwarded to Retool for proactive monitoring and bug
-  # identification when `telemetry.sendToRetool.enabled = true`, and can also
-  # optionally be sent to a user-managed destination via
-  # `telemetry.customVectorConfig`.
+  # @schema type: boolean
+  # -- Deploy a telemetry pod that collects metrics and logs from the other pods in this release. It forwards them to Retool when `telemetry.sendToRetool.enabled` is true, and to your own destinations via `telemetry.customVectorConfig`.
   enabled: true
 
+  # @schema type: [string, null]
+  # -- (string) Replaces `telemetry` in the names of the telemetry Service, ServiceAccount and ClusterRole and in its `app.kubernetes.io/name` label. That label is part of the Deployment's immutable selector, so changing it on an installed release needs the Deployment recreated.
+  # @default -- `telemetry`
+  nameOverride:
+
   sendToRetool:
-    # Only relevant when `telemetry.enabled = true`. When enabled, telemetry
-    # from pods in this chart will be forwarded to Retool for proactive
-    # monitoring and bug identification.
+    # @schema type: boolean
+    # -- Forward telemetry to Retool for proactive monitoring and bug identification. Only applies when `telemetry.enabled` is true.
     enabled: true
 
-    # Should not be changed except for chart testing.
+    # Not used by the chart.
+    # @schema hidden
     address: "https://telemetry.retool.com:443"
 
-    # Only relevant when `telemetry.sendToRetool.enabled = true`.
-    # Specify which inputs to send to Retool. Must not be empty.
-    # Available inputs are:
+    # Available inputs:
     #   container_logs  - logs from all pods
     #   metrics         - app and infra metrics
     #   otlp_traces     - app request traces
+    # @schema type: [array, string, null]; item: string
+    # -- (list) Inputs to forward to Retool. Must not be empty when `telemetry.sendToRetool.enabled` is true.
     inputs:
       - metrics
 
   image:
+    # @schema type: string
+    # -- Telemetry image repository.
     repository: "tryretool/telemetry"
 
-    # Default to same as top level `image.tag`.
-    tag: null
+    # @schema type: [string, number, null]
+    # -- (string) Telemetry image tag.
+    # @default -- `image.tag`
+    tag:
 
+    # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
+    # -- Image pull policy for the telemetry container.
     pullPolicy: "IfNotPresent"
 
+  # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+  # -- Resources for the telemetry container.
   resources:
+    # @schema hidden
     requests:
       cpu: 128m
       memory: 256Mi
+    # @schema hidden
     limits:
       cpu: 500m
       memory: 1Gi
 
-  # When present, any vector config here gets added to the telemetry pod (via a
-  # created configmap) and added to the internal [vector](https://vector.dev/)
-  # instance which runs inside. This can enable adding additional user-specified
-  # sinks for collected telemetry data.
-  #
-  # See [vector sinks
-  # documentation](https://vector.dev/docs/reference/configuration/sinks/) for
-  # more details.
+  # Example:
+  #   customVectorConfig:
+  #     sinks:
+  #       my_sink:
+  #         type: console
+  #         inputs: [metrics]
+  #         encoding:
+  #           codec: json
+  # @schema type: object
+  # -- Extra [Vector](https://vector.dev/docs/reference/configuration/) configuration for the telemetry pod, e.g. additional sinks for the collected data. Rendered with `tpl`.
   customVectorConfig: {}
 
-  # When present, any grafana-agent config here gets added to the telemetry pod
-  # (via a created configmap) and added to the internal
-  # [grafana-agent](https://grafana.com/docs/agent/latest/) instance which runs
-  # inside. This can enable adding additional user-specified sources of extra
-  # telemetry data.
-  #
-  # The internal grafana-agent runs in Flow mode, so the config here must use
-  # river syntax. See [grafana-agent Flow mode
-  # documentation](https://grafana.com/docs/agent/latest/flow/) for more
-  # details.
+  # @schema type: [string, null]
+  # -- (string) Extra [Grafana Agent](https://grafana.com/docs/agent/latest/flow/) configuration for the telemetry pod, e.g. additional sources. Grafana Agent runs in Flow mode, so this must use River syntax.
   customGrafanaAgentConfig:
 
   serviceAccount:
+    # @schema type: boolean
+    # -- Create a ServiceAccount for the telemetry pod.
     create: true
+    # @schema type: [string, null]
+    # -- (string) ServiceAccount for the telemetry pod.
+    # @default -- `<release>-telemetry` when `telemetry.serviceAccount.create` is true, otherwise `default`
     name:
+    # @schema type: [object, null]
+    # -- (object) Annotations for the created ServiceAccount.
+    annotations:
+    # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+    # -- Mount the ServiceAccount token into the telemetry pod. It needs the token to read pods and logs from the Kubernetes API.
     automountToken: true
 
   rbac:
+    # @schema type: boolean
+    # -- Create a ClusterRole and ClusterRoleBinding that let the telemetry pod read namespaces, nodes, pods and pod logs.
     create: true
 
+  # @schema type: [array, null]
+  # -- (list) Extra environment variables for the telemetry container.
   extraEnv: []
+  # @schema type: [object, null]
+  # -- (object) Extra annotations for the telemetry pod.
   extraAnnotations: {}
+  # @schema type: [object, null]
+  # -- (object) Extra fields added to the telemetry pod spec. Its `nodeSelector` and `tolerations` replace the top-level `nodeSelector` and `tolerations`.
   extraPodSpec: {}
+  # @schema type: [array, null]
+  # -- (list) Extra volumes for the telemetry pod.
   extraVolumes: []
+  # @schema type: [array, null]
+  # -- (list) Extra volume mounts for the telemetry container.
   extraVolumeMounts: []
+  # @schema type: [array, null]
+  # -- (list) Extra container ports for the telemetry container.
   extraPorts: []
+  # @schema type: [object, null]
+  # -- (object) Extra fields added to the telemetry container spec.
   extraContainerSpec: {}

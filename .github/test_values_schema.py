@@ -763,6 +763,54 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_retoolos_slack_mode_rejects_an_unknown_mode(self):
         self.assert_rejected("retoolos.slack.mode", "--set", "retoolos.slack.mode=webhook")
 
+    # telemetry
+
+    def test_telemetry_switches_reject_strings(self):
+        # Tested with `if`, where the string "false" counts as true.
+        for key in (
+            "telemetry.enabled",
+            "telemetry.sendToRetool.enabled",
+            "telemetry.serviceAccount.create",
+            "telemetry.rbac.create",
+        ):
+            with self.subTest(key=key):
+                self.assert_rejected(key, "--set-string", f"{key}=false")
+
+    def test_telemetry_inputs_accept_a_list_or_a_string(self):
+        self.assert_accepted(
+            "--set", "telemetry.enabled=true",
+            "--set-json", 'telemetry.sendToRetool.inputs=["metrics","container_logs"]',
+        )
+        # `join` renders a single string as-is.
+        self.assert_accepted("--set", "telemetry.enabled=true", "--set", "telemetry.sendToRetool.inputs=metrics")
+
+    def test_empty_telemetry_image_pull_policy_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "telemetry.image.pullPolicy=",
+        )
+
+    def test_telemetry_inputs_reject_non_string_items(self):
+        self.assert_rejected("telemetry.sendToRetool.inputs", "--set-json", "telemetry.sendToRetool.inputs=[1]")
+
+    def test_telemetry_image_tag_accepts_a_number(self):
+        # Rendered inside a quoted image name, so `4` gives `tryretool/telemetry:4`.
+        self.assert_accepted("--set", "telemetry.enabled=true", "--set-json", "telemetry.image.tag=4")
+
+    def test_telemetry_custom_vector_config_rejects_a_string(self):
+        self.assert_rejected("telemetry.customVectorConfig", "--set", "telemetry.customVectorConfig=sinks")
+
+    def test_telemetry_automount_token_accepts_a_string_boolean(self):
+        self.assert_accepted("--set", "telemetry.enabled=true", "--set-string", "telemetry.serviceAccount.automountToken=false")
+
+    def test_telemetry_extras_accept_kubernetes_structures(self):
+        self.assert_accepted(
+            "--set", "telemetry.enabled=true",
+            "--set-json", 'telemetry.extraEnv=[{"name":"A","value":"b"}]',
+            "--set-json", 'telemetry.extraPodSpec={"priorityClassName":"high"}',
+            "--set-json", 'telemetry.extraAnnotations={"example.com/a":"b"}',
+        )
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
