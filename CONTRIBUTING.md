@@ -19,9 +19,9 @@ pullPolicy: "IfNotPresent"
 ```
 
 - **A `# --` description and an explicit `# @schema type`**, with the `# @schema` lines above the `# --` line. `generate.sh` fails if a described key has no type, also when it uses `$ref`.
-- **Optional keys are real keys with an empty (`null`) value**, never commented out (neither tool sees comments) and never `""` (`quote` renders it differently). Add `null` to the type and a type hint: `# -- (string) ...`.
+- **Optional keys are real keys with an empty (`null`) value**, never commented out (neither tool sees comments) and never `""` (`quote` renders it differently). Add `null` to the type and a type hint: `# -- (string) ...`. Where a template treats `""` as unset, accept `""` too, so existing values files keep working.
 - **Accept every type the templates accept:**
-  - numbers rendered into a manifest: `type: [integer, string]; pattern: ^[0-9]+$`
+  - numbers rendered into a manifest: `type: [integer, string]; pattern: ^[0-9]+$; minimum: 0` (`pattern` only checks strings)
   - booleans rendered with `quote`: `type: [boolean, string]; enum: [true, false, "true", "false"]`
   - switches tested with `if`: `type: boolean` (the string `"false"` would turn them on)
   - resources: `type: object; $ref: schema/definitions.json#/definitions/resources`, with the defaults marked `# @schema hidden`
