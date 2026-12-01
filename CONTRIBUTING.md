@@ -17,7 +17,7 @@
 - An `enum` rejects everything it doesn't list, and only a new chart release can fix a list that's too narrow. Use one only when the full set of valid values is fixed and known, and include everything Kubernetes accepts, such as `""` where Kubernetes fills in a default.
 - Mark a value required only if the chart can never work without it, and keep the template's own check too, since `--skip-schema-validation` skips the schema. Values that are required only together with other settings stay template checks.
 
-When you document keys, add accept and reject cases for them to [.github/test_values_schema.py](.github/test_values_schema.py).
+When you document keys, add tests to [.github/test_values_schema.py](.github/test_values_schema.py) for the choices the schema makes: a type wider than the default, an enum or pattern, or a switch that rejects strings. A plain type needs no test.
 
 ### Sections not yet annotated
 
