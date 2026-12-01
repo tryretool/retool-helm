@@ -1246,6 +1246,7 @@
                     "string",
                     "null"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "internalPort": {
@@ -1426,6 +1427,7 @@
                       "string",
                       "null"
                     ],
+                    "minimum": 0,
                     "pattern": "^[0-9]+$"
                   },
                   "target": {
@@ -1483,6 +1485,7 @@
                       "string",
                       "null"
                     ],
+                    "minimum": 0,
                     "pattern": "^[0-9]+$"
                   },
                   "target": {
@@ -1506,6 +1509,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "resources": {
@@ -1545,6 +1549,7 @@
                 "string",
                 "null"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "internalPort": {
@@ -1554,6 +1559,7 @@
                 "string",
                 "null"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "labels": {
@@ -1579,6 +1585,7 @@
                 "string",
                 "null"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "host": {
@@ -1594,6 +1601,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "path": {
@@ -1606,6 +1614,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "scheme": {
@@ -1617,6 +1626,7 @@
               "enum": [
                 "HTTP",
                 "HTTPS",
+                "",
                 null
               ]
             },
@@ -1626,6 +1636,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "timeoutSeconds": {
@@ -1634,6 +1645,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }

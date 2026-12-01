@@ -1150,7 +1150,7 @@ mcp:
     # -- Image pull policy for the `helm test` Job.
     imagePullPolicy: IfNotPresent
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Number of MCP server replicas.
   replicaCount: 1
 
@@ -1173,23 +1173,23 @@ mcp:
     # -- (string) Host the probe connects to.
     # @default -- the Pod IP
     host:
-    # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
     # -- (string) Scheme the probe uses.
     # @default -- `HTTP`
     scheme:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds before the probe times out.
     timeoutSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive failures before the container is restarted. With the defaults, the MCP server has 3 minutes to start.
     failureThreshold: 18
 
@@ -1309,7 +1309,7 @@ mcp:
       # @schema type: [string, null]
       # -- Name of the backend API Service port.
       portName: http-api
-      # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+      # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
       # -- Backend API Service port.
       externalPort: 3001
       # @schema type: [integer, string, null]
@@ -1368,7 +1368,7 @@ mcp:
     # ImplementationSpecific), port, and target (mcp, the default, or
     # backendInternal for the backend API Service). port defaults to the target
     # Service's externalPort.
-    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$"}, "target": {"type": ["string", "null"]}}
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
     # -- MCP paths added to the chart's Ingress in `direct` mode.
     paths:
       - path: /.well-known/oauth-authorization-server
@@ -1394,7 +1394,7 @@ mcp:
     # Exact for backendInternal), port, and target (mcp, the default, or
     # backendInternal for the backend API Service). port defaults to the target
     # Service's externalPort.
-    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$"}, "target": {"type": ["string", "null"]}}
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
     # -- MCP rules added to the chart's HTTPRoute in `direct` mode.
     rules:
       - path: /.well-known/oauth-authorization-server
@@ -1405,10 +1405,10 @@ mcp:
       - path: /mcp
 
   service:
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- MCP Service port.
     externalPort: 4010
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- Container port the MCP server listens on and the Service targets.
     internalPort: 4010
     # @schema type: [object, null]

@@ -511,6 +511,13 @@ class ValuesSchemaTests(unittest.TestCase):
 
     # mcp
 
+    def test_mcp_negative_integers_are_rejected(self):
+        self.assert_rejected("mcp.replicaCount", "--set-json", "mcp.replicaCount=-1")
+        self.assert_rejected(
+            "mcp.ingress.paths",
+            "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","port":-1}]',
+        )
+
     def test_mcp_enabled_rejects_a_string(self):
         # Tested with `if`, so the string "false" would deploy MCP.
         self.assert_rejected("mcp.enabled", "--set-string", "mcp.enabled=false")
