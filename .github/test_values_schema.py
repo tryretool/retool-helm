@@ -128,6 +128,12 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-json", "initImage.digest=null",
         )
 
+    def test_empty_image_pull_policy_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "image.pullPolicy=",
+        )
+
     def test_env_accepts_scalar_and_value_from_entries(self):
         self.assert_accepted(
             "--set", "env.FOO=bar",

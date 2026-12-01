@@ -111,7 +111,7 @@ image:  # @schema required
   # -- Retool version to deploy, e.g. `4.86.0-stable`. Required: the chart does not pick a version for you.
   # @default -- none (required)
   tag: ""
-  # @schema type: string; enum: [Always, IfNotPresent, Never]
+  # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
   # -- Image pull policy for Retool containers.
   pullPolicy: "IfNotPresent"
   # @schema type: [array, null]
