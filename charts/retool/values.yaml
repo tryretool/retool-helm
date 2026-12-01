@@ -1853,7 +1853,7 @@ rr:
       # -- (string) Agent sandbox image tag.
       # @default -- `image.tag`
       tag: null
-      # @schema type: string; enum: [Always, IfNotPresent, Never]
+      # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
       # -- Image pull policy for the agent sandbox controller, proxy and image prepuller.
       pullPolicy: IfNotPresent
 
@@ -2257,7 +2257,7 @@ rr:
         # -- Milliseconds between re-reads of `authTokenFile`. Empty uses the proxy's default.
         authTokenTtlMs: ''
       service:
-        # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer]
+        # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer, ""]
         # -- Proxy Service type. Use `LoadBalancer` or `NodePort` to expose the proxy outside the cluster.
         type: ClusterIP
         # @schema type: object
@@ -2395,7 +2395,7 @@ rr:
       backendAllowlist: []
       # The fields path (postgres.host) uses postgres.port and the inherit path
       # uses the backend's Postgres port automatically.
-      # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+      # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
       # -- Postgres port the controller and proxy may reach when `postgres.url` or `postgres.urlSecretName` is used, since the chart can't read it from the DSN. Null removes the Postgres egress rules.
       postgresPort: 5432
       # @schema type: array

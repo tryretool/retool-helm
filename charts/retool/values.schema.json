@@ -2685,7 +2685,8 @@
                   "enum": [
                     "Always",
                     "IfNotPresent",
-                    "Never"
+                    "Never",
+                    ""
                   ]
                 },
                 "repository": {
@@ -2798,7 +2799,7 @@
                     "null"
                   ],
                   "minimum": 0,
-                  "pattern": "^[0-9]+$"
+                  "pattern": "^[0-9]*$"
                 },
                 "proxyExtraEgress": {
                   "description": "Extra egress rules for the proxy, in Kubernetes `NetworkPolicyEgressRule` form.",
@@ -3030,7 +3031,8 @@
                       "enum": [
                         "ClusterIP",
                         "NodePort",
-                        "LoadBalancer"
+                        "LoadBalancer",
+                        ""
                       ]
                     }
                   }

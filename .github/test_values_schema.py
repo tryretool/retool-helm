@@ -656,6 +656,14 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_rr_part_2_negative_integers_are_rejected(self):
         self.assert_rejected("rr.appServingLayer.port", "--set-json", "rr.appServingLayer.port=-1")
 
+    def test_empty_agent_sandbox_settings_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "rr.agentSandbox.networkPolicy.postgresPort=",
+            "--set", "rr.agentSandbox.image.pullPolicy=",
+            "--set", "rr.agentSandbox.proxy.service.type=",
+        )
+
     def test_agent_sandbox_enabled_rejects_other_strings(self):
         self.assert_rejected("rr.agentSandbox.enabled", "--set", "rr.agentSandbox.enabled=yes")
 
