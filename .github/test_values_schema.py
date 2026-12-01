@@ -562,6 +562,79 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_rejected("mcp.httpRoute.rules.0.pathType", "--set-json", 'mcp.httpRoute.rules=[{"path":"/mcp","pathType":"Prefix"}]')
         self.assert_rejected("mcp.httpRoute.rules.0.path", "--set-json", 'mcp.httpRoute.rules=[{"path":1}]')
 
+    # rr (master switch, jsExecutor, agent, gitServer, blobStorage)
+
+    def test_rr_enabled_accepts_string_booleans(self):
+        self.assert_accepted(
+            "--set-string", "rr.enabled=false",
+            "--set-string", "rr.jsExecutor.enabled=false",
+        )
+
+    def test_rr_enabled_rejects_other_strings(self):
+        self.assert_rejected("rr.enabled", "--set-string", "rr.enabled=yes")
+
+    def test_rr_component_enabled_accepts_string_boolean_and_null(self):
+        self.assert_accepted(
+            "--set-string", "rr.jsExecutor.enabled=true",
+            "--set", "rr.agent.enabled=null",
+        )
+
+    def test_rr_js_executor_enabled_rejects_other_strings(self):
+        self.assert_rejected("rr.jsExecutor.enabled", "--set-string", "rr.jsExecutor.enabled=yes")
+
+    def test_rr_non_mapping_component_is_left_to_the_template(self):
+        # The template's error explains how to toggle the component; the
+        # schema must not preempt it with a bare type error.
+        result = render("--set", "rr.jsExecutor=true")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn(SCHEMA_ERROR, result.stderr)
+        self.assertIn("rr.jsExecutor must be a mapping", result.stderr)
+
+    def test_rr_js_executor_image_tag_accepts_a_number(self):
+        self.assert_accepted(
+            "--set", "rr.jsExecutor.enabled=true",
+            "--set-json", "rr.jsExecutor.image.tag=4.58",
+        )
+
+    def test_rr_js_executor_pull_policy_accepts_empty(self):
+        self.assert_accepted(
+            "--set", "rr.jsExecutor.enabled=true",
+            "--set-string", "rr.jsExecutor.image.pullPolicy=",
+        )
+
+    def test_rr_js_executor_pull_policy_rejects_unknown(self):
+        self.assert_rejected("rr.jsExecutor.image.pullPolicy", "--set", "rr.jsExecutor.image.pullPolicy=Sometimes")
+
+    def test_rr_js_executor_require_net_admin_rejects_a_string(self):
+        self.assert_rejected(
+            "rr.jsExecutor.requireNetAdminAndInstallIptables",
+            "--set-string", "rr.jsExecutor.requireNetAdminAndInstallIptables=true",
+        )
+
+    def test_rr_js_executor_numbers_accept_numeric_strings(self):
+        self.assert_accepted(
+            "--set", "rr.jsExecutor.enabled=true",
+            "--set-string", "rr.jsExecutor.replicaCount=2",
+            "--set-string", "rr.jsExecutor.terminationGracePeriodSeconds=120",
+            "--set-string", "rr.jsExecutor.startupProbe.failureThreshold=10",
+        )
+
+    def test_rr_js_executor_replica_count_rejects_non_numeric(self):
+        self.assert_rejected("rr.jsExecutor.replicaCount", "--set", "rr.jsExecutor.replicaCount=two")
+
+    def test_rr_js_executor_volumes_accept_a_list(self):
+        self.assert_accepted(
+            "--set", "rr.jsExecutor.enabled=true",
+            "--set-json", 'rr.jsExecutor.volumes=[{"name":"scratch","emptyDir":{}}]',
+            "--set-json", 'rr.jsExecutor.volumeMounts=[{"name":"scratch","mountPath":"/scratch"}]',
+        )
+
+    def test_rr_js_executor_volumes_reject_a_non_empty_map(self):
+        self.assert_rejected(
+            "rr.jsExecutor.volumes",
+            "--set-json", 'rr.jsExecutor.volumes={"scratch":{"emptyDir":{}}}',
+        )
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):

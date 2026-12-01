@@ -339,6 +339,78 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | codeExecutor.appArmorInstaller.tolerations | list | `[]` | Tolerations for the AppArmor installer pods. Empty uses the top-level `tolerations`. |
 | codeExecutor.appArmorInstaller.annotations | object | `{}` | Annotations for the AppArmor installer pods, e.g. `sidecar.istio.io/inject: "false"`. |
 | codeExecutor.appArmorInstaller.resources | object | `{"limits":{"cpu":"100m","memory":"128Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}` | Resources for the privileged init container that loads the AppArmor profiles. |
+| rr.enabled | bool | `false` | Master switch for the RR stack. Turns on `rr.jsExecutor`, `rr.agent`, `rr.agentSandbox` and `rr.gitServer`, except those whose own `enabled` is set. |
+| rr.jsExecutor.enabled | bool | `rr.enabled` | Deploy the JS executor. Leave empty to follow `rr.enabled`. |
+| rr.jsExecutor.image.repository | string | `"tryretool/js-executor-service"` | JS executor image repository. |
+| rr.jsExecutor.image.tag | string | `image.tag` | JS executor image tag. |
+| rr.jsExecutor.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the JS executor. Empty uses `image.pullPolicy`. |
+| rr.jsExecutor.requireNetAdminAndInstallIptables | bool | `true` below 4.58.0, `false` from 4.58.0 | Grant the JS executor `NET_ADMIN` and `NET_RAW` and install the iptables rules that isolate sandbox network access. Leave empty to decide by version: granted below 4.58.0 and for non-semver tags, dropped from 4.58.0. |
+| rr.jsExecutor.replicaCount | int | `1` | Number of JS executor replicas. Ignored when `rr.jsExecutor.autoscaling.enabled` is true. |
+| rr.jsExecutor.autoscaling.enabled | bool | `false` | Create a HorizontalPodAutoscaler for the JS executor. It then controls the replica count instead of `rr.jsExecutor.replicaCount`. |
+| rr.jsExecutor.autoscaling.minReplicas | int | `1` | Minimum number of JS executor replicas. |
+| rr.jsExecutor.autoscaling.maxReplicas | int | `10` | Maximum number of JS executor replicas. |
+| rr.jsExecutor.autoscaling.targetCPUUtilizationPercentage | int | `70` | Target average CPU utilization, as a percentage of the CPU request. Set to `0` or `null` to not scale on CPU. |
+| rr.jsExecutor.autoscaling.targetMemoryUtilizationPercentage | int | `70` | Target average memory utilization, as a percentage of the memory request. Set to `0` or `null` to not scale on memory. |
+| rr.jsExecutor.autoscaling.behavior | object | `nil` | Scaling behavior (stabilization windows and policies), in `HorizontalPodAutoscalerBehavior` form. |
+| rr.jsExecutor.terminationGracePeriodSeconds | int | `391` | Seconds the JS executor has to finish in-flight executions when it is stopped. |
+| rr.jsExecutor.seccompLocalhostProfile | string | `"profiles/nsjail-seccomp.json"` | Path of the nsjail seccomp profile, relative to the kubelet seccomp directory. An init container installs the profile there on each node. |
+| rr.jsExecutor.env | object | `{}` | Environment variables for the JS executor, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`. The top-level `env` is not applied to the JS executor. |
+| rr.jsExecutor.environmentSecrets | list | `[]` | Environment variables for the JS executor populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`). The top-level `environmentSecrets` is not applied to the JS executor. |
+| rr.jsExecutor.environmentVariables | list | `[]` | Environment variables for the JS executor in Kubernetes `EnvVar` form. The top-level `environmentVariables` is not applied to the JS executor. |
+| rr.jsExecutor.annotations | object | `{}` | Annotations added to JS executor pods. |
+| rr.jsExecutor.labels | object | `{}` | Labels added to JS executor pods. |
+| rr.jsExecutor.startupProbe.enabled | bool | `true` | Enable the JS executor startup probe. |
+| rr.jsExecutor.startupProbe.path | string | `"/api/health"` | HTTP path the probe requests. |
+| rr.jsExecutor.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| rr.jsExecutor.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| rr.jsExecutor.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| rr.jsExecutor.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| rr.jsExecutor.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| rr.jsExecutor.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| rr.jsExecutor.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. With the defaults, the JS executor has 5 minutes to start. |
+| rr.jsExecutor.volumes | list | `{}` | Extra volumes added to JS executor pods. |
+| rr.jsExecutor.volumeMounts | list | `{}` | Extra volume mounts added to the JS executor container. |
+| rr.jsExecutor.affinity | object | `{}` | Affinity for JS executor pods. Does not fall back to the top-level `affinity`. |
+| rr.jsExecutor.nodeSelector | object | `{}` | Node selector for JS executor pods. Empty uses the top-level `nodeSelector`. |
+| rr.jsExecutor.tolerations | list | `[]` | Tolerations for JS executor pods. Empty uses the top-level `tolerations`. |
+| rr.jsExecutor.resources | object | `{"limits":{"cpu":"2","memory":"6Gi"},"requests":{"cpu":"2","memory":"6Gi"}}` | Resources for the JS executor pods. |
+| rr.agent.enabled | bool | `rr.enabled` | Deploy the RR agent worker. Leave empty to follow `rr.enabled`. |
+| rr.agent.labels | object | `{}` | Labels added to RR agent worker pods. |
+| rr.agent.config | object | `{}` | RR agent worker settings: `nodeOptions` sets `NODE_OPTIONS` (default `--max_old_space_size=1024`), `otelCollector` (`enabled`, `endpoint`) exports Temporal metrics to an OpenTelemetry Collector, and `environmentVariables` adds env vars in `EnvVar` form. |
+| rr.agent.annotations | object | `{}` | Annotations added to RR agent worker pods. |
+| rr.agent.worker.replicaCount | int | `1` | Number of RR agent worker replicas. |
+| rr.agent.worker.startupProbe.enabled | bool | `true` | Enable the RR agent worker startup probe. |
+| rr.agent.worker.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| rr.agent.worker.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| rr.agent.worker.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| rr.agent.worker.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| rr.agent.worker.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| rr.agent.worker.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| rr.agent.worker.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| rr.agent.worker.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. With the defaults, the worker has 5 minutes to start. |
+| rr.agent.worker.resources | object | `{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for the RR agent worker pods. |
+| rr.gitServer.enabled | bool | `rr.enabled` | Run the React Retool git server. Leave empty to follow `rr.enabled`. Needs exactly one provider in `rr.blobStorage`. |
+| rr.gitServer.repackThreshold | int | Retool's built-in default (100) | Number of loose objects that makes the git server repack them. Sets `RR_GIT_REPACK_THRESHOLD`. |
+| rr.gitServer.skipBlobStorageValidation | bool | `false` | Only warn in the install notes, instead of failing, when the git server is enabled and the chart finds no blob storage. Set it when `RR_BLOB_STORAGE_PROVIDER` and `RR_DEFAULT_*` come from `envFrom`. |
+| rr.gitServer.separate.enabled | bool | `false` | Run the git server as its own Deployment and Service instead of inside the backend pods. |
+| rr.gitServer.separate.replicaCount | int | `1` | Number of git server replicas. |
+| rr.gitServer.separate.port | int | `3010` | Port the git server listens on (`RR_GIT_SERVER_PORT`) and its Service exposes. |
+| rr.gitServer.separate.resources | object | `{}` | Resources for the git server pods. Empty uses the top-level `resources`. |
+| rr.gitServer.separate.affinity | object | `{}` | Affinity for the git server pods. Empty uses the top-level `affinity`. |
+| rr.gitServer.separate.annotations | object | `{}` | Annotations added to the git server pods. |
+| rr.gitServer.separate.labels | object | `{}` | Labels added to the git server pods. |
+| rr.gitServer.separate.startupProbe.enabled | bool | `true` | Enable the git server startup probe. |
+| rr.gitServer.separate.startupProbe.tcpSocket | bool | `true` | Probe the git server port with a TCP connection instead of an HTTP request. |
+| rr.gitServer.separate.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| rr.gitServer.separate.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| rr.gitServer.separate.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| rr.gitServer.separate.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| rr.gitServer.separate.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. With the defaults, the git server has 3 minutes to start. |
+| rr.gitServer.separate.service.annotations | object | `{}` | Annotations added to the git server Service. |
+| rr.gitServer.separate.service.labels | object | `{}` | Labels added to the git server Service. |
+| rr.blobStorage.s3 | object | `nil` | S3 or S3-compatible bucket: `bucket`, `region`, `endpoint`, and `accessKeyId` with `secretAccessKey` or `secretAccessKeySecretName`/`secretAccessKeySecretKey` (default key `secret-access-key`). Omit the credentials to use the AWS default credential chain. |
+| rr.blobStorage.gcs | object | `nil` | Google Cloud Storage bucket: `bucket`, and `credentials` or `credentialsSecretName`/`credentialsSecretKey` (default key `credentials.json`). Omit the credentials to use Application Default Credentials. |
+| rr.blobStorage.azure | object | `nil` | Azure Blob Storage container: `container`, and `connectionString` or `connectionStringSecretName`/`connectionStringSecretKey` (default key `connection-string`). Set `accountUrl` instead to authenticate with a managed identity. |
 | temporal.enabled | bool | `false` | Connect to an existing Temporal cluster instead of deploying one with `retool-temporal-services-helm`. |
 | temporal.host | string | `nil` | Discoverable service name of the Temporal frontend service. |
 | temporal.port | int | `nil` | Port of the Temporal frontend service. |

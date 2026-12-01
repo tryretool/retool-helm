@@ -2226,6 +2226,599 @@
       "minimum": 0,
       "pattern": "^[0-9]+$"
     },
+    "rr": {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "properties": {
+            "annotations": {
+              "description": "Annotations added to RR agent worker pods.",
+              "type": "object"
+            },
+            "config": {
+              "description": "RR agent worker settings: `nodeOptions` sets `NODE_OPTIONS` (default `--max_old_space_size=1024`), `otelCollector` (`enabled`, `endpoint`) exports Temporal metrics to an OpenTelemetry Collector, and `environmentVariables` adds env vars in `EnvVar` form.",
+              "type": "object"
+            },
+            "enabled": {
+              "description": "Deploy the RR agent worker. Leave empty to follow `rr.enabled`.",
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ],
+              "enum": [
+                true,
+                false,
+                "true",
+                "false",
+                null
+              ]
+            },
+            "labels": {
+              "description": "Labels added to RR agent worker pods.",
+              "type": "object"
+            },
+            "worker": {
+              "type": "object",
+              "properties": {
+                "replicaCount": {
+                  "description": "Number of RR agent worker replicas.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "resources": {
+                  "allOf": [
+                    {
+                      "description": "Resources for the RR agent worker pods.",
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/$defs/definitions.json/definitions/resources"
+                    }
+                  ]
+                },
+                "startupProbe": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "description": "Enable the RR agent worker startup probe.",
+                      "type": "boolean"
+                    },
+                    "failureThreshold": {
+                      "description": "Consecutive failures before the container is restarted. With the defaults, the worker has 5 minutes to start.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "host": {
+                      "description": "Host the probe connects to. See `livenessProbe.host`.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "initialDelaySeconds": {
+                      "description": "Seconds after container start before the first probe.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "path": {
+                      "description": "HTTP path the probe requests.",
+                      "type": "string"
+                    },
+                    "periodSeconds": {
+                      "description": "Seconds between probes.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "scheme": {
+                      "description": "Scheme the probe uses.",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "HTTP",
+                        "HTTPS",
+                        null
+                      ]
+                    },
+                    "successThreshold": {
+                      "description": "Consecutive successes before the probe passes.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "timeoutSeconds": {
+                      "description": "Seconds before the probe times out.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "blobStorage": {
+          "type": "object",
+          "properties": {
+            "azure": {
+              "description": "Azure Blob Storage container: `container`, and `connectionString` or `connectionStringSecretName`/`connectionStringSecretKey` (default key `connection-string`). Set `accountUrl` instead to authenticate with a managed identity.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "gcs": {
+              "description": "Google Cloud Storage bucket: `bucket`, and `credentials` or `credentialsSecretName`/`credentialsSecretKey` (default key `credentials.json`). Omit the credentials to use Application Default Credentials.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "s3": {
+              "description": "S3 or S3-compatible bucket: `bucket`, `region`, `endpoint`, and `accessKeyId` with `secretAccessKey` or `secretAccessKeySecretName`/`secretAccessKeySecretKey` (default key `secret-access-key`). Omit the credentials to use the AWS default credential chain.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        },
+        "enabled": {
+          "description": "Master switch for the RR stack. Turns on `rr.jsExecutor`, `rr.agent`, `rr.agentSandbox` and `rr.gitServer`, except those whose own `enabled` is set.",
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "true",
+            "false"
+          ]
+        },
+        "gitServer": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "description": "Run the React Retool git server. Leave empty to follow `rr.enabled`. Needs exactly one provider in `rr.blobStorage`.",
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ],
+              "enum": [
+                true,
+                false,
+                "true",
+                "false",
+                null
+              ]
+            },
+            "repackThreshold": {
+              "description": "Number of loose objects that makes the git server repack them. Sets `RR_GIT_REPACK_THRESHOLD`.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "separate": {
+              "type": "object",
+              "properties": {
+                "affinity": {
+                  "description": "Affinity for the git server pods. Empty uses the top-level `affinity`.",
+                  "type": "object"
+                },
+                "annotations": {
+                  "description": "Annotations added to the git server pods.",
+                  "type": "object"
+                },
+                "enabled": {
+                  "description": "Run the git server as its own Deployment and Service instead of inside the backend pods.",
+                  "type": "boolean"
+                },
+                "labels": {
+                  "description": "Labels added to the git server pods.",
+                  "type": "object"
+                },
+                "port": {
+                  "description": "Port the git server listens on (`RR_GIT_SERVER_PORT`) and its Service exposes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "replicaCount": {
+                  "description": "Number of git server replicas.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "resources": {
+                  "allOf": [
+                    {
+                      "description": "Resources for the git server pods. Empty uses the top-level `resources`.",
+                      "type": "object"
+                    },
+                    {
+                      "$ref": "#/$defs/definitions.json/definitions/resources"
+                    }
+                  ]
+                },
+                "service": {
+                  "type": "object",
+                  "properties": {
+                    "annotations": {
+                      "description": "Annotations added to the git server Service.",
+                      "type": "object"
+                    },
+                    "labels": {
+                      "description": "Labels added to the git server Service.",
+                      "type": "object"
+                    }
+                  }
+                },
+                "startupProbe": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "description": "Enable the git server startup probe.",
+                      "type": "boolean"
+                    },
+                    "failureThreshold": {
+                      "description": "Consecutive failures before the container is restarted. With the defaults, the git server has 3 minutes to start.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "initialDelaySeconds": {
+                      "description": "Seconds after container start before the first probe.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "periodSeconds": {
+                      "description": "Seconds between probes.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "successThreshold": {
+                      "description": "Consecutive successes before the probe passes.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    },
+                    "tcpSocket": {
+                      "description": "Probe the git server port with a TCP connection instead of an HTTP request.",
+                      "type": "boolean"
+                    },
+                    "timeoutSeconds": {
+                      "description": "Seconds before the probe times out.",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "pattern": "^[0-9]+$"
+                    }
+                  }
+                }
+              }
+            },
+            "skipBlobStorageValidation": {
+              "description": "Only warn in the install notes, instead of failing, when the git server is enabled and the chart finds no blob storage. Set it when `RR_BLOB_STORAGE_PROVIDER` and `RR_DEFAULT_*` come from `envFrom`.",
+              "type": "boolean"
+            }
+          }
+        },
+        "jsExecutor": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ],
+          "properties": {
+            "affinity": {
+              "description": "Affinity for JS executor pods. Does not fall back to the top-level `affinity`.",
+              "type": "object"
+            },
+            "annotations": {
+              "description": "Annotations added to JS executor pods.",
+              "type": "object"
+            },
+            "autoscaling": {
+              "type": "object",
+              "properties": {
+                "behavior": {
+                  "description": "Scaling behavior (stabilization windows and policies), in `HorizontalPodAutoscalerBehavior` form.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "description": "Create a HorizontalPodAutoscaler for the JS executor. It then controls the replica count instead of `rr.jsExecutor.replicaCount`.",
+                  "type": "boolean"
+                },
+                "maxReplicas": {
+                  "description": "Maximum number of JS executor replicas.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "minReplicas": {
+                  "description": "Minimum number of JS executor replicas.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "targetCPUUtilizationPercentage": {
+                  "description": "Target average CPU utilization, as a percentage of the CPU request. Set to `0` or `null` to not scale on CPU.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "targetMemoryUtilizationPercentage": {
+                  "description": "Target average memory utilization, as a percentage of the memory request. Set to `0` or `null` to not scale on memory.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            },
+            "enabled": {
+              "description": "Deploy the JS executor. Leave empty to follow `rr.enabled`.",
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ],
+              "enum": [
+                true,
+                false,
+                "true",
+                "false",
+                null
+              ]
+            },
+            "env": {
+              "description": "Environment variables for the JS executor, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`. The top-level `env` is not applied to the JS executor.",
+              "type": "object"
+            },
+            "environmentSecrets": {
+              "description": "Environment variables for the JS executor populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`). The top-level `environmentSecrets` is not applied to the JS executor.",
+              "type": "array"
+            },
+            "environmentVariables": {
+              "description": "Environment variables for the JS executor in Kubernetes `EnvVar` form. The top-level `environmentVariables` is not applied to the JS executor.",
+              "type": "array"
+            },
+            "image": {
+              "type": "object",
+              "properties": {
+                "pullPolicy": {
+                  "description": "Image pull policy for the JS executor. Empty uses `image.pullPolicy`.",
+                  "type": "string",
+                  "enum": [
+                    "Always",
+                    "IfNotPresent",
+                    "Never",
+                    ""
+                  ]
+                },
+                "repository": {
+                  "description": "JS executor image repository.",
+                  "type": "string"
+                },
+                "tag": {
+                  "description": "JS executor image tag.",
+                  "type": [
+                    "string",
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "labels": {
+              "description": "Labels added to JS executor pods.",
+              "type": "object"
+            },
+            "nodeSelector": {
+              "description": "Node selector for JS executor pods. Empty uses the top-level `nodeSelector`.",
+              "type": "object"
+            },
+            "replicaCount": {
+              "description": "Number of JS executor replicas. Ignored when `rr.jsExecutor.autoscaling.enabled` is true.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "requireNetAdminAndInstallIptables": {
+              "description": "Grant the JS executor `NET_ADMIN` and `NET_RAW` and install the iptables rules that isolate sandbox network access. Leave empty to decide by version: granted below 4.58.0 and for non-semver tags, dropped from 4.58.0.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for the JS executor pods.",
+                  "type": "object"
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "seccompLocalhostProfile": {
+              "description": "Path of the nsjail seccomp profile, relative to the kubelet seccomp directory. An init container installs the profile there on each node.",
+              "type": "string"
+            },
+            "startupProbe": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Enable the JS executor startup probe.",
+                  "type": "boolean"
+                },
+                "failureThreshold": {
+                  "description": "Consecutive failures before the container is restarted. With the defaults, the JS executor has 5 minutes to start.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "host": {
+                  "description": "Host the probe connects to. See `livenessProbe.host`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "initialDelaySeconds": {
+                  "description": "Seconds after container start before the first probe.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "path": {
+                  "description": "HTTP path the probe requests.",
+                  "type": "string"
+                },
+                "periodSeconds": {
+                  "description": "Seconds between probes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "scheme": {
+                  "description": "Scheme the probe uses.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "HTTP",
+                    "HTTPS",
+                    null
+                  ]
+                },
+                "successThreshold": {
+                  "description": "Consecutive successes before the probe passes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "timeoutSeconds": {
+                  "description": "Seconds before the probe times out.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            },
+            "terminationGracePeriodSeconds": {
+              "description": "Seconds the JS executor has to finish in-flight executions when it is stopped.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "tolerations": {
+              "description": "Tolerations for JS executor pods. Empty uses the top-level `tolerations`.",
+              "type": "array"
+            },
+            "volumeMounts": {
+              "description": "Extra volume mounts added to the JS executor container.",
+              "type": [
+                "array",
+                "object"
+              ],
+              "maxProperties": 0
+            },
+            "volumes": {
+              "description": "Extra volumes added to JS executor pods.",
+              "type": [
+                "array",
+                "object"
+              ],
+              "maxProperties": 0
+            }
+          }
+        }
+      }
+    },
     "securityContext": {
       "type": "object",
       "properties": {
