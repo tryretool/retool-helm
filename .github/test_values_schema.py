@@ -182,6 +182,71 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-json", "deploymentTemplateVersion=1.2",
         )
 
+    # networking
+
+    def test_service_type_accepts_kubernetes_types(self):
+        self.assert_accepted("--set", "service.type=LoadBalancer")
+        self.assert_accepted("--set", "service.type=NodePort", "--set", "service.nodePort=30080")
+
+    def test_empty_service_type_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "service.type=",
+        )
+
+    def test_unknown_service_type_is_rejected(self):
+        self.assert_rejected("service.type", "--set", "service.type=Public")
+
+    def test_service_ports_accept_numeric_strings(self):
+        self.assert_accepted(
+            "--set-string", "service.externalPort=8080",
+            "--set-string", "service.internalPort=3000",
+        )
+
+    def test_non_numeric_service_port_is_rejected(self):
+        self.assert_rejected("service.externalPort", "--set", "service.externalPort=http")
+        self.assert_rejected("service.internalPort", "--set-string", "service.internalPort=")
+
+    def test_node_port_accepts_numeric_string_and_empty(self):
+        self.assert_accepted("--set-string", "service.nodePort=30080")
+        self.assert_accepted("--set-string", "service.nodePort=")
+
+    def test_negative_integer_service_port_is_rejected(self):
+        self.assert_rejected("service.externalPort", "--set-json", "service.externalPort=-1")
+
+    def test_ingress_enabled_rejects_a_string(self):
+        self.assert_rejected("ingress.enabled", "--set-string", "ingress.enabled=false")
+
+    def test_ingress_accepts_host_name_and_lists(self):
+        self.assert_accepted(
+            "--set", "ingress.hostName=retool.example.com",
+            "--set", "ingress.ingressClassName=nginx",
+            "--set-json", 'ingress.tls=[{"secretName":"retool-tls","hosts":["retool.example.com"]}]',
+        )
+        self.assert_accepted(
+            "--set-json", 'ingress.hosts=[{"host":"retool.example.com","paths":[{"path":"/"}]}]',
+        )
+
+    def test_http_route_accepts_rules(self):
+        self.assert_accepted(
+            "--set", "httpRoute.enabled=true",
+            "--set-json", 'httpRoute.parentRefs=[{"name":"my-gateway"}]',
+            "--set-json", 'httpRoute.rules=[{"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]',
+        )
+
+    def test_service_account_automount_accepts_string_boolean(self):
+        self.assert_accepted("--set-string", "serviceAccount.automountToken=true")
+
+    def test_service_account_automount_rejects_other_strings(self):
+        self.assert_rejected("serviceAccount.automountToken", "--set", "serviceAccount.automountToken=yes")
+
+    def test_block_cloud_metadata_egress_rejects_a_string(self):
+        # A string is not a bool, so the template would silently fall back to auto.
+        self.assert_rejected(
+            "networkPolicy.blockCloudMetadataEgress",
+            "--set-string", "networkPolicy.blockCloudMetadataEgress=false",
+        )
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
