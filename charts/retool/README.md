@@ -134,7 +134,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | networkPolicy.blockCloudMetadataEgress | bool | null: on when blob storage is keyless (no static credential set), off otherwise | Block backend egress to the cloud metadata endpoint (169.254.169.254). `true`/`false` force it on or off. |
 | networkPolicy.blockedRanges | list | `[]` | Additional IPv4 CIDRs to deny in backend egress, e.g. private ranges user-defined requests should not reach. |
 | networkPolicy.blockedRanges6 | list | `[]` | IPv6 CIDRs to deny in backend egress. Empty leaves IPv6 egress fully allowed. |
-| livenessProbe.enabled | bool | `true` | Enable the liveness probe on the backend, workflows backend and worker pods. The dbconnector always has one. |
+| livenessProbe.enabled | bool | `true` | Enable the liveness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one. |
 | livenessProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
 | livenessProbe.host | string | the Pod IP | Host the probe connects to. On IPv6-primary or dual-stack clusters, set `127.0.0.1` so the kubelet probes the IPv4 loopback; some services (e.g. the code executor) listen on IPv4 only. |
 | livenessProbe.scheme | string | `HTTP` | Scheme the probe uses. |
@@ -142,7 +142,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | livenessProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
 | livenessProbe.periodSeconds | int | `10` | Seconds between probes. Only the backend uses it; the other pods use the Kubernetes default. |
 | livenessProbe.failureThreshold | int | `3` | Consecutive failures before the container is restarted. |
-| readinessProbe.enabled | bool | `true` | Enable the readiness probe on the backend, workflows backend and worker pods. The dbconnector always has one. |
+| readinessProbe.enabled | bool | `true` | Enable the readiness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one. |
 | readinessProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
 | readinessProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
 | readinessProbe.scheme | string | `HTTP` | Scheme the probe uses. |

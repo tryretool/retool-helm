@@ -471,12 +471,12 @@ networkPolicy:
   # -- IPv6 CIDRs to deny in backend egress. Empty leaves IPv6 egress fully allowed.
   blockedRanges6: []
 
-# The backend, workflows backend, workflow and agent workers, and dbconnector
-# use these settings. The jobs-runner, multiplayer and MCP pods have their own
+# The backend, workflows backend, workflow and agent workers, code executor and
+# dbconnector use these settings. The jobs-runner, multiplayer and MCP pods have their own
 # probe timings but take `host` and `scheme` from here.
 livenessProbe:
   # @schema type: boolean
-  # -- Enable the liveness probe on the backend, workflows backend and worker pods. The dbconnector always has one.
+  # -- Enable the liveness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one.
   enabled: true
   # @schema type: string
   # -- HTTP path the probe requests.
@@ -505,7 +505,7 @@ livenessProbe:
 # Used by the same pods as `livenessProbe`.
 readinessProbe:
   # @schema type: boolean
-  # -- Enable the readiness probe on the backend, workflows backend and worker pods. The dbconnector always has one.
+  # -- Enable the readiness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one.
   enabled: true
   # @schema type: string
   # -- HTTP path the probe requests.

@@ -588,7 +588,7 @@
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Enable the liveness probe on the backend, workflows backend and worker pods. The dbconnector always has one.",
+          "description": "Enable the liveness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one.",
           "type": "boolean"
         },
         "failureThreshold": {
@@ -895,7 +895,7 @@
       "type": "object",
       "properties": {
         "enabled": {
-          "description": "Enable the readiness probe on the backend, workflows backend and worker pods. The dbconnector always has one.",
+          "description": "Enable the readiness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one.",
           "type": "boolean"
         },
         "host": {
