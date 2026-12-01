@@ -8,29 +8,16 @@
 
 ## Documenting values
 
-Helm validates every install, upgrade, `template` and `lint` against `values.schema.json`, so a wrong type breaks real deployments. Each key in `values.yaml` follows these rules:
+`values.yaml` is annotated for two tools. [helm-docs](https://github.com/norwoodj/helm-docs) builds the README table from the `# --` comments, and [helm-values-schema-json](https://github.com/losisin/helm-values-schema-json) builds `values.schema.json` from the `# @schema` comments. See their docs for the syntax; `image` in `values.yaml` is a complete example. Helm checks every install and upgrade against the schema, so a type that's too narrow breaks real deployments. On top of the tools' syntax, this chart follows a few conventions:
 
-```yaml
-# Example (plain comments above `# --` stay out of the README):
-#   pullPolicy: Always
-# @schema type: string; enum: [Always, IfNotPresent, Never]
-# -- Image pull policy for Retool containers.
-pullPolicy: "IfNotPresent"
-```
+- Every documented key declares its type, and `generate.sh` fails if one doesn't. A type guessed from the default value is usually narrower than what the templates accept, and it changes whenever someone edits the default.
+- `# @schema` lines go above `# --`, because helm-docs reads everything from `# --` down to the key as the description. Examples go above both, as plain comments.
+- Optional keys stay in the file with an empty value instead of being commented out, so both tools see them. Use `null` rather than `""`, because `quote` renders the two differently.
+- Types are as wide as the templates allow, so values files that work today keep validating. A number rendered into a manifest also works as a numeric string, a boolean rendered with `quote` also works as `"true"`, and an empty string is fine wherever a template treats it as unset. Switches tested with `if` are the exception: the string `"false"` counts as true, so they only accept booleans.
+- An `enum` rejects everything it doesn't list, and only a new chart release can fix a list that's too narrow. Use one only when the full set of valid values is fixed and known, and include everything Kubernetes accepts, such as `""` where Kubernetes fills in a default.
+- Mark a value required only if the chart can never work without it, and keep the template's own check too, since `--skip-schema-validation` skips the schema. Values that are required only together with other settings stay template checks.
 
-- **A `# --` description and an explicit `# @schema type`**, with the `# @schema` lines above the `# --` line. `generate.sh` fails if a described key has no type, also when it uses `$ref`.
-- **Optional keys are real keys with an empty (`null`) value**, never commented out (neither tool sees comments) and never `""` (`quote` renders it differently). Add `null` to the type and a type hint: `# -- (string) ...`. Where a template treats `""` as unset, accept `""` too, so existing values files keep working.
-- **Accept every type the templates accept:**
-  - numbers rendered into a manifest: `type: [integer, string]; pattern: ^[0-9]+$; minimum: 0` (`pattern` only checks strings)
-  - booleans rendered with `quote`: `type: [boolean, string]; enum: [true, false, "true", "false"]`
-  - switches tested with `if`: `type: boolean` (the string `"false"` would turn them on)
-  - resources: `type: object; $ref: schema/definitions.json#/definitions/resources`, with the defaults marked `# @schema hidden`
-  - free-form Kubernetes structures (affinity, security contexts, `extraManifests`): open objects or arrays, with example defaults marked `# @schema hidden`
-- **`enum` only for values Kubernetes or Retool would reject anyway.**
-- **Required values** (only ones the chart can never work without) get `required` on the key and its parents, `minLength: 1`, and `# @default -- none (required)`, and keep the template's `required` check, since `--skip-schema-validation` bypasses the schema. Values required only in combination with other settings stay template checks.
-- **`# @default --`** shows a default that a template computes.
-
-Then add accept and reject cases for the keys to [.github/test_values_schema.py](.github/test_values_schema.py).
+When you document keys, add accept and reject cases for them to [.github/test_values_schema.py](.github/test_values_schema.py).
 
 ### Sections not yet annotated
 
