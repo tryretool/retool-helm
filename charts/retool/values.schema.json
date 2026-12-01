@@ -687,6 +687,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "internalPort": {
@@ -695,6 +696,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "labels": {
@@ -722,6 +724,7 @@
             "string",
             "null"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]*$"
         },
         "portName": {

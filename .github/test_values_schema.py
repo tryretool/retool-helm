@@ -208,6 +208,9 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_non_numeric_node_port_is_rejected(self):
         self.assert_rejected("service.nodePort", "--set", "service.nodePort=auto")
 
+    def test_negative_integer_service_port_is_rejected(self):
+        self.assert_rejected("service.externalPort", "--set-json", "service.externalPort=-1")
+
     def test_service_lists_accept_lists(self):
         self.assert_accepted(
             "--set-json", 'service.externalIPs=["192.168.0.1"]',

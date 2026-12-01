@@ -244,16 +244,16 @@ service:
   # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer]
   # -- Service type for the Retool backend.
   type: ClusterIP
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Service port.
   externalPort: 3000
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Container port the backend listens on and the Service targets.
   internalPort: 3000
   # @schema type: [string, null]
   # -- (string) Fixed cluster IP. Only used with `type: ClusterIP`.
   clusterIP:
-  # @schema type: [integer, string, null]; pattern: ^[0-9]*$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
   # -- (int) Fixed node port. Only used with `type: NodePort`.
   nodePort:
   # @schema type: [array, null]
