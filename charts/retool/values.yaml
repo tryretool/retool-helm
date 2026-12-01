@@ -3267,7 +3267,7 @@ telemetry:
     # @default -- `image.tag`
     tag:
 
-    # @schema type: string; enum: [Always, IfNotPresent, Never]
+    # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
     # -- Image pull policy for the telemetry container.
     pullPolicy: "IfNotPresent"
 

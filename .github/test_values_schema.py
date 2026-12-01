@@ -784,6 +784,12 @@ class ValuesSchemaTests(unittest.TestCase):
         # `join` renders a single string as-is.
         self.assert_accepted("--set", "telemetry.enabled=true", "--set", "telemetry.sendToRetool.inputs=metrics")
 
+    def test_empty_telemetry_image_pull_policy_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "telemetry.image.pullPolicy=",
+        )
+
     def test_telemetry_inputs_reject_non_string_items(self):
         self.assert_rejected("telemetry.sendToRetool.inputs", "--set-json", "telemetry.sendToRetool.inputs=[1]")
 

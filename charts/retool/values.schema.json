@@ -4808,7 +4808,8 @@
               "enum": [
                 "Always",
                 "IfNotPresent",
-                "Never"
+                "Never",
+                ""
               ]
             },
             "repository": {
