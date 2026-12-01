@@ -113,6 +113,8 @@ jobs:
         run: python3 .github/test_js_executor_capabilities.py
       - name: Verify topologySpreadConstraints selectors and override order
         run: python3 .github/test_topology_spread_constraints.py
+      - name: Verify agent sandbox job pods get image.pullSecrets
+        run: python3 .github/test_agent_sandbox_pull_secrets.py
 
   kubeconform-chart:
     if: needs.changed.outputs.run == 'true'
