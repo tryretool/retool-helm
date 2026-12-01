@@ -1,0 +1,409 @@
+# Keys the templates read that values.yaml deliberately leaves out. generate.sh
+# merges this file into values.schema.json (values.yaml's annotations win where
+# both define a key), so they are accepted even though every other unknown key
+# is rejected. They do not appear in the README.
+#
+# Add a key here, not to values.yaml, when listing it with a default would
+# change rendering (the templates test it with `hasKey`, or fall back to
+# another key when it is unset), or when it exists only so the chart can print
+# migration instructions.
+
+# Reserved overrides for first-party wrappers of this chart; see
+# retool.deploymentTemplateType in templates/_helpers.tpl.
+# @schema type: [string, number, null]
+# -- (string) Reserved. Overrides `DEPLOYMENT_TEMPLATE_TYPE`.
+deploymentTemplateType:
+# @schema type: [string, number, null]
+# -- (string) Reserved. Overrides `DEPLOYMENT_TEMPLATE_VERSION`.
+deploymentTemplateVersion:
+
+# @schema type: [string, null]
+# -- (string) Legacy. When set together with `config.encryptionKey`, the chart's Secret is created without its labels and keep-on-upgrade annotation.
+retoolJwtSecret:
+
+# Keys from older chart versions. retool.rr.validateLegacyValues fails with the
+# key moves when any of them is set.
+# @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+r2:
+# @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+jsExecutor:
+# @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+r2Agent:
+# @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+agentSandbox:
+# @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+rrGitServer:
+# @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+blobStorage:
+
+# Only echoed by the install notes for `service.type: LoadBalancer`.
+service:
+  # @schema type: [integer, string, null]
+  # -- (int) Port shown in the install notes for a LoadBalancer Service.
+  port:
+
+securityContext:
+  # NOTES.txt warns that it is no longer applied.
+  # @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+  extraContainerSecurityContext:
+
+# The top-level topologySpreadConstraints comment lists these per-component
+# overrides: an unset key inherits, an empty list disables.
+codeExecutor:
+  # @schema type: [array, null]
+  # -- (list) Topology spread constraints for the code executor. Unset uses the top-level `topologySpreadConstraints`.
+  topologySpreadConstraints:
+  startupProbe:
+    # @schema type: [boolean, null]
+    # -- (bool) Probe with a TCP connection instead of an HTTP request.
+    tcpSocket:
+    # @schema type: [string, null]
+    # -- (string) Host the probe connects to.
+    host:
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+    # -- (string) Scheme the probe uses.
+    scheme:
+
+workflows:
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+  # -- (int) Fallback for `workflows.worker.replicaCount`.
+  replicaCount:
+  # @schema type: [object, null]; additionalProperties: true
+  # -- (object) Affinity for workflow worker pods. Unset uses the top-level `affinity`.
+  affinity:
+  # @schema type: [array, null]
+  # -- (list) Topology spread constraints for the workflow backend and workers. Unset uses the top-level `topologySpreadConstraints`.
+  topologySpreadConstraints:
+  # Legacy location of the `temporal` block; used instead of it when set.
+  # @schema type: [object, null]
+  temporal:
+    # @schema type: [boolean, null]
+    # -- (bool) Connect to an existing Temporal cluster.
+    enabled:
+    # @schema type: [string, null]
+    # -- (string) Temporal frontend host.
+    host:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Temporal frontend port.
+    port:
+    # @schema type: [string, null]
+    # -- (string) Temporal namespace.
+    namespace:
+    # @schema type: [boolean, null]
+    # -- (bool) Use TLS when connecting to Temporal.
+    sslEnabled:
+    # @schema type: [string, null]
+    # -- (string) Base64-encoded TLS client certificate.
+    sslCert:
+    # @schema type: [string, null]
+    # -- (string) Base64-encoded TLS client certificate key.
+    sslKey:
+    # @schema type: [string, null]
+    # -- (string) Existing Secret holding the TLS client certificate key.
+    sslKeySecretName:
+    # @schema type: [string, null]
+    # -- (string) Key in `sslKeySecretName`.
+    sslKeySecretKey:
+  backend:
+    # @schema type: [array, null]
+    # -- (list) Topology spread constraints for the workflow backend. Unset uses `workflows.topologySpreadConstraints`.
+    topologySpreadConstraints:
+    startupProbe:
+      # @schema type: [boolean, null]
+      # -- (bool) Probe with a TCP connection instead of an HTTP request.
+      tcpSocket:
+  worker:
+    # @schema type: [object, null]; additionalProperties: true
+    # -- (object) Labels added to workflow worker pods, on top of `workflows.labels`.
+    labels:
+    # @schema type: [object, null]; additionalProperties: true
+    # -- (object) Annotations added to workflow worker pods, on top of `workflows.annotations`.
+    annotations:
+    # @schema type: [object, null]; $ref: definitions.json#/definitions/resources
+    # -- (object) Resources for workflow worker pods. Unset uses `workflows.resources`.
+    resources:
+    # @schema type: [object, null]; additionalProperties: true
+    # -- (object) Affinity for workflow worker pods. Unset uses `workflows.affinity`.
+    affinity:
+    # @schema type: [array, null]
+    # -- (list) Topology spread constraints for workflow workers. Unset uses `workflows.topologySpreadConstraints`.
+    topologySpreadConstraints:
+    startupProbe:
+      # @schema type: [boolean, null]
+      # -- (bool) Probe with a TCP connection instead of an HTTP request.
+      tcpSocket:
+      # @schema type: [string, null]
+      # -- (string) Host the probe connects to.
+      host:
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+      # -- (string) Scheme the probe uses.
+      scheme:
+
+agents:
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+  # -- (int) Fallback for `agents.worker.replicaCount` and `agents.evalWorker.replicaCount`.
+  replicaCount:
+  # @schema type: [object, null]; $ref: definitions.json#/definitions/resources
+  # -- (object) Fallback for `agents.worker.resources` and `agents.evalWorker.resources`.
+  resources:
+  # @schema type: [array, null]
+  # -- (list) Topology spread constraints for agent and agent eval workers. Unset uses the top-level `topologySpreadConstraints`.
+  topologySpreadConstraints:
+  worker:
+    # @schema type: [array, null]
+    # -- (list) Topology spread constraints for agent workers. Unset uses `agents.topologySpreadConstraints`.
+    topologySpreadConstraints:
+    startupProbe:
+      # @schema type: [boolean, null]
+      # -- (bool) Probe with a TCP connection instead of an HTTP request.
+      tcpSocket:
+  evalWorker:
+    # @schema type: [array, null]
+    # -- (list) Topology spread constraints for agent eval workers. Unset uses `agents.topologySpreadConstraints`.
+    topologySpreadConstraints:
+    startupProbe:
+      # @schema type: [boolean, null]
+      # -- (bool) Probe with a TCP connection instead of an HTTP request.
+      tcpSocket:
+
+retoolos:
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+  # -- (int) Fallback for `retoolos.worker.replicaCount`.
+  replicaCount:
+  # @schema type: [object, null]; $ref: definitions.json#/definitions/resources
+  # -- (object) Fallback for `retoolos.worker.resources`.
+  resources:
+  # @schema type: [object, null]; additionalProperties: true
+  # -- (object) Fallback for `retoolos.worker.affinity`.
+  affinity:
+  # @schema type: [array, null]
+  # -- (list) Topology spread constraints for the RetoolOS worker. Unset uses the top-level `topologySpreadConstraints`.
+  topologySpreadConstraints:
+  worker:
+    # @schema type: [array, null]
+    # -- (list) Topology spread constraints for the RetoolOS worker. Unset uses `retoolos.topologySpreadConstraints`.
+    topologySpreadConstraints:
+    startupProbe:
+      # @schema type: [boolean, null]
+      # -- (bool) Probe with a TCP connection instead of an HTTP request.
+      tcpSocket:
+
+startupProbe:
+  # @schema type: [boolean, null]
+  # -- (bool) Probe with a TCP connection instead of an HTTP request.
+  tcpSocket:
+jobRunner:
+  startupProbe:
+    # @schema type: [boolean, null]
+    # -- (bool) Probe with a TCP connection instead of an HTTP request.
+    tcpSocket:
+dbconnector:
+  startupProbe:
+    # @schema type: [boolean, null]
+    # -- (bool) Probe with a TCP connection instead of an HTTP request.
+    tcpSocket:
+multiplayer:
+  startupProbe:
+    # @schema type: [boolean, null]
+    # -- (bool) Probe with a TCP connection instead of an HTTP request.
+    tcpSocket:
+
+mcp:
+  # Read only when set; see the comment above mcp.config in values.yaml.
+  config:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Maximum concurrent MCP transport sessions.
+    maxTransportSessions:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Milliseconds before an idle MCP session is closed.
+    sessionIdleTimeoutMs:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Milliseconds between sweeps for idle MCP sessions.
+    sessionSweepIntervalMs:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Milliseconds between MCP session gauge emissions.
+    sessionGaugeEmitIntervalMs:
+  startupProbe:
+    # @schema type: [boolean, null]
+    # -- (bool) Probe with a TCP connection instead of an HTTP request.
+    tcpSocket:
+
+rr:
+  # Keys from older chart versions. retool.rr.validateLegacyValues fails with
+  # the key moves when any of them is set.
+  # @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+  r2Agent:
+  # @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+  rrAgent:
+  # @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+  rrGitServer:
+  # @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+  rrBlobStorage:
+
+  jsExecutor:
+    autoscaling:
+      # The chart fails with an explanation when it is set.
+      # @schema type: [object, array, string, number, boolean, null]; $ref: definitions.json#/definitions/removedKey
+      metrics:
+    startupProbe:
+      # @schema type: [boolean, null]
+      # -- (bool) Probe with a TCP connection instead of an HTTP request.
+      tcpSocket:
+
+  agent:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Fallback for `rr.agent.worker.replicaCount`.
+    replicaCount:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Query timeout for RR agent workers, in milliseconds.
+    dbConnectorTimeout:
+    # @schema type: [object, null]; $ref: definitions.json#/definitions/resources
+    # -- (object) Fallback for `rr.agent.worker.resources`.
+    resources:
+    # @schema type: [object, null]; additionalProperties: true
+    # -- (object) Affinity for RR agent worker pods. Unset uses the top-level `affinity`.
+    affinity:
+    # @schema type: [array, null]
+    # -- (list) Topology spread constraints for RR agent workers. Unset uses the top-level `topologySpreadConstraints`.
+    topologySpreadConstraints:
+    # Documented in the description of rr.agent.config in values.yaml.
+    config:
+      # @schema type: [string, null]
+      # -- (string) `NODE_OPTIONS` for the RR agent worker.
+      nodeOptions:
+      # @schema type: [object, null]
+      otelCollector:
+        # @schema type: [boolean, null]
+        # -- (bool) Send Temporal worker metrics to an OpenTelemetry Collector.
+        enabled:
+        # @schema type: [string, null]
+        # -- (string) Collector OTLP endpoint.
+        endpoint:
+      # @schema type: [array, null]
+      # -- (list) Extra environment variables for the RR agent worker, in Kubernetes `EnvVar` form.
+      environmentVariables:
+    worker:
+      # @schema type: [object, null]; additionalProperties: true
+      # -- (object) Labels added to RR agent worker pods, on top of `rr.agent.labels`.
+      labels:
+      # @schema type: [object, null]; additionalProperties: true
+      # -- (object) Annotations added to RR agent worker pods, on top of `rr.agent.annotations`.
+      annotations:
+      # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+      # -- (int) Maximum database connection pool size for RR agent workers.
+      postgresPoolMaxSize:
+      # @schema type: [object, null]; additionalProperties: true
+      # -- (object) Affinity for RR agent worker pods. Unset uses `rr.agent.affinity`.
+      affinity:
+      # @schema type: [array, null]
+      # -- (list) Topology spread constraints for RR agent workers. Unset uses `rr.agent.topologySpreadConstraints`.
+      topologySpreadConstraints:
+      startupProbe:
+        # @schema type: [boolean, null]
+        # -- (bool) Probe with a TCP connection instead of an HTTP request.
+        tcpSocket:
+
+  agentSandbox:
+    controller:
+      startupProbe:
+        # @schema type: [boolean, null]
+        # -- (bool) Probe with a TCP connection instead of an HTTP request.
+        tcpSocket:
+    proxy:
+      startupProbe:
+        # @schema type: [boolean, null]
+        # -- (bool) Probe with a TCP connection instead of an HTTP request.
+        tcpSocket:
+        # @schema type: [string, null]
+        # -- (string) Host the probe connects to.
+        host:
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+        # -- (string) Scheme the probe uses.
+        scheme:
+      ingress:
+        # Documented in the description of networkPolicy in values.yaml.
+        networkPolicy:
+          # @schema type: [object, null]; additionalProperties: true
+          # -- (object) Labels of the ingress controller pods allowed to reach the proxy.
+          podSelector:
+
+  gitServer:
+    separate:
+      startupProbe:
+        # @schema type: [string, null]
+        # -- (string) HTTP path the probe requests when `tcpSocket` is false.
+        path:
+        # @schema type: [string, null]
+        # -- (string) Host the probe connects to.
+        host:
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+        # -- (string) Scheme the probe uses.
+        scheme:
+
+  appServingLayer:
+    separate:
+      startupProbe:
+        # @schema type: [boolean, null]
+        # -- (bool) Probe with a TCP connection instead of an HTTP request.
+        tcpSocket:
+        # @schema type: [string, null]
+        # -- (string) Host the probe connects to.
+        host:
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+        # -- (string) Scheme the probe uses.
+        scheme:
+
+  # The fields listed in the descriptions of rr.blobStorage.s3, .gcs and .azure
+  # in values.yaml.
+  blobStorage:
+    s3:
+      # @schema type: [string, null]
+      # -- (string) Bucket name.
+      bucket:
+      # @schema type: [string, null]
+      # -- (string) Bucket region.
+      region:
+      # @schema type: [string, null]
+      # -- (string) Endpoint URL, for S3-compatible storage.
+      endpoint:
+      # @schema type: [string, null]
+      # -- (string) Access key ID. Omit to use the AWS default credential chain.
+      accessKeyId:
+      # @schema type: [string, null]
+      # -- (string) Secret access key.
+      secretAccessKey:
+      # @schema type: [string, null]
+      # -- (string) Existing Secret holding the secret access key.
+      secretAccessKeySecretName:
+      # @schema type: [string, null]
+      # -- (string) Key in `secretAccessKeySecretName`.
+      secretAccessKeySecretKey:
+    gcs:
+      # @schema type: [string, null]
+      # -- (string) Bucket name.
+      bucket:
+      # @schema type: [string, null]
+      # -- (string) Service account key JSON. Omit to use Application Default Credentials.
+      credentials:
+      # @schema type: [string, null]
+      # -- (string) Existing Secret holding the service account key JSON.
+      credentialsSecretName:
+      # @schema type: [string, null]
+      # -- (string) Key in `credentialsSecretName`.
+      credentialsSecretKey:
+    azure:
+      # @schema type: [string, null]
+      # -- (string) Container name.
+      container:
+      # @schema type: [string, null]
+      # -- (string) Connection string.
+      connectionString:
+      # @schema type: [string, null]
+      # -- (string) Existing Secret holding the connection string.
+      connectionStringSecretName:
+      # @schema type: [string, null]
+      # -- (string) Key in `connectionStringSecretName`.
+      connectionStringSecretKey:
+      # @schema type: [string, null]
+      # -- (string) Account URL, to authenticate with a managed identity instead of a connection string.
+      accountUrl:

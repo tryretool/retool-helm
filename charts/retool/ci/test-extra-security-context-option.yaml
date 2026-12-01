@@ -5,5 +5,3 @@ securityContext:
   fsGroup: 20
   extraSecurityContext:
     runAsNonRoot: true
-  extraContainerLevelSecurityContext:
-    allowPrivilegeEscalation: false

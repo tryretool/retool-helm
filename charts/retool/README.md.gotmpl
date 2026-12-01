@@ -30,7 +30,7 @@ Editors that understand JSON Schema can use the same file for completion and inl
 
 ## Values
 
-This table and `values.schema.json` are generated from the comments in [values.yaml](values.yaml). Sections not listed here yet are still documented by the comments in `values.yaml`, and are not validated by the schema.
+This table and `values.schema.json` are generated from the comments in [values.yaml](values.yaml). The schema validates every section and rejects keys the chart doesn't know, so a misspelled key fails instead of being silently ignored. To install with values the schema rejects anyway, Helm 3.16 and later can skip it with `--skip-schema-validation`.
 
 {{ template "chart.valuesTable" . }}
 

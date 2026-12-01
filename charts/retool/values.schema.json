@@ -11,6 +11,24 @@
       "type": [
         "object",
         "null"
+      ],
+      "additionalProperties": true
+    },
+    "agentSandbox": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/definitions.json/definitions/removedKey"
+        }
       ]
     },
     "agents": {
@@ -21,11 +39,13 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "annotations": {
           "description": "Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "config": {
           "type": "object",
@@ -61,9 +81,11 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "dbConnectorTimeout": {
           "description": "Query timeout for agent and agent eval workers, in milliseconds.",
@@ -96,15 +118,18 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "annotations": {
               "description": "Annotations added to agent eval worker pods, on top of `agents.annotations`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "labels": {
               "description": "Labels added to agent eval worker pods, on top of `agents.labels`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "postgresPoolMaxSize": {
               "description": "Maximum database connection pool size for agent eval workers.",
@@ -203,6 +228,13 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
+                "tcpSocket": {
+                  "description": "Probe with a TCP connection instead of an HTTP request.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
                 "timeoutSeconds": {
                   "description": "Seconds before the probe times out.",
                   "type": [
@@ -212,13 +244,54 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
+            },
+            "topologySpreadConstraints": {
+              "description": "Topology spread constraints for agent eval workers. Unset uses `agents.topologySpreadConstraints`.",
+              "type": [
+                "array",
+                "null"
+              ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "labels": {
           "description": "Labels added to agent and agent eval worker pods. `worker.labels` and `evalWorker.labels` add to or override these.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
+        },
+        "replicaCount": {
+          "description": "Fallback for `agents.worker.replicaCount` and `agents.evalWorker.replicaCount`.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]+$"
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Fallback for `agents.worker.resources` and `agents.evalWorker.resources`.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "topologySpreadConstraints": {
+          "description": "Topology spread constraints for agent and agent eval workers. Unset uses the top-level `topologySpreadConstraints`.",
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "worker": {
           "type": "object",
@@ -228,15 +301,18 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "annotations": {
               "description": "Annotations added to agent worker pods, on top of `agents.annotations`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "labels": {
               "description": "Labels added to agent worker pods, on top of `agents.labels`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "postgresPoolMaxSize": {
               "description": "Maximum database connection pool size for agent workers.",
@@ -335,6 +411,13 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
+                "tcpSocket": {
+                  "description": "Probe with a TCP connection instead of an HTTP request.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
                 "timeoutSeconds": {
                   "description": "Seconds before the probe times out.",
                   "type": [
@@ -344,11 +427,21 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
+            },
+            "topologySpreadConstraints": {
+              "description": "Topology spread constraints for agent workers. Unset uses `agents.topologySpreadConstraints`.",
+              "type": [
+                "array",
+                "null"
+              ]
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "backend": {
       "type": "object",
@@ -358,14 +451,16 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "labels": {
           "description": "Extra labels for the main backend pods.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "terminationGracePeriodSeconds": {
           "description": "Seconds Kubernetes waits for a main backend pod to stop before killing it, so running queries can finish. The default is 6 minutes 31 seconds.",
@@ -376,7 +471,25 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         }
-      }
+      },
+      "additionalProperties": false
+    },
+    "blobStorage": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/definitions.json/definitions/removedKey"
+        }
+      ]
     },
     "clusterDomain": {
       "description": "The cluster's DNS domain. Retool gets fully qualified Service addresses (`\u003cservice\u003e.\u003cnamespace\u003e.svc.\u003cclusterDomain\u003e`), since it resolves them without the pod's DNS search list.",
@@ -393,14 +506,16 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "annotations": {
           "description": "Annotations for code executor pods.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "appArmorInstaller": {
           "type": [
@@ -413,14 +528,16 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "nodeSelector": {
               "description": "Node selector for the AppArmor installer pods. Empty uses the top-level `nodeSelector`.",
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "resources": {
               "allOf": [
@@ -443,7 +560,8 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "appArmorInstallerImage": {
           "description": "Image for the AppArmor profile installer DaemonSet. It needs a shell, `cp` and `nsenter`.",
@@ -472,7 +590,8 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "enabled": {
           "description": "Deploy the code executor. Empty follows `workflows.enabled`; `true` deploys it also without workflows; `false` never deploys it, and fails while workflows are enabled.",
@@ -497,14 +616,16 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "labels": {
           "description": "Labels for code executor pods.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "replicaCount": {
           "description": "Number of code executor pods.",
@@ -535,7 +656,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "startupProbe": {
           "type": [
@@ -555,6 +677,13 @@
               ],
               "minimum": 0,
               "pattern": "^[0-9]+$"
+            },
+            "host": {
+              "description": "Host the probe connects to.",
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "initialDelaySeconds": {
               "description": "Seconds to wait before the first code executor startup probe.",
@@ -578,6 +707,19 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             },
+            "scheme": {
+              "description": "Scheme the probe uses.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "HTTP",
+                "HTTPS",
+                "",
+                null
+              ]
+            },
             "successThreshold": {
               "description": "Consecutive successes for the code executor startup probe to pass.",
               "type": [
@@ -586,6 +728,13 @@
               ],
               "minimum": 0,
               "pattern": "^[0-9]+$"
+            },
+            "tcpSocket": {
+              "description": "Probe with a TCP connection instead of an HTTP request.",
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "timeoutSeconds": {
               "description": "Seconds after which a code executor startup probe times out.",
@@ -596,7 +745,8 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "terminationGracePeriodSeconds": {
           "description": "Seconds the code executor gets to finish in-flight requests before it is killed.",
@@ -606,6 +756,13 @@
           ],
           "minimum": 0,
           "pattern": "^[0-9]+$"
+        },
+        "topologySpreadConstraints": {
+          "description": "Topology spread constraints for the code executor. Unset uses the top-level `topologySpreadConstraints`.",
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "useSeccompProfile": {
           "description": "Run the code executor with a seccomp profile instead of as a privileged container. Requires Kubernetes 1.33 or later. Ignored when `codeExecutor.securityContext` is set.",
@@ -618,7 +775,8 @@
             "object",
             "null"
           ],
-          "maxProperties": 0
+          "maxProperties": 0,
+          "additionalProperties": false
         },
         "volumes": {
           "description": "Extra volumes for code executor pods.",
@@ -627,9 +785,11 @@
             "object",
             "null"
           ],
-          "maxProperties": 0
+          "maxProperties": 0,
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "commandline": {
       "type": "object",
@@ -641,7 +801,8 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "config": {
       "type": "object",
@@ -684,9 +845,11 @@
                   "description": "Set the `CLIENT_ID` and `CLIENT_SECRET` env vars for Google SSO. Defaults to true for backwards compatibility.",
                   "type": "boolean"
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "dbConnectorTimeout": {
           "description": "Query timeout in milliseconds. Sets `DBCONNECTOR_QUERY_TIMEOUT_MS`.",
@@ -848,7 +1011,8 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "useInsecureCookies": {
           "description": "Serve the session cookie without the `Secure` flag. Only enable this when Retool is served over plain HTTP.",
@@ -863,11 +1027,19 @@
             "false"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "dbconnector": {
       "type": "object",
       "properties": {
+        "annotations": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
         "config": {
           "type": "object",
           "properties": {
@@ -893,7 +1065,8 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "enabled": {
           "description": "Deploy a standalone dbconnector. When enabled, dbconnector pods run resource queries for the main backend and workflow backend pods, which otherwise run them themselves.",
@@ -915,7 +1088,8 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "port": {
           "description": "Port the dbconnector listens on, used for both its pods and its Service.",
@@ -1016,6 +1190,13 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             },
+            "tcpSocket": {
+              "description": "Probe with a TCP connection instead of an HTTP request.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "timeoutSeconds": {
               "description": "Seconds before the probe times out.",
               "type": [
@@ -1025,7 +1206,8 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "terminationGracePeriodSeconds": {
           "description": "Seconds Kubernetes waits for a dbconnector pod to stop before killing it. A longer period lets long-running queries finish during updates, but makes updates slower. `0` uses the Kubernetes default.",
@@ -1036,7 +1218,8 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "deployment": {
       "type": "object",
@@ -1046,23 +1229,43 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "labels": {
           "description": "Labels added to Retool Deployments.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         }
-      }
+      },
+      "additionalProperties": false
+    },
+    "deploymentTemplateType": {
+      "description": "Reserved. Overrides `DEPLOYMENT_TEMPLATE_TYPE`.",
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
+    },
+    "deploymentTemplateVersion": {
+      "description": "Reserved. Overrides `DEPLOYMENT_TEMPLATE_VERSION`.",
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
     },
     "env": {
       "description": "Environment variables for Retool containers, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`.",
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "environmentSecrets": {
       "description": "Environment variables populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`).",
@@ -1123,13 +1326,15 @@
                   "description": "Name of the SecretStore to read from.",
                   "type": "string"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "useLegacyCR": {
               "description": "Create `kubernetes-client.io/v1` (legacy) ExternalSecret resources instead of `external-secrets.io` ones.",
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "includeConfigSecrets": {
           "description": "Also create the chart's config Secret while external secrets are enabled. It is skipped by default so it can't clobber keys supplied by the external secret.",
@@ -1146,7 +1351,8 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "extraConfigMapMounts": {
       "description": "ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead.",
@@ -1154,7 +1360,8 @@
         "array",
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "extraContainers": {
       "description": "Extra containers added to the Retool pods, as a YAML string holding a list of container specs.",
@@ -1165,7 +1372,8 @@
         "null"
       ],
       "maxItems": 0,
-      "maxProperties": 0
+      "maxProperties": 0,
+      "additionalProperties": false
     },
     "extraManifests": {
       "description": "Extra Kubernetes manifests to deploy with the chart. Each is rendered with `tpl`, so it can use template expressions.",
@@ -1173,7 +1381,8 @@
         "array",
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "extraVolumeMounts": {
       "description": "Extra volume mounts added to the Retool containers, in Kubernetes `VolumeMount` form.",
@@ -1182,7 +1391,8 @@
         "object",
         "null"
       ],
-      "maxProperties": 0
+      "maxProperties": 0,
+      "additionalProperties": false
     },
     "extraVolumes": {
       "description": "Extra volumes added to the Retool pods, in Kubernetes `Volume` form.",
@@ -1191,16 +1401,26 @@
         "object",
         "null"
       ],
-      "maxProperties": 0
+      "maxProperties": 0,
+      "additionalProperties": false
     },
     "files": {
       "description": "Legacy. Mounts each key as a file under `/usr/share/retool/config/` from a volume named after the chart, which you supply with `extraVolumes`.",
-      "type": "object"
+      "type": "object",
+      "additionalProperties": true
     },
     "fullnameOverride": {
       "description": "Override the full name used for resource names. Truncated to 63 characters.",
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "global": {
+      "description": "Global values shared between all subcharts",
+      "$comment": "Added automatically by 'helm schema' to allow this chart to be used as a Helm dependency, as this schema would otherwise not allow Helm's special 'global' values key.",
+      "type": [
+        "object",
         "null"
       ]
     },
@@ -1211,14 +1431,16 @@
         "object",
         "null"
       ],
-      "maxProperties": 0
+      "maxProperties": 0,
+      "additionalProperties": false
     },
     "httpRoute": {
       "type": "object",
       "properties": {
         "annotations": {
           "description": "Annotations added to the HTTPRoute.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Create a Gateway API HTTPRoute for Retool, as an alternative to `ingress`. Requires a Gateway API implementation (e.g. GKE Gateway, Istio, Envoy Gateway, NGINX Gateway Fabric).",
@@ -1233,7 +1455,8 @@
         },
         "labels": {
           "description": "Labels added to the HTTPRoute.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "parentRefs": {
           "description": "Gateways the route attaches to, in Gateway API `ParentReference` form.",
@@ -1249,7 +1472,8 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "image": {
       "type": "object",
@@ -1283,14 +1507,16 @@
           "type": "string",
           "minLength": 1
         }
-      }
+      },
+      "additionalProperties": false
     },
     "ingress": {
       "type": "object",
       "properties": {
         "annotations": {
           "description": "Annotations added to the Ingress.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Create an Ingress for Retool.",
@@ -1319,7 +1545,8 @@
         },
         "labels": {
           "description": "Labels added to the Ingress.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "pathType": {
           "description": "Path type for the Retool paths. Set to null to omit it.",
@@ -1335,7 +1562,8 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "initContainers": {
       "description": "Init containers for the Retool pods, as a map of container name to container spec.",
@@ -1343,7 +1571,8 @@
         "object",
         "array",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "initImage": {
       "type": "object",
@@ -1366,7 +1595,8 @@
             "number"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "jobRunner": {
       "type": "object",
@@ -1376,7 +1606,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Deploy a separate jobs-runner pod even when `replicaCount` is 1. With a `replicaCount` above 1, it is always deployed.",
@@ -1387,7 +1618,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "resources": {
           "allOf": [
@@ -1470,6 +1702,13 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             },
+            "tcpSocket": {
+              "description": "Probe with a TCP connection instead of an HTTP request.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "timeoutSeconds": {
               "description": "Seconds before the probe times out.",
               "type": [
@@ -1479,9 +1718,28 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
+    },
+    "jsExecutor": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/definitions.json/definitions/removedKey"
+        }
+      ]
     },
     "livenessProbe": {
       "type": "object",
@@ -1550,14 +1808,16 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "mcp": {
       "type": "object",
       "properties": {
         "annotations": {
           "description": "Annotations added to MCP server pods.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "backendMetadata": {
           "type": "object",
@@ -1570,7 +1830,8 @@
                   "type": [
                     "object",
                     "null"
-                  ]
+                  ],
+                  "additionalProperties": true
                 },
                 "enabled": {
                   "description": "Create the backend API Service used for OAuth authorization-server discovery in `direct` routing mode.",
@@ -1599,7 +1860,8 @@
                   "type": [
                     "object",
                     "null"
-                  ]
+                  ],
+                  "additionalProperties": true
                 },
                 "portName": {
                   "description": "Name of the backend API Service port.",
@@ -1608,9 +1870,11 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "config": {
           "description": "MCP server settings, translated to environment variables. Also accepts `maxTransportSessions`, `sessionIdleTimeoutMs`, `sessionSweepIntervalMs` and `sessionGaugeEmitIntervalMs`; the MCP server's defaults apply when they are unset.",
@@ -1646,6 +1910,16 @@
                 "array",
                 "null"
               ]
+            },
+            "maxTransportSessions": {
+              "description": "Maximum concurrent MCP transport sessions.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
             },
             "mcpServiceExternalUrl": {
               "description": "Public Retool origin for client-facing upload URLs, used when the request Host header is insufficient. Do not include `/mcp`. Without a scheme, `https://` is assumed.",
@@ -1709,8 +1983,39 @@
                 "string",
                 "null"
               ]
+            },
+            "sessionGaugeEmitIntervalMs": {
+              "description": "Milliseconds between MCP session gauge emissions.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
+            },
+            "sessionIdleTimeoutMs": {
+              "description": "Milliseconds before an idle MCP session is closed.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
+            },
+            "sessionSweepIntervalMs": {
+              "description": "Milliseconds between sweeps for idle MCP sessions.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "enabled": {
           "description": "Deploy the MCP server.",
@@ -1732,7 +2037,8 @@
                 "number",
                 "object",
                 "array"
-              ]
+              ],
+              "additionalProperties": true
             },
             "rules": {
               "description": "MCP rules added to the chart's HTTPRoute in `direct` mode.",
@@ -1774,10 +2080,12 @@
                       "null"
                     ]
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
-          }
+          },
+          "additionalProperties": false
         },
         "ingress": {
           "type": "object",
@@ -1791,7 +2099,8 @@
                 "number",
                 "object",
                 "array"
-              ]
+              ],
+              "additionalProperties": true
             },
             "paths": {
               "description": "MCP paths added to the chart's Ingress in `direct` mode.",
@@ -1833,14 +2142,17 @@
                       "null"
                     ]
                   }
-                }
+                },
+                "additionalProperties": false
               }
             }
-          }
+          },
+          "additionalProperties": false
         },
         "labels": {
           "description": "Labels added to MCP server pods.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "replicaCount": {
           "description": "Number of MCP server replicas.",
@@ -1869,7 +2181,8 @@
               "description": "How public MCP and OAuth discovery requests are routed: `direct` (dedicated routes, works with every Retool version) or `backendRelay` (through the main Retool Service, Retool 4.0.7+).",
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "service": {
           "type": "object",
@@ -1879,7 +2192,8 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "externalPort": {
               "description": "MCP Service port.",
@@ -1906,9 +2220,11 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             }
-          }
+          },
+          "additionalProperties": false
         },
         "startupProbe": {
           "type": "object",
@@ -1978,6 +2294,13 @@
               "minimum": 0,
               "pattern": "^[0-9]*$"
             },
+            "tcpSocket": {
+              "description": "Probe with a TCP connection instead of an HTTP request.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "timeoutSeconds": {
               "description": "Seconds before the probe times out.",
               "type": [
@@ -1987,7 +2310,8 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "test": {
           "type": "object",
@@ -2013,9 +2337,11 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "multiplayer": {
       "type": "object",
@@ -2025,7 +2351,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Deploy Retool's multiplayer editing service. Experimental: not ready for production use, so check with Retool before enabling it.",
@@ -2036,7 +2363,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "httpRoute": {
           "type": "object",
@@ -2052,10 +2380,38 @@
                 "null"
               ],
               "items": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "pathType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "Exact",
+                      "PathPrefix",
+                      "RegularExpression",
+                      "",
+                      null
+                    ]
+                  },
+                  "port": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "minimum": 0,
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "additionalProperties": false
               }
             }
-          }
+          },
+          "additionalProperties": false
         },
         "ingress": {
           "type": "object",
@@ -2071,17 +2427,46 @@
                 "null"
               ],
               "items": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "pathType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "Exact",
+                      "Prefix",
+                      "ImplementationSpecific",
+                      "",
+                      null
+                    ]
+                  },
+                  "port": {
+                    "type": [
+                      "integer",
+                      "string"
+                    ],
+                    "minimum": 0,
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "additionalProperties": false
               }
             }
-          }
+          },
+          "additionalProperties": false
         },
         "labels": {
           "description": "Extra labels for the multiplayer pods.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "replicaCount": {
           "description": "Number of multiplayer pods.",
@@ -2111,7 +2496,8 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "externalPort": {
               "description": "Port the multiplayer Service exposes.",
@@ -2134,9 +2520,11 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             }
-          }
+          },
+          "additionalProperties": false
         },
         "startupProbe": {
           "type": "object",
@@ -2205,6 +2593,13 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             },
+            "tcpSocket": {
+              "description": "Probe with a TCP connection instead of an HTTP request.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "timeoutSeconds": {
               "description": "Seconds before the probe times out.",
               "type": [
@@ -2214,9 +2609,11 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "nameOverride": {
       "description": "Override the chart name used in resource names.",
@@ -2243,14 +2640,16 @@
           "description": "IPv6 CIDRs to deny in backend egress. Empty leaves IPv6 egress fully allowed.",
           "type": "array"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "nodeSelector": {
       "description": "Node selector for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own.",
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "persistentVolumeClaim": {
       "type": "object",
@@ -2270,7 +2669,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set.",
@@ -2312,28 +2712,32 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "podAnnotations": {
       "description": "Annotations added to the Retool pods.",
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "podDisruptionBudget": {
       "description": "PodDisruptionBudget spec for each Retool deployment except the jobs-runner, multiplayer, MCP and telemetry, with `minAvailable` or `maxUnavailable` as a pod count (`1`) or a percentage (`\"50%\"`). Empty creates none.",
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "podLabels": {
       "description": "Labels added to the Retool pods.",
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "postgresql": {
       "type": "object",
@@ -2360,7 +2764,8 @@
               "description": "Database user. With `postgres`, Retool connects with the admin password `postgresql.auth.postgresPassword`.",
               "type": "string"
             }
-          }
+          },
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Deploy the bundled Postgres subchart and connect Retool to it. Not suitable for production: set to false and configure `config.postgresql` instead.",
@@ -2380,7 +2785,8 @@
                 "number"
               ]
             }
-          }
+          },
+          "additionalProperties": true
         },
         "nameOverride": {
           "description": "Override the subchart name used in the Postgres resource names, and so in the host Retool connects to.",
@@ -2407,9 +2813,11 @@
                   "description": "Mount path of the Postgres volume.",
                   "type": "string"
                 }
-              }
+              },
+              "additionalProperties": true
             }
-          }
+          },
+          "additionalProperties": true
         },
         "service": {
           "type": "object",
@@ -2423,7 +2831,8 @@
               "minimum": 0,
               "pattern": "^[0-9]+$"
             }
-          }
+          },
+          "additionalProperties": true
         },
         "ssl_enabled": {
           "description": "Connect to the bundled Postgres over SSL. Sets `POSTGRES_SSL_ENABLED`.",
@@ -2438,7 +2847,8 @@
             "false"
           ]
         }
-      }
+      },
+      "additionalProperties": true
     },
     "preStopHook": {
       "type": "object",
@@ -2447,13 +2857,48 @@
           "description": "Sleep 30 seconds before the backend container stops, so load balancers stop sending it traffic first.",
           "type": "boolean"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "priorityClassName": {
       "description": "PriorityClass for the Retool pods. Empty uses the cluster default.",
       "type": [
         "string",
         "null"
+      ]
+    },
+    "r2": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/definitions.json/definitions/removedKey"
+        }
+      ]
+    },
+    "r2Agent": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/definitions.json/definitions/removedKey"
+        }
       ]
     },
     "readinessProbe": {
@@ -2523,7 +2968,8 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "replicaCount": {
       "description": "Number of backend replicas. With more than 1, a separate jobs-runner pod is also deployed.",
@@ -2552,14 +2998,31 @@
           "description": "Deploy a new Temporal cluster alongside Retool for workflows. Incompatible with `temporal.enabled`.",
           "type": "boolean"
         }
-      }
+      },
+      "additionalProperties": true
+    },
+    "retoolJwtSecret": {
+      "description": "Legacy. When set together with `config.encryptionKey`, the chart's Secret is created without its labels and keep-on-upgrade annotation.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "retoolos": {
       "type": "object",
       "properties": {
+        "affinity": {
+          "description": "Fallback for `retoolos.worker.affinity`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
         "annotations": {
           "description": "Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "config": {
           "type": "object",
@@ -2595,9 +3058,11 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "dbConnectorTimeout": {
           "description": "Query timeout for the RetoolOS worker, in milliseconds.",
@@ -2624,7 +3089,32 @@
         },
         "labels": {
           "description": "Labels added to RetoolOS worker pods. `worker.labels` adds to or overrides these.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
+        },
+        "replicaCount": {
+          "description": "Fallback for `retoolos.worker.replicaCount`.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]+$"
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Fallback for `retoolos.worker.resources`.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
         },
         "slack": {
           "type": "object",
@@ -2645,7 +3135,15 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        "topologySpreadConstraints": {
+          "description": "Topology spread constraints for the RetoolOS worker. Unset uses the top-level `topologySpreadConstraints`.",
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "worker": {
           "type": "object",
@@ -2655,15 +3153,18 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "annotations": {
               "description": "Annotations added to RetoolOS worker pods, on top of `retoolos.annotations`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "labels": {
               "description": "Labels added to RetoolOS worker pods, on top of `retoolos.labels`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "postgresPoolMaxSize": {
               "description": "Maximum database connection pool size for the RetoolOS worker.",
@@ -2762,6 +3263,13 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
+                "tcpSocket": {
+                  "description": "Probe with a TCP connection instead of an HTTP request.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
                 "timeoutSeconds": {
                   "description": "Seconds before the probe times out.",
                   "type": [
@@ -2771,11 +3279,21 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
+            },
+            "topologySpreadConstraints": {
+              "description": "Topology spread constraints for the RetoolOS worker. Unset uses `retoolos.topologySpreadConstraints`.",
+              "type": [
+                "array",
+                "null"
+              ]
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "revisionHistoryLimit": {
       "description": "Number of old ReplicaSets to keep for rollbacks.",
@@ -2799,13 +3317,72 @@
             "null"
           ],
           "properties": {
+            "affinity": {
+              "description": "Affinity for RR agent worker pods. Unset uses the top-level `affinity`.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true
+            },
             "annotations": {
               "description": "Annotations added to RR agent worker pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "config": {
               "description": "RR agent worker settings: `nodeOptions` sets `NODE_OPTIONS` (default `--max_old_space_size=1024`), `otelCollector` (`enabled`, `endpoint`) exports Temporal metrics to an OpenTelemetry Collector, and `environmentVariables` adds env vars in `EnvVar` form.",
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "environmentVariables": {
+                  "description": "Extra environment variables for the RR agent worker, in Kubernetes `EnvVar` form.",
+                  "type": [
+                    "array",
+                    "null"
+                  ]
+                },
+                "nodeOptions": {
+                  "description": "`NODE_OPTIONS` for the RR agent worker.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "otelCollector": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "description": "Send Temporal worker metrics to an OpenTelemetry Collector.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "endpoint": {
+                      "description": "Collector OTLP endpoint.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "dbConnectorTimeout": {
+              "description": "Query timeout for RR agent workers, in milliseconds.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
             },
             "enabled": {
               "description": "Deploy the RR agent worker. Leave empty to follow `rr.enabled`.",
@@ -2824,11 +3401,77 @@
             },
             "labels": {
               "description": "Labels added to RR agent worker pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
+            },
+            "replicaCount": {
+              "description": "Fallback for `rr.agent.worker.replicaCount`.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Fallback for `rr.agent.worker.resources`.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "topologySpreadConstraints": {
+              "description": "Topology spread constraints for RR agent workers. Unset uses the top-level `topologySpreadConstraints`.",
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "worker": {
               "type": "object",
               "properties": {
+                "affinity": {
+                  "description": "Affinity for RR agent worker pods. Unset uses `rr.agent.affinity`.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": true
+                },
+                "annotations": {
+                  "description": "Annotations added to RR agent worker pods, on top of `rr.agent.annotations`.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": true
+                },
+                "labels": {
+                  "description": "Labels added to RR agent worker pods, on top of `rr.agent.labels`.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": true
+                },
+                "postgresPoolMaxSize": {
+                  "description": "Maximum database connection pool size for RR agent workers.",
+                  "type": [
+                    "integer",
+                    "string",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "pattern": "^[0-9]+$"
+                },
                 "replicaCount": {
                   "description": "Number of RR agent worker replicas.",
                   "type": [
@@ -2916,6 +3559,13 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "tcpSocket": {
+                      "description": "Probe with a TCP connection instead of an HTTP request.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "timeoutSeconds": {
                       "description": "Seconds before the probe times out.",
                       "type": [
@@ -2925,11 +3575,21 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
-                  }
+                  },
+                  "additionalProperties": false
+                },
+                "topologySpreadConstraints": {
+                  "description": "Topology spread constraints for RR agent workers. Unset uses `rr.agent.topologySpreadConstraints`.",
+                  "type": [
+                    "array",
+                    "null"
+                  ]
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "agentSandbox": {
           "type": [
@@ -2943,11 +3603,13 @@
           "properties": {
             "affinity": {
               "description": "Affinity for the agent sandbox controller and proxy pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "annotations": {
               "description": "Annotations added to the agent sandbox controller and proxy pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "apiSecret": {
               "description": "Optional secret for the agent sandbox admin and test endpoints, stored in the chart's Secret as `api-secret`.",
@@ -3076,7 +3738,8 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "startupProbe": {
                   "type": "object",
@@ -3145,6 +3808,13 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "tcpSocket": {
+                      "description": "Probe with a TCP connection instead of an HTTP request.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "timeoutSeconds": {
                       "description": "Seconds before the probe times out.",
                       "type": [
@@ -3154,9 +3824,11 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "controllerUrl": {
               "description": "URL Retool uses to reach the controller.",
@@ -3176,7 +3848,8 @@
                       "description": "smarter-device-manager image tag.",
                       "type": "string"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "maxDevices": {
                   "description": "Number of `/dev/net/tun` device slots to register per node. Set it to at least `controller.scaling.maxTotalJobs` plus the prewarm pool.",
@@ -3194,7 +3867,8 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "enabled": {
               "description": "Deploy the agent sandbox, which runs code for AI agents in isolated, short-lived sandbox pods. Leave empty to follow `rr.enabled`.",
@@ -3222,7 +3896,8 @@
                   "description": "Existing Secret with the keys `jwt-public-key`, `jwt-private-key` and `encryption-key`. When set, the chart creates no Secret of its own; plaintext values set below still take precedence.",
                   "type": "string"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "frontendWildcardDomain": {
               "description": "Root domain for per-sandbox origins, a lowercase hostname, instead of `sandboxes.\u003crr.appServingLayer.domain\u003e`, e.g. to put sandboxes on a separate registrable domain. Turns per-sandbox origins on by itself.",
@@ -3260,7 +3935,8 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "initImage": {
               "type": "object",
@@ -3280,7 +3956,8 @@
                     "number"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "jwtPrivateKey": {
               "description": "ES256 private key Retool signs sandbox tokens with. Required when the agent sandbox is enabled, unless `externalSecret.name` is set.",
@@ -3292,7 +3969,8 @@
             },
             "labels": {
               "description": "Labels added to the agent sandbox controller and proxy pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "networkPolicy": {
               "type": "object",
@@ -3325,7 +4003,8 @@
                 },
                 "dnsSelector": {
                   "description": "Peer (`namespaceSelector` and `podSelector`) DNS traffic is allowed to, typically kube-dns. Set it and `dnsCidrs` both empty to allow DNS to any destination (not recommended).",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "enabled": {
                   "description": "Create NetworkPolicies for the sandbox, controller and proxy pods. Strongly recommended in production to isolate sandbox egress.",
@@ -3365,11 +4044,13 @@
                   "description": "Extra egress rules for the proxy, in Kubernetes `NetworkPolicyEgressRule` form.",
                   "type": "array"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "nodeSelector": {
               "description": "Node selector for the agent sandbox pods and DaemonSets. Empty uses the top-level `nodeSelector`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "postgres": {
               "type": "object",
@@ -3441,7 +4122,8 @@
                   "description": "Option 2: Postgres user.",
                   "type": "string"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "proxy": {
               "type": "object",
@@ -3463,7 +4145,8 @@
                   "properties": {
                     "annotations": {
                       "description": "Annotations added to the proxy Ingress, e.g. longer proxy timeouts for WebSockets.",
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": true
                     },
                     "enabled": {
                       "description": "Create an Ingress that exposes the proxy to browsers on its own domain, for WebSocket connections. Only needed with `frontendWsProxyDomain`.",
@@ -3485,13 +4168,25 @@
                       "type": [
                         "object",
                         "null"
-                      ]
+                      ],
+                      "properties": {
+                        "podSelector": {
+                          "description": "Labels of the ingress controller pods allowed to reach the proxy.",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "additionalProperties": false
                     },
                     "tls": {
                       "description": "TLS configuration for the proxy Ingress, in Kubernetes `IngressTLS` form.",
                       "type": "array"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "npmRegistry": {
                   "type": "object",
@@ -3523,7 +4218,8 @@
                           "description": "Existing Secret holding the registry token, instead of `authToken`.",
                           "type": "string"
                         }
-                      }
+                      },
+                      "additionalProperties": false
                     },
                     "authTokenTtlMs": {
                       "description": "Milliseconds between re-reads of `authTokenFile`. Empty uses the proxy's default.",
@@ -3538,7 +4234,8 @@
                       "description": "npm registry the proxy fetches public packages from, e.g. an internal mirror when sandboxes have no public npm egress. Empty uses `registry.npmjs.org`.",
                       "type": "string"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "port": {
                   "description": "Port the proxy listens on and its Service exposes.",
@@ -3583,7 +4280,8 @@
                   "properties": {
                     "annotations": {
                       "description": "Annotations added to the proxy Service.",
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": true
                     },
                     "type": {
                       "description": "Proxy Service type. Use `LoadBalancer` or `NodePort` to expose the proxy outside the cluster.",
@@ -3595,7 +4293,8 @@
                         ""
                       ]
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "startupProbe": {
                   "type": "object",
@@ -3612,6 +4311,13 @@
                       ],
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
+                    },
+                    "host": {
+                      "description": "Host the probe connects to.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "initialDelaySeconds": {
                       "description": "Seconds after container start before the first probe.",
@@ -3635,6 +4341,19 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "scheme": {
+                      "description": "Scheme the probe uses.",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "HTTP",
+                        "HTTPS",
+                        "",
+                        null
+                      ]
+                    },
                     "successThreshold": {
                       "description": "Consecutive successes before the probe passes.",
                       "type": [
@@ -3643,6 +4362,13 @@
                       ],
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
+                    },
+                    "tcpSocket": {
+                      "description": "Probe with a TCP connection instead of an HTTP request.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
                     },
                     "timeoutSeconds": {
                       "description": "Seconds before the probe times out.",
@@ -3653,9 +4379,11 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "proxyDomain": {
               "description": "Not read by the chart. Use `frontendWsProxyDomain`.",
@@ -3670,7 +4398,8 @@
               "properties": {
                 "annotations": {
                   "description": "Annotations added to sandbox pods, the pods that run agent code. Entries override the default do-not-disrupt annotations of the same key.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "cpuAwareThreads": {
                   "description": "Pass the sandbox CPU limit to build tools (tsc, esbuild, Rolldown, pnpm) so they size their thread pools to it. Without a CPU limit this is the node's CPU count.",
@@ -3755,7 +4484,8 @@
                     }
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "sandboxNetwork": {
               "type": "object",
@@ -3776,7 +4506,8 @@
                   "description": "HTTP proxy sandboxes send their egress through.",
                   "type": "string"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "seccompProfile": {
               "description": "Seccomp profile for sandbox pods, relative to `/var/lib/kubelet/seccomp/`. The node installer DaemonSet copies the profile there on every node.",
@@ -3801,7 +4532,8 @@
                   "description": "S3 region.",
                   "type": "string"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "tolerations": {
               "description": "Tolerations for the agent sandbox pods and DaemonSets. Empty uses the top-level `tolerations`.",
@@ -3820,7 +4552,8 @@
                 "false"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "appServingLayer": {
           "type": [
@@ -3857,7 +4590,8 @@
               "properties": {
                 "annotations": {
                   "description": "Annotations added to the serving layer Ingress.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "enabled": {
                   "description": "Create an Ingress that routes `*.\u003cdomain\u003e` to the serving layer and, when per-sandbox origins are on, `*.\u003csandbox domain\u003e` to the agent sandbox proxy.",
@@ -3871,7 +4605,8 @@
                   "description": "TLS configuration for the serving layer Ingress, in Kubernetes `IngressTLS` form.",
                   "type": "array"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "port": {
               "description": "Port the serving layer listens on and its Service exposes.",
@@ -3887,11 +4622,13 @@
               "properties": {
                 "affinity": {
                   "description": "Affinity for the serving layer pods. Empty uses the top-level `affinity`.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "annotations": {
                   "description": "Annotations added to the serving layer pods.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "enabled": {
                   "description": "Run the serving layer as its own `\u003cfullname\u003e-app-serving-layer` Deployment and PodDisruptionBudget instead of on the main backend pods.",
@@ -3899,7 +4636,8 @@
                 },
                 "labels": {
                   "description": "Labels added to the serving layer pods.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "replicaCount": {
                   "description": "Number of serving layer replicas.",
@@ -3937,6 +4675,13 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "host": {
+                      "description": "Host the probe connects to.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "initialDelaySeconds": {
                       "description": "Seconds after container start before the first probe.",
                       "type": [
@@ -3959,6 +4704,19 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "scheme": {
+                      "description": "Scheme the probe uses.",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "HTTP",
+                        "HTTPS",
+                        "",
+                        null
+                      ]
+                    },
                     "successThreshold": {
                       "description": "Consecutive successes before the probe passes.",
                       "type": [
@@ -3967,6 +4725,13 @@
                       ],
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
+                    },
+                    "tcpSocket": {
+                      "description": "Probe with a TCP connection instead of an HTTP request.",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
                     },
                     "timeoutSeconds": {
                       "description": "Seconds before the probe times out.",
@@ -3977,7 +4742,8 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "terminationGracePeriodSeconds": {
                   "description": "Seconds the serving layer pods get to shut down. The serving layer drains in-flight requests for up to 480 seconds.",
@@ -3988,22 +4754,27 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "service": {
               "type": "object",
               "properties": {
                 "annotations": {
                   "description": "Annotations added to the serving layer Service.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "labels": {
                   "description": "Labels added to the serving layer Service.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "blobStorage": {
           "type": "object",
@@ -4013,23 +4784,145 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "properties": {
+                "accountUrl": {
+                  "description": "Account URL, to authenticate with a managed identity instead of a connection string.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "connectionString": {
+                  "description": "Connection string.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "connectionStringSecretKey": {
+                  "description": "Key in `connectionStringSecretName`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "connectionStringSecretName": {
+                  "description": "Existing Secret holding the connection string.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "container": {
+                  "description": "Container name.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
             },
             "gcs": {
               "description": "Google Cloud Storage bucket: `bucket`, and `credentials` or `credentialsSecretName`/`credentialsSecretKey` (default key `credentials.json`). Omit the credentials to use Application Default Credentials.",
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "properties": {
+                "bucket": {
+                  "description": "Bucket name.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "credentials": {
+                  "description": "Service account key JSON. Omit to use Application Default Credentials.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "credentialsSecretKey": {
+                  "description": "Key in `credentialsSecretName`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "credentialsSecretName": {
+                  "description": "Existing Secret holding the service account key JSON.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
             },
             "s3": {
               "description": "S3 or S3-compatible bucket: `bucket`, `region`, `endpoint`, and `accessKeyId` with `secretAccessKey` or `secretAccessKeySecretName`/`secretAccessKeySecretKey` (default key `secret-access-key`). Omit the credentials to use the AWS default credential chain.",
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "properties": {
+                "accessKeyId": {
+                  "description": "Access key ID. Omit to use the AWS default credential chain.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bucket": {
+                  "description": "Bucket name.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "endpoint": {
+                  "description": "Endpoint URL, for S3-compatible storage.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "region": {
+                  "description": "Bucket region.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "secretAccessKey": {
+                  "description": "Secret access key.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "secretAccessKeySecretKey": {
+                  "description": "Key in `secretAccessKeySecretName`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "secretAccessKeySecretName": {
+                  "description": "Existing Secret holding the secret access key.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "enabled": {
           "description": "Master switch for the RR stack. Turns on `rr.jsExecutor`, `rr.agent`, `rr.agentSandbox` and `rr.gitServer`, except those whose own `enabled` is set.",
@@ -4084,11 +4977,13 @@
               "properties": {
                 "affinity": {
                   "description": "Affinity for the git server pods. Empty uses the top-level `affinity`.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "annotations": {
                   "description": "Annotations added to the git server pods.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "enabled": {
                   "description": "Run the git server as its own Deployment and Service instead of inside the backend pods.",
@@ -4096,7 +4991,8 @@
                 },
                 "labels": {
                   "description": "Labels added to the git server pods.",
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": true
                 },
                 "port": {
                   "description": "Port the git server listens on (`RR_GIT_SERVER_PORT`) and its Service exposes.",
@@ -4132,13 +5028,16 @@
                   "properties": {
                     "annotations": {
                       "description": "Annotations added to the git server Service.",
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": true
                     },
                     "labels": {
                       "description": "Labels added to the git server Service.",
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": true
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 },
                 "startupProbe": {
                   "type": "object",
@@ -4156,6 +5055,13 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "host": {
+                      "description": "Host the probe connects to.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "initialDelaySeconds": {
                       "description": "Seconds after container start before the first probe.",
                       "type": [
@@ -4165,6 +5071,13 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
+                    "path": {
+                      "description": "HTTP path the probe requests when `tcpSocket` is false.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "periodSeconds": {
                       "description": "Seconds between probes.",
                       "type": [
@@ -4173,6 +5086,19 @@
                       ],
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
+                    },
+                    "scheme": {
+                      "description": "Scheme the probe uses.",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "HTTP",
+                        "HTTPS",
+                        "",
+                        null
+                      ]
                     },
                     "successThreshold": {
                       "description": "Consecutive successes before the probe passes.",
@@ -4196,15 +5122,18 @@
                       "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
-                  }
+                  },
+                  "additionalProperties": false
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "skipBlobStorageValidation": {
               "description": "Only warn in the install notes, instead of failing, when the git server is enabled and the chart finds no blob storage. Set it when `RR_BLOB_STORAGE_PROVIDER` and `RR_DEFAULT_*` come from `envFrom`.",
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "jsExecutor": {
           "type": [
@@ -4218,11 +5147,13 @@
           "properties": {
             "affinity": {
               "description": "Affinity for JS executor pods. Does not fall back to the top-level `affinity`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "annotations": {
               "description": "Annotations added to JS executor pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "autoscaling": {
               "type": "object",
@@ -4232,7 +5163,8 @@
                   "type": [
                     "object",
                     "null"
-                  ]
+                  ],
+                  "additionalProperties": true
                 },
                 "enabled": {
                   "description": "Create a HorizontalPodAutoscaler for the JS executor. It then controls the replica count instead of `rr.jsExecutor.replicaCount`.",
@@ -4246,6 +5178,23 @@
                   ],
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
+                },
+                "metrics": {
+                  "allOf": [
+                    {
+                      "type": [
+                        "object",
+                        "array",
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/definitions.json/definitions/removedKey"
+                    }
+                  ]
                 },
                 "minReplicas": {
                   "description": "Minimum number of JS executor replicas.",
@@ -4274,7 +5223,8 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "enabled": {
               "description": "Deploy the JS executor. Leave empty to follow `rr.enabled`.",
@@ -4293,7 +5243,8 @@
             },
             "env": {
               "description": "Environment variables for the JS executor, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`. The top-level `env` is not applied to the JS executor.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "environmentSecrets": {
               "description": "Environment variables for the JS executor populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`). The top-level `environmentSecrets` is not applied to the JS executor.",
@@ -4328,15 +5279,18 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "labels": {
               "description": "Labels added to JS executor pods.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "nodeSelector": {
               "description": "Node selector for JS executor pods. Empty uses the top-level `nodeSelector`.",
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true
             },
             "replicaCount": {
               "description": "Number of JS executor replicas. Ignored when `rr.jsExecutor.autoscaling.enabled` is true.",
@@ -4436,6 +5390,13 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
+                "tcpSocket": {
+                  "description": "Probe with a TCP connection instead of an HTTP request.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
                 "timeoutSeconds": {
                   "description": "Seconds before the probe times out.",
                   "type": [
@@ -4445,7 +5406,8 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
             },
             "terminationGracePeriodSeconds": {
               "description": "Seconds the JS executor has to finish in-flight executions when it is stopped.",
@@ -4466,7 +5428,8 @@
                 "array",
                 "object"
               ],
-              "maxProperties": 0
+              "maxProperties": 0,
+              "additionalProperties": false
             },
             "volumes": {
               "description": "Extra volumes added to JS executor pods.",
@@ -4474,11 +5437,99 @@
                 "array",
                 "object"
               ],
-              "maxProperties": 0
+              "maxProperties": 0,
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        "r2Agent": {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "array",
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/removedKey"
+            }
+          ]
+        },
+        "rrAgent": {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "array",
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/removedKey"
+            }
+          ]
+        },
+        "rrBlobStorage": {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "array",
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/removedKey"
+            }
+          ]
+        },
+        "rrGitServer": {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "array",
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/removedKey"
+            }
+          ]
         }
-      }
+      },
+      "additionalProperties": false
+    },
+    "rrGitServer": {
+      "allOf": [
+        {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "$ref": "#/$defs/definitions.json/definitions/removedKey"
+        }
+      ]
     },
     "securityContext": {
       "type": "object",
@@ -4487,12 +5538,30 @@
           "description": "Set a pod security context with `runAsUser` and `fsGroup` on the main Retool pods. The code executor, JS executor, agent sandbox and telemetry pods set their own.",
           "type": "boolean"
         },
+        "extraContainerSecurityContext": {
+          "allOf": [
+            {
+              "type": [
+                "object",
+                "array",
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/removedKey"
+            }
+          ]
+        },
         "extraSecurityContext": {
           "description": "Additional pod security context fields for the main Retool pods except the dbconnector, in Kubernetes `PodSecurityContext` form. Applied when `enabled` is true.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "fsGroup": {
           "description": "Group ID that owns mounted volumes.",
@@ -4512,7 +5581,8 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "securityGroupPolicy": {
       "type": "object",
@@ -4525,14 +5595,16 @@
           "description": "Security group IDs to attach, e.g. `[sg-0123456789abcdef0]`.",
           "type": "array"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "service": {
       "type": "object",
       "properties": {
         "annotations": {
           "description": "Annotations added to the Service.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "clusterIP": {
           "description": "Fixed cluster IP. Only used with `type: ClusterIP`.",
@@ -4568,7 +5640,8 @@
         },
         "labels": {
           "description": "Labels added to the Service.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "loadBalancerIP": {
           "description": "Requested load balancer IP. Only used with `type: LoadBalancer`.",
@@ -4594,6 +5667,14 @@
           "minimum": 0,
           "pattern": "^[0-9]*$"
         },
+        "port": {
+          "description": "Port shown in the install notes for a LoadBalancer Service.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ]
+        },
         "portName": {
           "description": "Name for the Service port.",
           "type": [
@@ -4603,7 +5684,8 @@
         },
         "selector": {
           "description": "Extra selector labels for the Service.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "type": {
           "description": "Service type for the Retool backend.",
@@ -4615,14 +5697,16 @@
             ""
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "serviceAccount": {
       "type": "object",
       "properties": {
         "annotations": {
           "description": "Annotations added to the ServiceAccount, e.g. for IRSA or Workload Identity.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "automountToken": {
           "description": "Mount the token of the created ServiceAccount into pods that use it.",
@@ -4643,7 +5727,8 @@
         },
         "labels": {
           "description": "Labels added to the ServiceAccount.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "name": {
           "description": "ServiceAccount to use. When `create` is true and this is unset, a name is generated from the full name. When `create` is false, it must already exist.",
@@ -4652,7 +5737,8 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "startupProbe": {
       "type": "object",
@@ -4721,6 +5807,13 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         },
+        "tcpSocket": {
+          "description": "Probe with a TCP connection instead of an HTTP request.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "timeoutSeconds": {
           "description": "Seconds before the probe times out.",
           "type": [
@@ -4730,7 +5823,8 @@
           "minimum": 0,
           "pattern": "^[0-9]+$"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "telemetry": {
       "type": "object",
@@ -4744,7 +5838,8 @@
         },
         "customVectorConfig": {
           "description": "Extra [Vector](https://vector.dev/docs/reference/configuration/) configuration for the telemetry pod, e.g. additional sinks for the collected data. Rendered with `tpl`.",
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         "enabled": {
           "description": "Deploy a telemetry pod that collects metrics and logs from the other pods in this release. It forwards them to Retool when `telemetry.sendToRetool.enabled` is true, and to your own destinations via `telemetry.customVectorConfig`.",
@@ -4755,14 +5850,16 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "extraContainerSpec": {
           "description": "Extra fields added to the telemetry container spec.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "extraEnv": {
           "description": "Extra environment variables for the telemetry container.",
@@ -4776,7 +5873,8 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "extraPorts": {
           "description": "Extra container ports for the telemetry container.",
@@ -4824,7 +5922,8 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "nameOverride": {
           "description": "Replaces `telemetry` in the names of the telemetry Service, ServiceAccount and ClusterRole and in its `app.kubernetes.io/name` label. That label is part of the Deployment's immutable selector, so changing it on an installed release needs the Deployment recreated.",
@@ -4840,7 +5939,8 @@
               "description": "Create a ClusterRole and ClusterRoleBinding that let the telemetry pod read namespaces, nodes, pods and pod logs.",
               "type": "boolean"
             }
-          }
+          },
+          "additionalProperties": false
         },
         "resources": {
           "allOf": [
@@ -4856,6 +5956,12 @@
         "sendToRetool": {
           "type": "object",
           "properties": {
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "enabled": {
               "description": "Forward telemetry to Retool for proactive monitoring and bug identification. Only applies when `telemetry.enabled` is true.",
               "type": "boolean"
@@ -4871,7 +5977,8 @@
                 "type": "string"
               }
             }
-          }
+          },
+          "additionalProperties": false
         },
         "serviceAccount": {
           "type": "object",
@@ -4881,7 +5988,8 @@
               "type": [
                 "object",
                 "null"
-              ]
+              ],
+              "additionalProperties": true
             },
             "automountToken": {
               "description": "Mount the ServiceAccount token into the telemetry pod. It needs the token to read pods and logs from the Kubernetes API.",
@@ -4907,9 +6015,11 @@
                 "null"
               ]
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "temporal": {
       "type": [
@@ -4977,7 +6087,8 @@
             "null"
           ]
         }
-      }
+      },
+      "additionalProperties": false
     },
     "tolerations": {
       "description": "Tolerations for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own.",
@@ -4993,7 +6104,8 @@
         "object",
         "null"
       ],
-      "maxProperties": 0
+      "maxProperties": 0,
+      "additionalProperties": false
     },
     "ui": {
       "type": "object",
@@ -5003,26 +6115,38 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "labels": {
           "description": "Extra labels for the main backend pods, which also serve the Retool UI.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         }
-      }
+      },
+      "additionalProperties": false
     },
     "workflows": {
       "type": "object",
       "properties": {
+        "affinity": {
+          "description": "Affinity for workflow worker pods. Unset uses the top-level `affinity`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
         "annotations": {
           "description": "Annotations for workflow worker pods.",
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
         },
         "backend": {
           "type": "object",
@@ -5129,6 +6253,13 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
+                "tcpSocket": {
+                  "description": "Probe with a TCP connection instead of an HTTP request.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
                 "timeoutSeconds": {
                   "description": "Seconds after which a workflow backend startup probe times out.",
                   "type": [
@@ -5138,9 +6269,18 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
+            },
+            "topologySpreadConstraints": {
+              "description": "Topology spread constraints for the workflow backend. Unset uses `workflows.topologySpreadConstraints`.",
+              "type": [
+                "array",
+                "null"
+              ]
             }
-          }
+          },
+          "additionalProperties": false
         },
         "config": {
           "type": "object",
@@ -5176,9 +6316,11 @@
                     "null"
                   ]
                 }
-              }
+              },
+              "additionalProperties": false
             }
-          }
+          },
+          "additionalProperties": false
         },
         "dbConnectorTimeout": {
           "description": "Query timeout in milliseconds for the workflow backend and worker pods. Empty uses `config.dbConnectorTimeout`.",
@@ -5210,7 +6352,18 @@
           "type": [
             "object",
             "null"
-          ]
+          ],
+          "additionalProperties": true
+        },
+        "replicaCount": {
+          "description": "Fallback for `workflows.worker.replicaCount`.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]+$"
         },
         "resources": {
           "allOf": [
@@ -5223,9 +6376,115 @@
             }
           ]
         },
+        "temporal": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "description": "Connect to an existing Temporal cluster.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "host": {
+              "description": "Temporal frontend host.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "namespace": {
+              "description": "Temporal namespace.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "port": {
+              "description": "Temporal frontend port.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
+            },
+            "sslCert": {
+              "description": "Base64-encoded TLS client certificate.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sslEnabled": {
+              "description": "Use TLS when connecting to Temporal.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sslKey": {
+              "description": "Base64-encoded TLS client certificate key.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sslKeySecretKey": {
+              "description": "Key in `sslKeySecretName`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sslKeySecretName": {
+              "description": "Existing Secret holding the TLS client certificate key.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "topologySpreadConstraints": {
+          "description": "Topology spread constraints for the workflow backend and workers. Unset uses the top-level `topologySpreadConstraints`.",
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "worker": {
           "type": "object",
           "properties": {
+            "affinity": {
+              "description": "Affinity for workflow worker pods. Unset uses `workflows.affinity`.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true
+            },
+            "annotations": {
+              "description": "Annotations added to workflow worker pods, on top of `workflows.annotations`.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true
+            },
+            "labels": {
+              "description": "Labels added to workflow worker pods, on top of `workflows.labels`.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": true
+            },
             "postgresPoolMaxSize": {
               "description": "Maximum size of the connection pool workflow workers use for resource queries.",
               "type": [
@@ -5243,6 +6502,20 @@
               ],
               "minimum": 0,
               "pattern": "^[0-9]+$"
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for workflow worker pods. Unset uses `workflows.resources`.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
             },
             "startupProbe": {
               "type": [
@@ -5262,6 +6535,13 @@
                   ],
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
+                },
+                "host": {
+                  "description": "Host the probe connects to.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "initialDelaySeconds": {
                   "description": "Seconds to wait before the first workflow worker startup probe.",
@@ -5285,6 +6565,19 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
+                "scheme": {
+                  "description": "Scheme the probe uses.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "HTTP",
+                    "HTTPS",
+                    "",
+                    null
+                  ]
+                },
                 "successThreshold": {
                   "description": "Consecutive successes for the workflow worker startup probe to pass.",
                   "type": [
@@ -5293,6 +6586,13 @@
                   ],
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
+                },
+                "tcpSocket": {
+                  "description": "Probe with a TCP connection instead of an HTTP request.",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "timeoutSeconds": {
                   "description": "Seconds after which a workflow worker startup probe times out.",
@@ -5303,14 +6603,24 @@
                   "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
-              }
+              },
+              "additionalProperties": false
+            },
+            "topologySpreadConstraints": {
+              "description": "Topology spread constraints for workflow workers. Unset uses `workflows.topologySpreadConstraints`.",
+              "type": [
+                "array",
+                "null"
+              ]
             }
-          }
+          },
+          "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     }
   },
-  "additionalProperties": true,
+  "additionalProperties": false,
   "$defs": {
     "definitions.json": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -5322,6 +6632,9 @@
             "string",
             "number"
           ]
+        },
+        "removedKey": {
+          "description": "Removed or unsupported. Accepted by the schema only so the chart itself can say what to use instead: it fails, or warns in the install notes, when this key is set."
         },
         "resources": {
           "description": "Container resource requests and limits (core/v1 ResourceRequirements).",
@@ -5354,7 +6667,8 @@
                 "$ref": "#/$defs/definitions.json/definitions/quantity"
               }
             }
-          }
+          },
+          "additionalProperties": false
         }
       }
     }
