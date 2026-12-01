@@ -401,6 +401,226 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_multiplayer_service_external_port_rejects_a_name(self):
         self.assert_rejected("multiplayer.service.externalPort", "--set", "multiplayer.service.externalPort=http")
 
+    # workflows, codeExecutor, temporal, retool-temporal-services-helm
+
+    def test_workflows_enabled_accepts_string_booleans_and_null(self):
+        self.assert_accepted("--set-string", "workflows.enabled=true")
+        self.assert_accepted("--set-string", "workflows.enabled=false")
+        self.assert_accepted("--set", "workflows.enabled=null")
+
+    def test_workflows_enabled_rejects_other_strings(self):
+        self.assert_rejected("workflows.enabled", "--set", "workflows.enabled=yes")
+
+    def test_workflows_counts_accept_numeric_strings(self):
+        self.assert_accepted(
+            "--set-string", "workflows.worker.replicaCount=3",
+            "--set-string", "workflows.backend.replicaCount=2",
+            "--set-string", "workflows.worker.postgresPoolMaxSize=50",
+            "--set-string", "workflows.backend.postgresPoolMaxSize=50",
+        )
+
+    def test_workflows_worker_replica_count_rejects_non_numeric(self):
+        self.assert_rejected("workflows.worker.replicaCount", "--set", "workflows.worker.replicaCount=two")
+
+    def test_workflows_backend_replica_count_rejects_non_numeric(self):
+        self.assert_rejected("workflows.backend.replicaCount", "--set", "workflows.backend.replicaCount=two")
+
+    def test_workflows_pool_size_rejects_non_numeric(self):
+        self.assert_rejected(
+            "workflows.worker.postgresPoolMaxSize", "--set", "workflows.worker.postgresPoolMaxSize=lots"
+        )
+        self.assert_rejected(
+            "workflows.backend.postgresPoolMaxSize", "--set", "workflows.backend.postgresPoolMaxSize=lots"
+        )
+
+    def test_workflows_startup_probe_numbers_accept_numeric_strings(self):
+        self.assert_accepted(
+            "--set-string", "workflows.worker.startupProbe.failureThreshold=10",
+            "--set-string", "workflows.backend.startupProbe.periodSeconds=5",
+        )
+
+    def test_workflows_startup_probe_numbers_reject_non_numeric(self):
+        self.assert_rejected(
+            "workflows.worker.startupProbe.failureThreshold",
+            "--set", "workflows.worker.startupProbe.failureThreshold=many",
+        )
+        self.assert_rejected(
+            "workflows.backend.startupProbe.timeoutSeconds",
+            "--set", "workflows.backend.startupProbe.timeoutSeconds=10s",
+        )
+
+    def test_workflows_startup_probe_enabled_rejects_a_string(self):
+        # Tested with `if`, so the string "false" would turn the probe on.
+        self.assert_rejected(
+            "workflows.worker.startupProbe.enabled",
+            "--set-string", "workflows.worker.startupProbe.enabled=false",
+        )
+
+    def test_workflows_backend_startup_probe_scheme(self):
+        self.assert_accepted(
+            "--set", "workflows.backend.startupProbe.scheme=HTTPS",
+            "--set", "workflows.backend.startupProbe.host=127.0.0.1",
+        )
+        self.assert_rejected(
+            "workflows.backend.startupProbe.scheme", "--set", "workflows.backend.startupProbe.scheme=TCP"
+        )
+
+    def test_workflows_db_connector_timeout(self):
+        self.assert_accepted("--set", "workflows.dbConnectorTimeout=120000")
+        self.assert_accepted("--set-string", "workflows.dbConnectorTimeout=120000")
+        self.assert_rejected("workflows.dbConnectorTimeout", "--set", "workflows.dbConnectorTimeout=2m")
+
+    def test_workflows_resources(self):
+        self.assert_accepted(
+            "--set-json", 'workflows.backend.resources={"limits":{"cpu":"4","memory":"8Gi"}}',
+            "--set-json", 'workflows.resources={"requests":{"cpu":1}}',
+        )
+        self.assert_rejected("workflows.backend.resources", "--set", "workflows.backend.resources=large")
+        self.assert_rejected(
+            "workflows.resources.limits.cpu", "--set-json", 'workflows.resources.limits.cpu=["2"]'
+        )
+
+    def test_workflows_labels_and_annotations_reject_lists(self):
+        self.assert_rejected("workflows.labels", "--set-json", 'workflows.labels=["a"]')
+        self.assert_rejected("workflows.annotations", "--set-json", 'workflows.annotations=["a"]')
+
+    def test_workflows_config(self):
+        self.assert_accepted(
+            "--set", "workflows.config.nodeOptions=--max_old_space_size=2048",
+            "--set", "workflows.config.otelCollector.enabled=true",
+            "--set", "workflows.config.otelCollector.endpoint=http://collector:4317",
+            "--set-json", 'workflows.config.environmentVariables=[{"name":"A","value":"1"}]',
+        )
+        self.assert_rejected(
+            "workflows.config.environmentVariables",
+            "--set-json", 'workflows.config.environmentVariables={"A":"1"}',
+        )
+        self.assert_rejected(
+            "workflows.config.otelCollector.enabled",
+            "--set-string", "workflows.config.otelCollector.enabled=true",
+        )
+
+    def test_code_executor_enabled_accepts_null(self):
+        self.assert_accepted("--set", "codeExecutor.enabled=null")
+
+    def test_code_executor_enabled_leaves_other_values_to_the_template(self):
+        # The template rejects non-boolean values with a clearer message.
+        result = render("--set", "codeExecutor.enabled=yes")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn(SCHEMA_ERROR, result.stderr)
+        self.assertIn("codeExecutor.enabled must be true, false, or unset/null", result.stderr)
+
+    def test_code_executor_numbers(self):
+        self.assert_accepted(
+            "--set-string", "codeExecutor.replicaCount=2",
+            "--set-string", "codeExecutor.terminationGracePeriodSeconds=60",
+            "--set-string", "codeExecutor.startupProbe.periodSeconds=5",
+        )
+        self.assert_rejected("codeExecutor.replicaCount", "--set", "codeExecutor.replicaCount=one")
+        self.assert_rejected(
+            "codeExecutor.terminationGracePeriodSeconds",
+            "--set", "codeExecutor.terminationGracePeriodSeconds=6m",
+        )
+        self.assert_rejected(
+            "codeExecutor.startupProbe.initialDelaySeconds",
+            "--set", "codeExecutor.startupProbe.initialDelaySeconds=soon",
+        )
+
+    def test_code_executor_image(self):
+        self.assert_accepted("--set", "codeExecutor.image.tag=4.86.0-stable")
+        self.assert_rejected("codeExecutor.image.repository", "--set-json", "codeExecutor.image.repository=1")
+        self.assert_rejected("codeExecutor.image.tag", "--set-json", 'codeExecutor.image.tag=["x"]')
+
+    def test_code_executor_volumes(self):
+        self.assert_accepted(
+            "--set-json", 'codeExecutor.volumes=[{"name":"v","emptyDir":{}}]',
+            "--set-json", 'codeExecutor.volumeMounts=[{"name":"v","mountPath":"/v"}]',
+        )
+        # The old `{}` default stays valid.
+        self.assert_accepted(
+            "--set-json", "codeExecutor.volumes={}", "--set-json", "codeExecutor.volumeMounts={}"
+        )
+        self.assert_rejected(
+            "codeExecutor.volumes", "--set-json", 'codeExecutor.volumes={"v":{"emptyDir":{}}}'
+        )
+        self.assert_rejected(
+            "codeExecutor.volumeMounts", "--set-json", 'codeExecutor.volumeMounts={"v":{"mountPath":"/v"}}'
+        )
+
+    def test_code_executor_seccomp(self):
+        self.assert_accepted(
+            "--set", "codeExecutor.useSeccompProfile=true",
+            "--set", "codeExecutor.seccompLocalhostProfile=profiles/custom.json",
+        )
+        self.assert_rejected(
+            "codeExecutor.useSeccompProfile", "--set-string", "codeExecutor.useSeccompProfile=false"
+        )
+        self.assert_rejected(
+            "codeExecutor.seccompLocalhostProfile", "--set-json", "codeExecutor.seccompLocalhostProfile=1"
+        )
+
+    def test_code_executor_security_context(self):
+        self.assert_accepted("--set-json", 'codeExecutor.securityContext={"privileged":true}')
+        self.assert_rejected(
+            "codeExecutor.securityContext", "--set", "codeExecutor.securityContext=privileged"
+        )
+
+    def test_code_executor_apparmor_installer(self):
+        self.assert_accepted(
+            "--set", "codeExecutor.appArmorProfileInstaller=cos",
+            "--set", "codeExecutor.appArmorInstallerImage=registry.example.com/busybox:1.37",
+            "--set-json", 'codeExecutor.appArmorInstaller.tolerations=[{"operator":"Exists"}]',
+        )
+        self.assert_accepted("--set", "codeExecutor.appArmorProfileInstaller=true")
+        self.assert_rejected(
+            "codeExecutor.appArmorProfileInstaller", "--set", "codeExecutor.appArmorProfileInstaller=1"
+        )
+        self.assert_rejected(
+            "codeExecutor.appArmorInstaller.tolerations",
+            "--set-json", 'codeExecutor.appArmorInstaller.tolerations={"operator":"Exists"}',
+        )
+        self.assert_rejected(
+            "codeExecutor.appArmorInstaller.resources",
+            "--set", "codeExecutor.appArmorInstaller.resources=small",
+        )
+
+    def test_code_executor_affinity_and_resources(self):
+        self.assert_rejected("codeExecutor.affinity", "--set-json", 'codeExecutor.affinity=["a"]')
+        self.assert_rejected("codeExecutor.resources", "--set", "codeExecutor.resources=large")
+
+    def test_temporal(self):
+        self.assert_accepted(
+            "--set", "temporal.enabled=true",
+            "--set", "temporal.host=temporal-frontend",
+            "--set-string", "temporal.port=7233",
+            "--set", "temporal.namespace=retool",
+            "--set", "temporal.sslEnabled=true",
+            "--set", "temporal.sslKeySecretName=temporal-tls",
+        )
+        self.assert_accepted("--set", "temporal.enabled=true", "--set", "temporal.port=7233")
+
+    def test_temporal_enabled_rejects_a_string(self):
+        # Tested with `if`, so the string "false" would turn it on.
+        self.assert_rejected("temporal.enabled", "--set-string", "temporal.enabled=false")
+
+    def test_temporal_ssl_enabled_rejects_a_string(self):
+        self.assert_rejected("temporal.sslEnabled", "--set-string", "temporal.sslEnabled=false")
+
+    def test_temporal_port_rejects_non_numeric(self):
+        self.assert_rejected("temporal.port", "--set", "temporal.port=frontend")
+
+    def test_temporal_host_rejects_a_list(self):
+        self.assert_rejected("temporal.host", "--set-json", 'temporal.host=["a"]')
+
+    def test_temporal_subchart_enabled_rejects_a_string(self):
+        self.assert_rejected(
+            "retool-temporal-services-helm.enabled",
+            "--set-string", "retool-temporal-services-helm.enabled=false",
+        )
+
+    def test_temporal_subchart_values_stay_open(self):
+        self.assert_accepted("--set", "retool-temporal-services-helm.server.replicaCount=2")
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):

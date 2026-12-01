@@ -48,6 +48,245 @@
         "null"
       ]
     },
+    "codeExecutor": {
+      "type": "object",
+      "properties": {
+        "affinity": {
+          "description": "Affinity and anti-affinity rules for code executor pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "annotations": {
+          "description": "Annotations for code executor pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "appArmorInstaller": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "annotations": {
+              "description": "Annotations for the AppArmor installer pods, e.g. `sidecar.istio.io/inject: \"false\"`.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "nodeSelector": {
+              "description": "Node selector for the AppArmor installer pods. Empty uses the top-level `nodeSelector`.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for the privileged init container that loads the AppArmor profiles.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "tolerations": {
+              "description": "Tolerations for the AppArmor installer pods. Empty uses the top-level `tolerations`.",
+              "type": [
+                "array",
+                "null"
+              ]
+            }
+          }
+        },
+        "appArmorInstallerImage": {
+          "description": "Image for the AppArmor profile installer DaemonSet. It needs a shell, `cp` and `nsenter`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "appArmorProfileInstaller": {
+          "description": "Install AppArmor profiles for nsjail: `false`, `true` or `ubuntu` for Ubuntu/Debian nodes, or `cos` for GKE Container-Optimized OS nodes.",
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "config": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "nodeOptions": {
+              "description": "Node.js options for the code executor, e.g. to raise the heap size limit.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "enabled": {
+          "description": "Deploy the code executor. Empty follows `workflows.enabled`; `true` deploys it also without workflows; `false` never deploys it, and fails while workflows are enabled.",
+          "type": [
+            "boolean",
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "description": "Code executor image repository.",
+              "type": "string"
+            },
+            "tag": {
+              "description": "Code executor image tag. Override only for a one-off or patched build.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "labels": {
+          "description": "Labels for code executor pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "replicaCount": {
+          "description": "Number of code executor pods.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the code executor.",
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "seccompLocalhostProfile": {
+          "description": "Path of the seccomp profile, relative to the kubelet's seccomp directory, that `useSeccompProfile` installs and uses.",
+          "type": "string"
+        },
+        "securityContext": {
+          "description": "Security context for the code executor container, used as is. Overrides both the privileged default and `useSeccompProfile`.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "startupProbe": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "description": "Add a startup probe to the code executor container.",
+              "type": "boolean"
+            },
+            "failureThreshold": {
+              "description": "Consecutive failures after which the code executor container is restarted.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "initialDelaySeconds": {
+              "description": "Seconds to wait before the first code executor startup probe.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "path": {
+              "description": "HTTP path the code executor startup probe requests.",
+              "type": "string"
+            },
+            "periodSeconds": {
+              "description": "Seconds between code executor startup probes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "successThreshold": {
+              "description": "Consecutive successes for the code executor startup probe to pass.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "timeoutSeconds": {
+              "description": "Seconds after which a code executor startup probe times out.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "terminationGracePeriodSeconds": {
+          "description": "Seconds the code executor gets to finish in-flight requests before it is killed.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "useSeccompProfile": {
+          "description": "Run the code executor with a seccomp profile instead of as a privileged container. Requires Kubernetes 1.33 or later. Ignored when `codeExecutor.securityContext` is set.",
+          "type": "boolean"
+        },
+        "volumeMounts": {
+          "description": "Extra volume mounts for the code executor container.",
+          "type": [
+            "array",
+            "object",
+            "null"
+          ],
+          "maxProperties": 0
+        },
+        "volumes": {
+          "description": "Extra volumes for code executor pods.",
+          "type": [
+            "array",
+            "object",
+            "null"
+          ],
+          "maxProperties": 0
+        }
+      }
+    },
     "commandline": {
       "type": "object",
       "properties": {
@@ -1497,6 +1736,15 @@
         }
       ]
     },
+    "retool-temporal-services-helm": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Deploy a new Temporal cluster alongside Retool for workflows. Incompatible with `temporal.enabled`.",
+          "type": "boolean"
+        }
+      }
+    },
     "revisionHistoryLimit": {
       "description": "Number of old ReplicaSets to keep for rollbacks.",
       "type": [
@@ -1758,6 +2006,73 @@
         }
       }
     },
+    "temporal": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "enabled": {
+          "description": "Connect to an existing Temporal cluster instead of deploying one with `retool-temporal-services-helm`.",
+          "type": "boolean"
+        },
+        "host": {
+          "description": "Discoverable service name of the Temporal frontend service.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "namespace": {
+          "description": "Temporal namespace for Retool's workflows.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "description": "Port of the Temporal frontend service.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "sslCert": {
+          "description": "Base64-encoded TLS client certificate for mTLS.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sslEnabled": {
+          "description": "Use TLS when connecting to Temporal.",
+          "type": "boolean"
+        },
+        "sslKey": {
+          "description": "Base64-encoded TLS client certificate key for mTLS. Prefer `temporal.sslKeySecretName`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sslKeySecretKey": {
+          "description": "Key in `temporal.sslKeySecretName` holding the TLS client certificate key.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sslKeySecretName": {
+          "description": "Name of an existing Secret holding the base64-encoded TLS client certificate key. Use instead of `temporal.sslKey`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
     "tolerations": {
       "description": "Tolerations for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own.",
       "type": [
@@ -1790,6 +2105,285 @@
             "object",
             "null"
           ]
+        }
+      }
+    },
+    "workflows": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Annotations for workflow worker pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "backend": {
+          "type": "object",
+          "properties": {
+            "postgresPoolMaxSize": {
+              "description": "Maximum size of the connection pool workflow backends use for resource queries.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "replicaCount": {
+              "description": "Number of workflow backend pods.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "resources": {
+              "allOf": [
+                {
+                  "description": "Resources for the workflow backend. Empty uses the top-level `resources`.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/definitions.json/definitions/resources"
+                }
+              ]
+            },
+            "startupProbe": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "enabled": {
+                  "description": "Add a startup probe to the workflow backend container.",
+                  "type": "boolean"
+                },
+                "failureThreshold": {
+                  "description": "Consecutive failures after which the workflow backend container is restarted.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "host": {
+                  "description": "Host the workflow backend startup probe connects to. Empty uses the pod IP.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "initialDelaySeconds": {
+                  "description": "Seconds to wait before the first workflow backend startup probe.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "path": {
+                  "description": "HTTP path the workflow backend startup probe requests.",
+                  "type": "string"
+                },
+                "periodSeconds": {
+                  "description": "Seconds between workflow backend startup probes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "scheme": {
+                  "description": "Scheme of the workflow backend startup probe, `HTTP` or `HTTPS`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "HTTP",
+                    "HTTPS",
+                    null
+                  ]
+                },
+                "successThreshold": {
+                  "description": "Consecutive successes for the workflow backend startup probe to pass.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "timeoutSeconds": {
+                  "description": "Seconds after which a workflow backend startup probe times out.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          }
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "environmentVariables": {
+              "description": "Extra environment variables for workflow worker containers only.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "nodeOptions": {
+              "description": "Node.js options for workflow workers, e.g. to raise the heap size limit.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "otelCollector": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "enabled": {
+                  "description": "Send workflow worker Temporal metrics to an OpenTelemetry Collector.",
+                  "type": "boolean"
+                },
+                "endpoint": {
+                  "description": "OTLP endpoint of the OpenTelemetry Collector. Empty uses port 4317 on the node's IP.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "dbConnectorTimeout": {
+          "description": "Query timeout in milliseconds for the workflow backend and worker pods. Empty uses `config.dbConnectorTimeout`.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "enabled": {
+          "description": "Deploy Retool Workflows: the workflow backend and worker pods. Leave empty to enable them on Retool 3.6.11 and later. `agents.enabled` turns them on regardless.",
+          "type": [
+            "boolean",
+            "string",
+            "null"
+          ],
+          "enum": [
+            true,
+            false,
+            "true",
+            "false",
+            null
+          ]
+        },
+        "labels": {
+          "description": "Labels for workflow worker and workflow backend pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the workflow worker. Set `workflows.backend.resources` for the workflow backend.",
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "worker": {
+          "type": "object",
+          "properties": {
+            "postgresPoolMaxSize": {
+              "description": "Maximum size of the connection pool workflow workers use for resource queries.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "replicaCount": {
+              "description": "Number of workflow worker pods.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "startupProbe": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "enabled": {
+                  "description": "Add a startup probe to the workflow worker container.",
+                  "type": "boolean"
+                },
+                "failureThreshold": {
+                  "description": "Consecutive failures after which the workflow worker container is restarted.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "initialDelaySeconds": {
+                  "description": "Seconds to wait before the first workflow worker startup probe.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "path": {
+                  "description": "HTTP path the workflow worker startup probe requests.",
+                  "type": "string"
+                },
+                "periodSeconds": {
+                  "description": "Seconds between workflow worker startup probes.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "successThreshold": {
+                  "description": "Consecutive successes for the workflow worker startup probe to pass.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "timeoutSeconds": {
+                  "description": "Seconds after which a workflow worker startup probe times out.",
+                  "type": [
+                    "integer",
+                    "string"
+                  ],
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            }
+          }
         }
       }
     }

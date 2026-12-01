@@ -192,6 +192,36 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | backend.terminationGracePeriodSeconds | int | `391` | Seconds Kubernetes waits for a main backend pod to stop before killing it, so running queries can finish. The default is 6 minutes 31 seconds. |
 | ui.annotations | object | `{}` | Extra annotations for the main backend pods, which also serve the Retool UI. |
 | ui.labels | object | `{}` | Extra labels for the main backend pods, which also serve the Retool UI. |
+| workflows.enabled | bool | `true` on Retool 3.6.11 and later | Deploy Retool Workflows: the workflow backend and worker pods. Leave empty to enable them on Retool 3.6.11 and later. `agents.enabled` turns them on regardless. |
+| workflows.worker.replicaCount | int | `1` | Number of workflow worker pods. |
+| workflows.worker.postgresPoolMaxSize | int | `100` | Maximum size of the connection pool workflow workers use for resource queries. |
+| workflows.worker.startupProbe.enabled | bool | `true` | Add a startup probe to the workflow worker container. |
+| workflows.worker.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the workflow worker startup probe requests. |
+| workflows.worker.startupProbe.initialDelaySeconds | int | `0` | Seconds to wait before the first workflow worker startup probe. |
+| workflows.worker.startupProbe.timeoutSeconds | int | `10` | Seconds after which a workflow worker startup probe times out. |
+| workflows.worker.startupProbe.periodSeconds | int | `10` | Seconds between workflow worker startup probes. |
+| workflows.worker.startupProbe.successThreshold | int | `1` | Consecutive successes for the workflow worker startup probe to pass. |
+| workflows.worker.startupProbe.failureThreshold | int | `30` | Consecutive failures after which the workflow worker container is restarted. |
+| workflows.backend.replicaCount | int | `1` | Number of workflow backend pods. |
+| workflows.backend.postgresPoolMaxSize | int | `100` | Maximum size of the connection pool workflow backends use for resource queries. |
+| workflows.backend.resources | object | top-level `resources` | Resources for the workflow backend. Empty uses the top-level `resources`. |
+| workflows.backend.startupProbe.enabled | bool | `true` | Add a startup probe to the workflow backend container. |
+| workflows.backend.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the workflow backend startup probe requests. |
+| workflows.backend.startupProbe.host | string | `nil` | Host the workflow backend startup probe connects to. Empty uses the pod IP. |
+| workflows.backend.startupProbe.scheme | string | `HTTP` | Scheme of the workflow backend startup probe, `HTTP` or `HTTPS`. |
+| workflows.backend.startupProbe.initialDelaySeconds | int | `0` | Seconds to wait before the first workflow backend startup probe. |
+| workflows.backend.startupProbe.timeoutSeconds | int | `10` | Seconds after which a workflow backend startup probe times out. |
+| workflows.backend.startupProbe.periodSeconds | int | `10` | Seconds between workflow backend startup probes. |
+| workflows.backend.startupProbe.successThreshold | int | `1` | Consecutive successes for the workflow backend startup probe to pass. |
+| workflows.backend.startupProbe.failureThreshold | int | `30` | Consecutive failures after which the workflow backend container is restarted. |
+| workflows.dbConnectorTimeout | int | `config.dbConnectorTimeout`, else `5400000` | Query timeout in milliseconds for the workflow backend and worker pods. Empty uses `config.dbConnectorTimeout`. |
+| workflows.annotations | object | `{}` | Annotations for workflow worker pods. |
+| workflows.labels | object | `{}` | Labels for workflow worker and workflow backend pods. |
+| workflows.config.nodeOptions | string | `--max_old_space_size=1024` | Node.js options for workflow workers, e.g. to raise the heap size limit. |
+| workflows.config.otelCollector.enabled | bool | `false` | Send workflow worker Temporal metrics to an OpenTelemetry Collector. |
+| workflows.config.otelCollector.endpoint | string | `http://$(HOST_IP):4317` | OTLP endpoint of the OpenTelemetry Collector. Empty uses port 4317 on the node's IP. |
+| workflows.config.environmentVariables | list | `nil` | Extra environment variables for workflow worker containers only. |
+| workflows.resources | object | `{"limits":{"cpu":"2000m","memory":"8192Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for the workflow worker. Set `workflows.backend.resources` for the workflow backend. |
 | dbconnector.enabled | bool | `false` | Deploy a standalone dbconnector. When enabled, dbconnector pods run resource queries for the main backend and workflow backend pods, which otherwise run them themselves. |
 | dbconnector.java.enabled | bool | `true` | Run Retool's Java dbconnector. Applies whether or not `dbconnector.enabled` is true. |
 | dbconnector.java.port | int | `3007` | Port the Java dbconnector listens on. |
@@ -234,6 +264,44 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | multiplayer.service.internalPort | int | `3001` | Port on the multiplayer pods the Service targets, as a number or a port name. |
 | multiplayer.service.annotations | object | `{}` | Extra annotations for the multiplayer Service. |
 | multiplayer.service.labels | object | `{}` | Extra labels for the multiplayer Service. |
+| codeExecutor.enabled | bool | `workflows.enabled` | Deploy the code executor. Empty follows `workflows.enabled`; `true` deploys it also without workflows; `false` never deploys it, and fails while workflows are enabled. |
+| codeExecutor.image.repository | string | `"tryretool/code-executor-service"` | Code executor image repository. |
+| codeExecutor.image.tag | string | `image.tag` | Code executor image tag. Override only for a one-off or patched build. |
+| codeExecutor.replicaCount | int | `1` | Number of code executor pods. |
+| codeExecutor.terminationGracePeriodSeconds | int | `391` | Seconds the code executor gets to finish in-flight requests before it is killed. |
+| codeExecutor.annotations | object | `{}` | Annotations for code executor pods. |
+| codeExecutor.labels | object | `{}` | Labels for code executor pods. |
+| codeExecutor.startupProbe.enabled | bool | `true` | Add a startup probe to the code executor container. |
+| codeExecutor.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the code executor startup probe requests. |
+| codeExecutor.startupProbe.initialDelaySeconds | int | `0` | Seconds to wait before the first code executor startup probe. |
+| codeExecutor.startupProbe.timeoutSeconds | int | `10` | Seconds after which a code executor startup probe times out. |
+| codeExecutor.startupProbe.periodSeconds | int | `10` | Seconds between code executor startup probes. |
+| codeExecutor.startupProbe.successThreshold | int | `1` | Consecutive successes for the code executor startup probe to pass. |
+| codeExecutor.startupProbe.failureThreshold | int | `30` | Consecutive failures after which the code executor container is restarted. |
+| codeExecutor.config.nodeOptions | string | `--max_old_space_size=1024` | Node.js options for the code executor, e.g. to raise the heap size limit. |
+| codeExecutor.volumes | list | `[]` | Extra volumes for code executor pods. |
+| codeExecutor.volumeMounts | list | `[]` | Extra volume mounts for the code executor container. |
+| codeExecutor.affinity | object | `{}` | Affinity and anti-affinity rules for code executor pods. |
+| codeExecutor.resources | object | `{"limits":{"cpu":"2000m","memory":"2048Mi"},"requests":{"cpu":"1000m","memory":"1024Mi"}}` | Resources for the code executor. |
+| codeExecutor.useSeccompProfile | bool | `false` | Run the code executor with a seccomp profile instead of as a privileged container. Requires Kubernetes 1.33 or later. Ignored when `codeExecutor.securityContext` is set. |
+| codeExecutor.seccompLocalhostProfile | string | `"profiles/nsjail-seccomp.json"` | Path of the seccomp profile, relative to the kubelet's seccomp directory, that `useSeccompProfile` installs and uses. |
+| codeExecutor.securityContext | object | `nil` | Security context for the code executor container, used as is. Overrides both the privileged default and `useSeccompProfile`. |
+| codeExecutor.appArmorProfileInstaller | bool | `false` | Install AppArmor profiles for nsjail: `false`, `true` or `ubuntu` for Ubuntu/Debian nodes, or `cos` for GKE Container-Optimized OS nodes. |
+| codeExecutor.appArmorInstallerImage | string | `busybox:1.37` | Image for the AppArmor profile installer DaemonSet. It needs a shell, `cp` and `nsenter`. |
+| codeExecutor.appArmorInstaller.nodeSelector | object | `{}` | Node selector for the AppArmor installer pods. Empty uses the top-level `nodeSelector`. |
+| codeExecutor.appArmorInstaller.tolerations | list | `[]` | Tolerations for the AppArmor installer pods. Empty uses the top-level `tolerations`. |
+| codeExecutor.appArmorInstaller.annotations | object | `{}` | Annotations for the AppArmor installer pods, e.g. `sidecar.istio.io/inject: "false"`. |
+| codeExecutor.appArmorInstaller.resources | object | `{"limits":{"cpu":"100m","memory":"128Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}` | Resources for the privileged init container that loads the AppArmor profiles. |
+| temporal.enabled | bool | `false` | Connect to an existing Temporal cluster instead of deploying one with `retool-temporal-services-helm`. |
+| temporal.host | string | `nil` | Discoverable service name of the Temporal frontend service. |
+| temporal.port | int | `nil` | Port of the Temporal frontend service. |
+| temporal.namespace | string | `nil` | Temporal namespace for Retool's workflows. |
+| temporal.sslEnabled | bool | `false` | Use TLS when connecting to Temporal. |
+| temporal.sslCert | string | `nil` | Base64-encoded TLS client certificate for mTLS. |
+| temporal.sslKey | string | `nil` | Base64-encoded TLS client certificate key for mTLS. Prefer `temporal.sslKeySecretName`. |
+| temporal.sslKeySecretName | string | `nil` | Name of an existing Secret holding the base64-encoded TLS client certificate key. Use instead of `temporal.sslKey`. |
+| temporal.sslKeySecretKey | string | `temporal-tls-key` | Key in `temporal.sslKeySecretName` holding the TLS client certificate key. |
+| retool-temporal-services-helm.enabled | bool | `false` | Deploy a new Temporal cluster alongside Retool for workflows. Incompatible with `temporal.enabled`. |
 | persistentVolumeClaim.enabled | bool | `false` | Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set. |
 | persistentVolumeClaim.existingClaim | string | `""` | Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset. |
 | persistentVolumeClaim.annotations | object | `{}` | Annotations added to the created PVC. |
