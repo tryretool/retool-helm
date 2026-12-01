@@ -644,6 +644,75 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-json", 'rr.jsExecutor.volumes={"scratch":{"emptyDir":{}}}',
         )
 
+    # rr.agentSandbox and rr.appServingLayer
+
+    def test_agent_sandbox_enabled_accepts_string_booleans(self):
+        self.assert_accepted("--set-string", "rr.agentSandbox.enabled=false")
+        self.assert_accepted(
+            "--set-string", "rr.agentSandbox.enabled=true",
+            "--set", "rr.agentSandbox.externalSecret.name=agent-sandbox-secrets",
+        )
+
+    def test_rr_part_2_negative_integers_are_rejected(self):
+        self.assert_rejected("rr.appServingLayer.port", "--set-json", "rr.appServingLayer.port=-1")
+
+    def test_empty_agent_sandbox_settings_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "rr.agentSandbox.networkPolicy.postgresPort=",
+            "--set", "rr.agentSandbox.image.pullPolicy=",
+            "--set", "rr.agentSandbox.proxy.service.type=",
+        )
+
+    def test_agent_sandbox_enabled_rejects_other_strings(self):
+        self.assert_rejected("rr.agentSandbox.enabled", "--set", "rr.agentSandbox.enabled=yes")
+
+    def test_agent_sandbox_init_image_tag_accepts_a_number(self):
+        self.assert_accepted("--set-json", "rr.agentSandbox.initImage.tag=1.37")
+
+    def test_agent_sandbox_host_network_rejects_a_string(self):
+        self.assert_rejected("rr.agentSandbox.hostNetwork", "--set-string", "rr.agentSandbox.hostNetwork=false")
+
+    def test_agent_sandbox_postgres_port_accepts_a_numeric_string(self):
+        self.assert_accepted("--set-string", "rr.agentSandbox.postgres.port=5433")
+
+    def test_agent_sandbox_postgres_port_rejects_a_non_numeric_string(self):
+        self.assert_rejected("rr.agentSandbox.postgres.port", "--set", "rr.agentSandbox.postgres.port=postgres")
+
+    def test_agent_sandbox_size_limit_accepts_a_number(self):
+        self.assert_accepted("--set-json", "rr.agentSandbox.sandbox.tmpDirSizeLimit=21474836480")
+
+    def test_agent_sandbox_proxy_timeout_accepts_empty_and_integer(self):
+        self.assert_accepted("--set-string", "rr.agentSandbox.proxy.sandboxProxyTimeoutMs=")
+        self.assert_accepted("--set-json", "rr.agentSandbox.proxy.sandboxProxyTimeoutMs=60000")
+
+    def test_agent_sandbox_npm_auth_mode_rejects_unknown_modes(self):
+        self.assert_rejected(
+            "rr.agentSandbox.proxy.npmRegistry.authMode", "--set", "rr.agentSandbox.proxy.npmRegistry.authMode=basic"
+        )
+
+    def test_agent_sandbox_proxy_ingress_network_policy_accepts_a_pod_selector(self):
+        self.assert_accepted(
+            "--set-json", 'rr.agentSandbox.proxy.ingress.networkPolicy={"podSelector":{"app":"ingress-nginx"}}'
+        )
+
+    def test_agent_sandbox_wildcard_sandboxes_accepts_a_string_boolean(self):
+        self.assert_accepted("--set-string", "rr.agentSandbox.wildcardSandboxes=false")
+
+    def test_app_serving_layer_enabled_accepts_a_string_boolean(self):
+        self.assert_accepted("--set-string", "rr.appServingLayer.enabled=false")
+
+    def test_app_serving_layer_enabled_rejects_other_strings(self):
+        self.assert_rejected("rr.appServingLayer.enabled", "--set", "rr.appServingLayer.enabled=yes")
+
+    def test_non_map_components_reach_the_template_check(self):
+        # The schema leaves these untyped so the template's clearer error is shown.
+        for key in ("agentSandbox", "appServingLayer"):
+            result = render("--set-json", f"rr.{key}=true")
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertNotIn(SCHEMA_ERROR, result.stderr)
+            self.assertIn(f"rr.{key} must be a mapping", result.stderr)
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):

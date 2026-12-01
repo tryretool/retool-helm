@@ -1838,34 +1838,47 @@ rr:
   # Agent Sandbox Service: sandboxed code execution for AI agents.
   # Deploys a controller (manages sandbox lifecycle), proxy (HTTP proxy for sandbox egress),
   # and ephemeral Job-based sandboxes. Uses Postgres for controller/proxy state.
-  # Not yet annotated: excluded from values.schema.json and README.md.
-  # @schema hidden
+  # @schema type: [object, array, string, number, boolean, null]
   agentSandbox:
-    # Inherits .Values.rr.enabled when left unset (null); set true/false to override.
+    # @schema type: [boolean, string, null]; enum: [true, false, "true", "false", null]
+    # -- (bool) Deploy the agent sandbox, which runs code for AI agents in isolated, short-lived sandbox pods. Leave empty to follow `rr.enabled`.
+    # @default -- `rr.enabled`
     enabled: null
 
     image:
+      # @schema type: string
+      # -- Agent sandbox image repository, used by the controller, the proxy and the sandbox pods.
       repository: tryretool/agent-sandbox-service
-      # defaults to top level image.tag
+      # @schema type: [string, null]
+      # -- (string) Agent sandbox image tag.
+      # @default -- `image.tag`
       tag: null
+      # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
+      # -- Image pull policy for the agent sandbox controller, proxy and image prepuller.
       pullPolicy: IfNotPresent
 
     # Lightweight init image used by the prepuller and seccomp DaemonSets.
-    # Pinning by digest is recommended for production.
     initImage:
+      # @schema type: string
+      # -- Small utility image for the agent sandbox image prepuller and node installer.
       repository: busybox
+      # @schema type: [string, number]
+      # -- Utility image tag.
       tag: '1.37.0'
-      # Manifest list digest — set to '' in test environments where images are
-      # pre-loaded (containerd 2.0 can't resolve digest references for side-loaded images).
+      # @schema type: string
+      # -- Manifest list digest to pin the utility image to, recommended in production. Leave empty where images are preloaded onto nodes: containerd 2.0 can't resolve digests for those.
       digest: ''
 
-    # DaemonSets set hostNetwork: true by default
+    # @schema type: boolean
+    # -- Run the agent sandbox DaemonSets (image prepuller, node installer and device plugin) on the host network.
     hostNetwork: true
 
-    # Annotations for agent sandbox pods
+    # @schema type: object
+    # -- Annotations added to the agent sandbox controller and proxy pods.
     annotations: {}
 
-    # Labels for agent sandbox pods
+    # @schema type: object
+    # -- Labels added to the agent sandbox controller and proxy pods.
     labels: {}
 
     # === Secrets ============================================================
@@ -1876,12 +1889,22 @@ rr:
     # it does not source Postgres. To read a DSN from that same Secret, point
     # postgres.urlSecretName at it (see Postgres Option 3 below).
     externalSecret:
-      name: ''                 # optional: existing Secret holding the keys below
+      # @schema type: string
+      # -- Existing Secret with the keys `jwt-public-key`, `jwt-private-key` and `encryption-key`. When set, the chart creates no Secret of its own; plaintext values set below still take precedence.
+      name: ''
 
-    jwtPublicKey: ''           # REQUIRED (ES256) unless provided via externalSecret
-    jwtPrivateKey: ''          # REQUIRED (ES256) unless provided via externalSecret
-    encryptionKey: ''          # REQUIRED: 64 hex chars (openssl rand -hex 32, NOT base64). Proxy throws when serving a sandbox without it; must match the backend's AGENT_SANDBOX_ENCRYPTION_KEY. May instead be supplied via externalSecret.name (encryption-key entry).
-    apiSecret: ''              # optional: admin/test endpoints
+    # @schema type: string
+    # -- ES256 public key that verifies sandbox tokens. Required when the agent sandbox is enabled, unless `externalSecret.name` is set.
+    jwtPublicKey: ''
+    # @schema type: string
+    # -- ES256 private key Retool signs sandbox tokens with. Required when the agent sandbox is enabled, unless `externalSecret.name` is set.
+    jwtPrivateKey: ''
+    # @schema type: string
+    # -- 64 hex characters (not base64), e.g. from `openssl rand -hex 32`. The proxy and the Retool backend derive the sandbox asset token key from it. Required when the agent sandbox is enabled, unless `externalSecret.name` is set.
+    encryptionKey: ''
+    # @schema type: string
+    # -- Optional secret for the agent sandbox admin and test endpoints, stored in the chart's Secret as `api-secret`.
+    apiSecret: ''
 
     # === Postgres state backend =============================================
     # By DEFAULT (all options below left blank) the agent sandbox reuses the
@@ -1891,172 +1914,259 @@ rr:
     # if the backend's DB password is supplied via external secrets / envFrom, it
     # can't be inherited by a separate pod -- set an option below in that case.)
     # To point the sandbox at a different database, set exactly ONE option:
+    #   1. url: a plaintext DSN.
+    #   2. host, port, database, user and password or passwordSecretName.
+    #   3. urlSecretName: a DSN from an existing Secret.
     postgres:
-      # Option 1: plaintext DSN
+      # @schema type: string
+      # -- Option 1: plaintext Postgres DSN, e.g. `postgres://user:password@host:5432/db`.
       url: ''
 
-      # Option 2: assemble from fields
-      # The password is passed via PGPASSWORD (never embedded in the URL), so any
-      # characters are safe and a password-only secret can be reused as-is.
-      # Set either password or passwordSecretName.
-      # user/database are embedded in the DSN verbatim (user may contain '@', e.g.
-      # Azure user@servername); for values with : / ? # use Option 1 or 3.
+      # Option 2: assemble the DSN from fields. The password is passed via
+      # PGPASSWORD (never embedded in the URL), so any characters are safe and a
+      # password-only secret can be reused as-is. user and database are embedded
+      # in the DSN verbatim (user may contain '@', e.g. Azure user@servername);
+      # for values with : / ? # use option 1 or 3.
+      # @schema type: string
+      # -- Option 2: Postgres host. Also requires `user`, `database`, and `password` or `passwordSecretName`.
       host: ''
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Option 2: Postgres port.
       port: 5432
+      # @schema type: string
+      # -- Option 2: Postgres database.
       database: ''
+      # @schema type: string
+      # -- Option 2: Postgres user.
       user: ''
+      # @schema type: string
+      # -- Option 2: Postgres password. Use `passwordSecretName` instead to read it from a Secret.
       password: ''
+      # @schema type: string
+      # -- Existing Secret holding the Postgres password, for option 2, or for option 3 when the DSN omits the password.
       passwordSecretName: ''
+      # @schema type: string
+      # -- Key in `passwordSecretName` holding the password.
       passwordSecretKey: 'password'
 
-      # Option 3: DSN from an existing Secret
-      # Set urlSecretName (urlSecretKey defaults to postgres-url). To reuse the
-      # Secret in rr.agentSandbox.externalSecret.name, just point urlSecretName at
-      # it -- externalSecret.name itself never sources Postgres.
-      # The DSN may omit the password; supply it separately via passwordSecretName
-      # (above) so an auto-rotated password isn't duplicated into the DSN secret.
+      # Option 3: to reuse the Secret in rr.agentSandbox.externalSecret.name,
+      # point urlSecretName at it -- externalSecret.name itself never sources
+      # Postgres. The DSN may omit the password; supply it separately via
+      # passwordSecretName so an auto-rotated password isn't duplicated into the
+      # DSN secret.
+      # @schema type: string
+      # -- Option 3: existing Secret holding the Postgres DSN.
       urlSecretName: ''
+      # @schema type: string
+      # -- Key in `urlSecretName` holding the DSN.
       urlSecretKey: 'postgres-url'
 
       # If options 1-3 are ALL unset, the default (inherit config.postgresql)
       # applies -- see the note at the top of this block.
 
-      # Optional tuning (defaults shown)
+      # @schema type: string
+      # -- Postgres schema for the agent sandbox state.
       schema: 'agent_executor'
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Maximum Postgres connections per controller and proxy pod.
       poolMax: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Milliseconds between sweeps of expired state rows.
       sweeperIntervalMs: 60000
 
     # Sandbox network access via pasta userspace networking.
-    # When enabled, sandboxes get isolated outbound access with L7 filtering.
     sandboxNetwork:
+      # @schema type: boolean
+      # -- Give sandboxes isolated outbound network access, filtered at L7 by the agent sandbox proxy.
       enabled: true
-      # Request smarter-devices/net_tun via resources.limits on sandbox pods.
-      # When true, the kubelet grants /dev/net/tun device cgroup access without
-      # privileged mode. Requires smarter-device-manager to be running on each
-      # node (see deployDaemonSet below).
+      # @schema type: boolean
+      # -- Request `/dev/net/tun` for sandbox pods from the smarter-device-manager device plugin instead of mounting it from the host. Requires the device plugin on every node (see `deployDaemonSet`).
       devicePlugin: true
-      # Deploy the smarter-device-manager DaemonSet from this Helm release.
-      # Set to false when another release (or external process) already manages
-      # the DaemonSet — only one instance should run per node.
+      # @schema type: boolean
+      # -- Deploy the smarter-device-manager DaemonSet from this release. Set to false when another release or process already runs it; only one may run per node.
       deployDaemonSet: true
-      # HTTP proxy for sandbox egress L7 filtering. Defaults to the in-cluster
-      # agent-sandbox-proxy service URL when empty.
+      # @schema type: string
+      # -- HTTP proxy sandboxes send their egress through.
+      # @default -- the in-cluster agent sandbox proxy Service
       httpProxy: ''
 
     # smarter-device-manager: registers /dev/net/tun with the kubelet so sandbox
     # pods can request it via resources.limits.
     devicePlugin:
       image:
+        # @schema type: string
+        # -- smarter-device-manager image repository.
         repository: ghcr.io/smarter-project/smarter-device-manager
+        # @schema type: string
+        # -- smarter-device-manager image tag.
         tag: v1.20.12
-      # Number of /dev/net/tun device slots to register.
-      # Set high enough to accommodate maxTotalJobs + prewarm pool.
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Number of `/dev/net/tun` device slots to register per node. Set it to at least `controller.scaling.maxTotalJobs` plus the prewarm pool.
       maxDevices: 130
 
-      # When possible, we want the devicePlugin daemonset to preempt normal pods.
-      # Note: in some cases this is inconvenient or unsupported, i.e. in GKE which
-      # requires a custom ResourceQuota to use the `system-node-critical`
-      # PriorityClass in user namespaces. In those cases, set this to `null`.
+      # @schema type: [string, null]
+      # -- (string) PriorityClass for the device plugin DaemonSet, so it can preempt other pods. Set to null where `system-node-critical` isn't allowed in user namespaces, e.g. on GKE without a custom ResourceQuota.
       priorityClassName: system-node-critical
 
-    # Seccomp profile path relative to /var/lib/kubelet/seccomp/.
-    # The seccomp node-installer DaemonSet copies the profile to this path
-    # on every node automatically.
+    # @schema type: string
+    # -- Seccomp profile for sandbox pods, relative to `/var/lib/kubelet/seccomp/`. The node installer DaemonSet copies the profile there on every node.
     seccompProfile: retool/gvisor-seccomp.json
 
-    # Deploy an AppArmor profile for agent-sandbox pods. When enabled, the
-    # node-installer DaemonSet loads a retool-agent-sandbox profile on every
-    # node, and sandbox Jobs use it instead of Unconfined.
+    # When enabled, the node-installer DaemonSet loads a retool-agent-sandbox
+    # profile on every node, and sandbox Jobs use it instead of Unconfined.
     # Accepts: false | true | "ubuntu" | "cos" (see codeExecutor.appArmorProfileInstaller).
+    # @schema type: [boolean, string]
+    # -- Load an AppArmor profile for sandbox pods on every node: `true` or `"ubuntu"` for Ubuntu and Debian nodes, `"cos"` for GKE Container-Optimized OS nodes.
     appArmorProfileInstaller: false
 
     # S3-compatible snapshot storage.
-    # When s3Bucket is set, snapshots are persisted to S3 and survive pod restarts.
     snapshotStorage:
+      # @schema type: string
+      # -- S3 bucket for sandbox snapshots, so they survive pod restarts. Empty keeps no snapshots.
       s3Bucket: ''
+      # @schema type: string
+      # -- S3 endpoint URL, for S3-compatible storage.
       s3Endpoint: ''
+      # @schema type: string
+      # -- S3 region.
       s3Region: 'us-east-1'
-      # Name of a K8s Secret containing keys awsAccessKeyId and awsSecretAccessKey.
-      # If empty, falls back to the main agent sandbox secret.
+      # @schema type: string
+      # -- Existing Secret with the keys `awsAccessKeyId` and `awsSecretAccessKey`.
+      # @default -- `externalSecret.name`, or the chart's agent sandbox Secret
       credentialsSecretName: ''
 
     # Sandbox (Job) configuration
     sandbox:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Port sandbox pods listen on.
       port: 3017
+      # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+      # -- Resources for each sandbox pod.
       resources:
+        # @schema hidden
         requests:
           cpu: 1
           memory: 2Gi
+        # @schema hidden
         limits:
           cpu: '2'
           memory: 4Gi
-      # Pass the sandbox container's CPU limit to build tools (tsc, esbuild, Rolldown, pnpm)
-      # so they size their thread pools to it. Without a CPU limit this is the node's CPU count.
+      # @schema type: boolean
+      # -- Pass the sandbox CPU limit to build tools (tsc, esbuild, Rolldown, pnpm) so they size their thread pools to it. Without a CPU limit this is the node's CPU count.
       cpuAwareThreads: true
-      # Idle timeout (ms) before an unassigned sandbox self-terminates.
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Milliseconds an unassigned sandbox stays idle before it exits.
       sandboxIdleTimeoutMs: 600000
-      # Hard ceiling (ms) on total sandbox lifetime, regardless of activity. When
-      # reached, the sandbox is destroyed (deferred until the current agent loop
-      # ends). Defaults to 2.5 hours.
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Maximum sandbox lifetime in milliseconds, regardless of activity. When reached, the sandbox is destroyed after the current agent loop ends. Defaults to 2.5 hours.
       sandboxGlobalLifetimeMs: 9000000
-      # Time (ms) the controller waits for a freshly-started sandbox to connect
-      # before failing the request. Interactive sandbox boot (gVisor + bundle
-      # load) can take ~20-25s; raise this (e.g. 45000) if you see "did not
-      # connect within <n>ms" errors on cold starts.
+      # Interactive sandbox boot (gVisor + bundle load) can take ~20-25s; raise
+      # this (e.g. 45000) if you see "did not connect within <n>ms" errors on
+      # cold starts.
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Milliseconds the controller waits for a new sandbox to connect before failing the request.
       sandboxReadyTimeoutMs: 20000
+      # @schema type: [string, number]; $ref: schema/definitions.json#/definitions/quantity
+      # -- Size limit of each sandbox's `/tmp` volume.
       tmpDirSizeLimit: 20Gi
-      # Separate limit for the rootfs-appjob volume — the sandbox root filesystem
-      # is a static ~600MB extraction, so 2Gi provides headroom without the 20Gi
-      # allocated for /tmp.
+      # @schema type: [string, number]; $ref: schema/definitions.json#/definitions/quantity
+      # -- Size limit of each sandbox's root filesystem volume. The root filesystem is a fixed extraction of about 600MB.
       rootfsSizeLimit: 2Gi
-      # Additional environment variables for sandbox containers.
+      # @schema type: array
+      # -- Extra environment variables for sandbox containers, in Kubernetes `EnvVar` form.
       extraEnv: []
 
-      # Annotations applied to sandbox Job pods (the pods that run user code).
       # Two do-not-disrupt annotations are applied by default so sandbox pods
       # are protected from eviction on both Karpenter and cluster-autoscaler
       # clusters (GKE, EKS, etc.) out of the box:
       #   karpenter.sh/do-not-disrupt: "true"
       #   cluster-autoscaler.kubernetes.io/safe-to-evict: "false"
-      # Each is a no-op when the matching autoscaler isn't present. Entries
-      # below override a default of the same key and can add new annotations;
-      # to allow disruption on a specific autoscaler, override its key (e.g.
-      # set cluster-autoscaler.kubernetes.io/safe-to-evict: "true").
+      # Each is a no-op when the matching autoscaler isn't present. To allow
+      # disruption on a specific autoscaler, override its key (e.g. set
+      # cluster-autoscaler.kubernetes.io/safe-to-evict: "true").
+      # @schema type: object
+      # -- Annotations added to sandbox pods, the pods that run agent code. Entries override the default do-not-disrupt annotations of the same key.
       annotations: {}
 
     # Controller: tracks capacity, assigns sandbox pods, manages scaling
     controller:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Number of controller replicas. With more than 1, a PodDisruptionBudget is also created.
       replicaCount: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Port the controller listens on.
       port: 3018
+      # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+      # -- Resources for the controller pods.
       resources:
+        # @schema hidden
         requests:
           cpu: 250m
           memory: 256Mi
+        # @schema hidden
         limits:
           cpu: 500m
           memory: 512Mi
-      # Startup probe for the controller. The image entrypoint copies the JS
-      # bundle before launching node, which can exceed the hardcoded liveness
-      # window (10s delay + 5x10s) under the default CPU limit.
+      # The image entrypoint copies the JS bundle before launching node, which
+      # can exceed the liveness probe's window (10s delay + 5x10s) under the
+      # default CPU limit.
       startupProbe:
+        # @schema type: boolean
+        # -- Enable the controller startup probe.
         enabled: true
+        # @schema type: string
+        # -- HTTP path the probe requests.
         path: /livez
-        # host: 127.0.0.1
-        # scheme: HTTP
+        # @schema type: [string, null]
+        # -- (string) Host the probe connects to.
+        # @default -- the Pod IP
+        host:
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+        # -- (string) Scheme the probe uses.
+        # @default -- `HTTP`
+        scheme:
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds before the probe times out.
         timeoutSeconds: 5
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds between probes.
         periodSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive successes before the probe passes.
         successThreshold: 1
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive failures before the container is restarted.
         failureThreshold: 18
       scaling:
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Number of idle sandboxes kept ready to assign.
         prewarmPoolSize: 5
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Maximum number of sandbox Jobs at once.
         maxTotalJobs: 50
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Maximum number of sandbox Jobs created at the same time.
         maxConcurrentCreates: 3
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds a finished sandbox Job is kept before Kubernetes deletes it.
         jobRetentionSeconds: 300
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds a sandbox stays assigned to a user before it is reclaimed.
         assignedSandboxTtlSeconds: 3600
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Milliseconds between controller reconcile loops.
         reconcileIntervalMs: 5000
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Milliseconds a controller's leader lease lasts.
         leaderTtlMs: 10000
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Milliseconds between leader lease renewals.
         leaderRenewMs: 3000
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Maximum number of sandboxes one user can hold at once.
         perUserSandboxLimit: 5
 
     # Proxy: HTTP proxy for sandbox egress with credential injection.
@@ -2066,116 +2176,170 @@ rr:
     # block internal destinations at your proxy or with allowedDomains. With
     # networkPolicy, also allow a private proxy address in proxyExtraEgress.
     proxy:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Number of proxy replicas.
       replicaCount: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Port the proxy listens on and its Service exposes.
       port: 3019
+      # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+      # -- Resources for the proxy pods.
       resources:
+        # @schema hidden
         requests:
           cpu: 250m
           memory: 256Mi
+        # @schema hidden
         limits:
           cpu: '1'
           memory: 512Mi
       startupProbe:
+        # @schema type: boolean
+        # -- Enable the proxy startup probe.
         enabled: true
+        # @schema type: string
+        # -- HTTP path the probe requests.
         path: /livez
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds before the probe times out.
         timeoutSeconds: 5
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds between probes.
         periodSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive successes before the probe passes.
         successThreshold: 1
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive failures before the container is restarted.
         failureThreshold: 18
+      # @schema type: string
+      # -- Comma-separated domains sandboxes may reach through the proxy, e.g. `api.example.com,example.com`. Empty applies no domain allowlist.
       allowedDomains: ''
-      # URL the proxy uses to reach the Retool backend for token exchange.
-      # Defaults to http://<fullname>:3000 (same-cluster backend service).
+      # @schema type: string
+      # -- URL the proxy uses to reach the Retool backend for token exchange.
+      # @default -- the in-cluster Retool backend Service
       backendUrl: ''
-      # Domain suffix(es) exempted from the sandbox proxy's private-IP egress block,
-      # so sandboxes can reach your own Retool backend (git clone, org libraries,
-      # thread branch data, etc). REQUIRED if your BASE_DOMAIN resolves to a
-      # private IP from inside the cluster (e.g. ingress.enabled: false). Must
-      # match the actual public hostname(s) sandboxes call out to — comma-separate
-      # multiple domains if you serve this deployment from more than one (e.g.
-      # per-environment subdomains). Getting this wrong fails silently or with a
-      # generic error, with no indication the cause is this setting.
+      # Required if your BASE_DOMAIN resolves to a private IP from inside the
+      # cluster (e.g. ingress.enabled: false). Getting this wrong fails silently
+      # or with a generic error, with no indication the cause is this setting.
+      # @schema type: string
+      # -- Comma-separated domain suffixes exempt from the proxy's private IP egress block, so sandboxes can reach your Retool backend (git clone, org libraries, thread branch data). Must match every public hostname sandboxes call, e.g. `.retool.example.com`.
       backendDomainSuffixes: ''
-      sandboxProxyTimeoutMs: '180000'  # 3 minutes
-      # Where the proxy fetches public npm packages. Leave url empty to use
-      # registry.npmjs.org. Set it to an internal mirror when sandboxes have no public
-      # npm egress — note the *proxy pod* dials it, not the sandboxes, so that is the
-      # only network path that has to reach the mirror.
+      # @schema type: [integer, string]; pattern: ^[0-9]*$; minimum: 0
+      # -- Milliseconds the proxy waits on a sandbox request before timing out. Defaults to 3 minutes; empty leaves it to the proxy.
+      sandboxProxyTimeoutMs: '180000'
+      # Note the proxy pod dials the registry, not the sandboxes, so that is
+      # the only network path that has to reach the mirror.
       npmRegistry:
+        # @schema type: string
+        # -- npm registry the proxy fetches public packages from, e.g. an internal mirror when sandboxes have no public npm egress. Empty uses `registry.npmjs.org`.
         url: ''
-        # bearer | none. `bearer` (the default) attaches a token and refuses to send
-        # the request at all when none is available, so a Secret that fails to mount
-        # can't silently downgrade to unauthenticated. Use `none` only for a mirror
-        # that genuinely allows anonymous reads.
+        # @schema type: string; enum: [bearer, none]
+        # -- How the proxy authenticates to `url`. `bearer` sends a token and refuses to send a request without one; use `none` only for a registry that allows anonymous reads.
         authMode: bearer
-        # Credential for authMode: bearer. Inline, or from an existing Secret, or from
-        # a mounted file. Prefer the file when the token rotates — it is re-read on a
-        # TTL, so rotation needs no proxy restart. All three are unused by authMode: none.
+        # @schema type: string
+        # -- Inline registry token for `authMode: bearer`.
         authToken: ''
         authTokenSecret:
+          # @schema type: string
+          # -- Existing Secret holding the registry token, instead of `authToken`.
           name: ''
+          # @schema type: string
+          # -- Key in `authTokenSecret.name` holding the token. Required with `authTokenSecret.name`.
           key: ''
+        # @schema type: string
+        # -- Path of a mounted file holding the registry token. The proxy re-reads it every `authTokenTtlMs`, so rotating the token needs no restart.
         authTokenFile: ''
+        # @schema type: [integer, string]; pattern: ^[0-9]*$; minimum: 0
+        # -- Milliseconds between re-reads of `authTokenFile`. Empty uses the proxy's default.
         authTokenTtlMs: ''
       service:
-        # Set to LoadBalancer or NodePort to expose the proxy externally.
+        # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer, ""]
+        # -- Proxy Service type. Use `LoadBalancer` or `NodePort` to expose the proxy outside the cluster.
         type: ClusterIP
+        # @schema type: object
+        # -- Annotations added to the proxy Service.
         annotations: {}
-      # Optional ingress to expose the proxy to frontend browsers for WebSocket connections.
-      # This is separate from the main Retool ingress since the proxy typically runs on its own domain.
+      # This is separate from the main Retool ingress since the proxy typically
+      # runs on its own domain. Example:
+      #   ingress:
+      #     enabled: true
+      #     ingressClassName: nginx
+      #     annotations:
+      #       nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+      #       nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+      #     host: sandbox.yourdomain.com
+      #     tls:
+      #       - secretName: sandbox-tls
+      #         hosts:
+      #           - sandbox.yourdomain.com
       ingress:
+        # @schema type: boolean
+        # -- Create an Ingress that exposes the proxy to browsers on its own domain, for WebSocket connections. Only needed with `frontendWsProxyDomain`.
         enabled: false
-        # ingressClassName:
+        # @schema type: [string, null]
+        # -- (string) IngressClass for the proxy Ingress.
+        ingressClassName:
+        # @schema type: object
+        # -- Annotations added to the proxy Ingress, e.g. longer proxy timeouts for WebSockets.
         annotations: {}
-        # kubernetes.io/ingress.class: nginx
-        # nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
-        # nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+        # @schema type: string
+        # -- Host the proxy Ingress serves, e.g. `sandbox.yourdomain.com`.
         host: ''
-        # e.g. sandbox.yourdomain.com
+        # @schema type: array
+        # -- TLS configuration for the proxy Ingress, in Kubernetes `IngressTLS` form.
         tls: []
-        # - secretName: sandbox-tls
-        #   hosts:
-        #     - sandbox.yourdomain.com
+        # Example:
+        #   networkPolicy:
+        #     podSelector:
+        #       app.kubernetes.io/name: ingress-nginx
+        # @schema type: [object, null]
+        # -- (object) With `rr.agentSandbox.networkPolicy.enabled`, `podSelector` holds the labels of ingress controller pods allowed to reach the proxy.
+        networkPolicy:
 
     # Backend integration: these tell server-side Retool callers how to reach agent executor.
-    # controllerUrl defaults to the internal controller service URL when empty.
-    # proxyUrl defaults to the namespace-qualified in-cluster proxy Service URL:
-    # http://<release-fullname>-agent-sandbox-proxy.<namespace>.svc.cluster.local:<proxy.port>
+    # @schema type: string
+    # -- URL Retool uses to reach the controller.
+    # @default -- the in-cluster controller Service
     controllerUrl: ''
+    # @schema type: string
+    # -- URL Retool uses to reach the proxy from inside the cluster.
+    # @default -- `http://<fullname>-agent-sandbox-proxy.<namespace>.svc.cluster.local:<proxy.port>`
     proxyUrl: ''
-    # Public URL for frontend browsers to reach the proxy via WebSocket.
     # Leave EMPTY for self-hosted: the backend then serves the sandbox same-origin
     # as the editor (your Retool base URL) and the front server reverse-proxies the
     # /sandbox/* WS+Vite paths to the in-cluster proxy Service — so no dedicated
     # proxy domain or ingress is required, and your catch-all ingress is untouched.
-    # Only set this (e.g. https://sandbox.yourdomain.com) if you deliberately want
-    # the proxy on a separate domain, in which case also enable proxy.ingress above.
+    # @schema type: string
+    # -- Public URL browsers use to reach the proxy over WebSocket, e.g. `https://sandbox.yourdomain.com`. Set it only to put the proxy on its own domain, and then also enable `proxy.ingress`. Empty serves sandboxes from the Retool host.
     frontendWsProxyDomain: ''
-    # Public URL for proxy domain. Defaults to frontendWsProxyDomain if empty.
+    # @schema type: string
+    # -- Not read by the chart. Use `frontendWsProxyDomain`.
     proxyDomain: ''
-    # Optional. Serves each editor sandbox on its own origin at
-    # sandbox-<id>.sandboxes.<rr.appServingLayer.domain> (e.g.
-    # sandbox-<id>.sandboxes.apps.retool.example.com) instead of the shared
-    # /sandbox/<id>/ path on the Retool host. On Retool versions that support it,
-    # the editor preview then loads on that origin instead of a sandboxed iframe.
     # Requires rr.appServingLayer, a *.sandboxes.<domain> DNS record and
     # certificate, and a route to the proxy Service on proxy.port
     # (rr.appServingLayer.ingress renders one). Turn this on only after that route
     # works; this moves every editor preview immediately.
+    # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+    # -- Serve each editor sandbox on its own origin, `sandbox-<id>.sandboxes.<rr.appServingLayer.domain>`, instead of under `/sandbox/<id>/` on the Retool host. On Retool versions that support it, the editor preview then loads on that origin instead of a sandboxed iframe.
     wildcardSandboxes: false
-    # Overrides the derived sandboxes.<rr.appServingLayer.domain> root, e.g. to put
-    # sandboxes on a separate registrable domain. Setting it also turns per-sandbox
-    # origins on without rr.appServingLayer: the editor preview gets its own origin
-    # and the org's Permissions Policy settings, while published apps stay in the
-    # sandboxed iframe.
+    # Setting it also turns per-sandbox origins on without rr.appServingLayer:
+    # the editor preview gets its own origin and the org's Permissions Policy
+    # settings, while published apps stay in the sandboxed iframe.
+    # @schema type: string
+    # -- Root domain for per-sandbox origins, a lowercase hostname, instead of `sandboxes.<rr.appServingLayer.domain>`, e.g. to put sandboxes on a separate registrable domain. Turns per-sandbox origins on by itself.
     frontendWildcardDomain: ''
 
     # NetworkPolicy: restrict sandbox, controller, and proxy pod traffic.
-    # Strongly recommended for production to isolate sandbox egress.
     networkPolicy:
+      # @schema type: boolean
+      # -- Create NetworkPolicies for the sandbox, controller and proxy pods. Strongly recommended in production to isolate sandbox egress.
       enabled: false
-      # CIDR ranges to block in proxy egress rules. Must stay in sync with
-      # DEFAULT_BLOCKED_CIDRS in the agent-executor source.
+      # @schema type: array
+      # -- IPv4 CIDRs the proxy may not send sandbox traffic to. Keep in sync with the proxy's own built-in block list.
       blockedRanges:
         - 169.254.0.0/16    # link-local / cloud metadata
         - 10.0.0.0/8        # private (RFC 1918)
@@ -2184,65 +2348,74 @@ rr:
         - 100.64.0.0/10     # carrier-grade NAT (RFC 6598)
         - 127.0.0.0/8       # loopback
         - 0.0.0.0/8         # "this network" (RFC 791)
+      # @schema type: array
+      # -- IPv6 CIDRs the proxy may not send sandbox traffic to. Empty drops the proxy's IPv6 egress rule.
       blockedRanges6:
         - fc00::/7           # IPv6 unique local addresses
         - fe80::/10          # IPv6 link-local
         - '::1/128'         # IPv6 loopback
-      # Restrict DNS egress to pods matching this selector (typically kube-dns/coredns).
-      # Set dnsSelector and dnsCidrs both empty to allow DNS to any destination
-      # (not recommended).
+      # @schema type: object
+      # -- Peer (`namespaceSelector` and `podSelector`) DNS traffic is allowed to, typically kube-dns. Set it and `dnsCidrs` both empty to allow DNS to any destination (not recommended).
       dnsSelector:
+        # @schema hidden
         namespaceSelector:
           matchLabels:
             kubernetes.io/metadata.name: kube-system
+        # @schema hidden
         podSelector:
           matchLabels:
             k8s-app: kube-dns
-      # Additional DNS resolver CIDRs allowed on port 53 (UDP/TCP), alongside
-      # dnsSelector. REQUIRED with NodeLocal DNSCache (common on GKE), which
-      # answers on each node at the kube-dns ClusterIP, so dnsSelector never
-      # matches and every lookup is dropped. Add that ClusterIP as a /32:
+      # Required with NodeLocal DNSCache (common on GKE), which answers on each
+      # node at the kube-dns ClusterIP, so dnsSelector never matches and every
+      # lookup is dropped. Add that ClusterIP as a /32:
       #   kubectl -n kube-system get svc kube-dns -o jsonpath='{.spec.clusterIP}'
       # e.g. dnsCidrs: [10.0.0.10/32]
+      # @schema type: array
+      # -- Extra DNS resolver CIDRs allowed on port 53, alongside `dnsSelector`.
       dnsCidrs: []
-      # Extra egress rules for sandbox pods (appended verbatim).
+      # @schema type: array
+      # -- Extra egress rules for sandbox pods, in Kubernetes `NetworkPolicyEgressRule` form.
       extraEgress: []
-      # Extra egress rules for the controller and proxy (appended verbatim).
+      # @schema type: array
+      # -- Extra egress rules for the controller, in Kubernetes `NetworkPolicyEgressRule` form.
       controllerExtraEgress: []
       # e.g. allow an HTTP(S)_PROXY at a private address (blockedRanges blocks it):
       #   proxyExtraEgress:
       #     - to: [{ipBlock: {cidr: 10.20.30.40/32}}]
       #       ports: [{port: 3128, protocol: TCP}]
       # For an in-cluster proxy, use pod/namespace selectors, not its Service IP.
+      # @schema type: array
+      # -- Extra egress rules for the proxy, in Kubernetes `NetworkPolicyEgressRule` form.
       proxyExtraEgress: []
-      # Extra ingress peers (podSelector/namespaceSelector/ipBlock maps) allowed
-      # to reach the controller and proxy. The backend, workflow backend,
-      # jobs-runner, and Temporal worker pods are always allowed; use this for
-      # callers with custom labels.
+      # @schema type: array
+      # -- Extra peers (`podSelector`, `namespaceSelector` or `ipBlock`) allowed to reach the controller and proxy. The backend, workflow backend, jobs runner and worker pods are always allowed.
       extraIngressFrom: []
-      # CIDRs allowed in proxy egress even if they fall within blockedRanges
-      # (e.g. private backend endpoint). The in-cluster backend pods are
-      # allowed automatically unless proxy.backendUrl is set.
+      # @schema type: array
+      # -- CIDRs the proxy may reach even inside `blockedRanges`, e.g. a private backend endpoint. The in-cluster backend pods are allowed automatically unless `proxy.backendUrl` is set.
       backendAllowlist: []
-      # Egress port for DSN-configured Postgres (postgres.url /
-      # urlSecretName), whose port Helm cannot read; null disables the
-      # Postgres rules. The fields path uses postgres.port and the
-      # inherit path uses the backend's Postgres port automatically.
+      # The fields path (postgres.host) uses postgres.port and the inherit path
+      # uses the backend's Postgres port automatically.
+      # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+      # -- Postgres port the controller and proxy may reach when `postgres.url` or `postgres.urlSecretName` is used, since the chart can't read it from the DSN. Null removes the Postgres egress rules.
       postgresPort: 5432
-      # Postgres destinations allowed on postgresPort: CIDR strings or
-      # podSelector/namespaceSelector maps. The inherited in-cluster subchart
-      # is allowed automatically; REQUIRED for an external host.
+      # @schema type: array
+      # -- Postgres destinations allowed on the Postgres port: CIDR strings or `podSelector`/`namespaceSelector` peers. Required for an external Postgres; the in-cluster subchart is allowed automatically.
       postgresAllowlist: []
-      # Escape hatch: allow Postgres to ANY destination (for urlSecretName
-      # DSNs). Reopens blockedRanges on that port.
+      # @schema type: boolean
+      # -- Allow Postgres traffic to any destination, e.g. for a DSN from `postgres.urlSecretName`. Reopens `blockedRanges` on that port.
       postgresAllowAny: false
-      # Override the sandbox-pod ingress source selector (defaults to the retool
-      # backend pods). Controller and proxy ingress use extraIngressFrom instead.
+      # @schema type: array
+      # -- Peers allowed to reach sandbox pods, replacing the default of the Retool backend pods. The controller and proxy use `extraIngressFrom` instead.
       ingressFrom: []
 
-    # Node placement overrides (falls back to global nodeSelector/tolerations if empty)
+    # @schema type: object
+    # -- Node selector for the agent sandbox pods and DaemonSets. Empty uses the top-level `nodeSelector`.
     nodeSelector: {}
+    # @schema type: array
+    # -- Tolerations for the agent sandbox pods and DaemonSets. Empty uses the top-level `tolerations`.
     tolerations: []
+    # @schema type: object
+    # -- Affinity for the agent sandbox controller and proxy pods.
     affinity: {}
 
   # Runs the React Retool Git Server in-process on the main backend pod
@@ -2353,56 +2526,88 @@ rr:
   # balancer rule to <fullname>-app-serving-layer on `port`. Don't add the apps
   # domain to the top-level `ingress.hosts`: that Ingress also adds multiplayer
   # and MCP paths to every host it serves.
-  # Not yet annotated: excluded from values.schema.json and README.md.
-  # @schema hidden
+  # @schema type: [object, array, string, number, boolean, null]
   appServingLayer:
+    # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+    # -- Serve published React Retool apps on their own origins under `domain`. Requires the git server (`rr.gitServer`), wildcard DNS and a wildcard certificate for `*.<domain>`, and Retool 4.78.0 or later. Doesn't follow `rr.enabled`.
     enabled: false
-    # Domain published apps are served under, e.g. apps.retool.example.com.
-    # Rendered as RR_APP_DOMAIN onto the main backend, the jobs runner, and the
-    # serving layer Deployment when separate. Required when enabled.
+    # @schema type: [string, null]
+    # -- (string) Domain published apps are served under, a lowercase hostname, e.g. `apps.retool.example.com`. Each app gets its own subdomain. Required when `enabled`.
     domain: ~
-    # Port the serving layer listens on (RR_APP_SERVING_LAYER_SERVER_PORT) and
-    # that its Service exposes.
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Port the serving layer listens on and its Service exposes.
     port: 3010
-    # Renders an Ingress that routes *.<domain> to the serving layer and nothing
-    # else; <domain> itself isn't served, so it needs no DNS record or
-    # certificate. With per-sandbox origins on (wildcardSandboxes or
+    # The Ingress routes *.<domain> to the serving layer and nothing else;
+    # <domain> itself isn't served, so it needs no DNS record or certificate.
+    # With per-sandbox origins on (rr.agentSandbox.wildcardSandboxes or
     # frontendWildcardDomain) it also routes *.<sandbox domain> to the
-    # agent-sandbox proxy. DNS and certificates need only these wildcards. A
-    # *.<domain> certificate doesn't cover *.sandboxes.<domain>, so list both
-    # in tls.
+    # agent-sandbox proxy. A *.<domain> certificate doesn't cover
+    # *.sandboxes.<domain>, so list both in tls.
     ingress:
+      # @schema type: boolean
+      # -- Create an Ingress that routes `*.<domain>` to the serving layer and, when per-sandbox origins are on, `*.<sandbox domain>` to the agent sandbox proxy.
       enabled: false
+      # @schema type: string
+      # -- IngressClass for the serving layer Ingress.
       ingressClassName: ''
+      # @schema type: object
+      # -- Annotations added to the serving layer Ingress.
       annotations: {}
       # e.g. for domain apps.retool.example.com with wildcardSandboxes on:
       # [{ secretName: retool-apps-tls, hosts: ["*.apps.retool.example.com", "*.sandboxes.apps.retool.example.com"] }]
+      # @schema type: array
+      # -- TLS configuration for the serving layer Ingress, in Kubernetes `IngressTLS` form.
       tls: []
-    # Annotations/labels applied to the serving-layer Service.
     service:
+      # @schema type: object
+      # -- Annotations added to the serving layer Service.
       annotations: {}
+      # @schema type: object
+      # -- Labels added to the serving layer Service.
       labels: {}
-    # Runs the serving layer as its own <fullname>-app-serving-layer Deployment
-    # and PodDisruptionBudget instead of on the main backend pods.
     separate:
+      # @schema type: boolean
+      # -- Run the serving layer as its own `<fullname>-app-serving-layer` Deployment and PodDisruptionBudget instead of on the main backend pods.
       enabled: false
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Number of serving layer replicas.
       replicaCount: 1
-      # The serving layer drains in-flight requests for up to 480s on shutdown.
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Seconds the serving layer pods get to shut down. The serving layer drains in-flight requests for up to 480 seconds.
       terminationGracePeriodSeconds: 616
-      # Pod resource requests/limits. Falls back to top-level `resources` if unset.
+      # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+      # -- Resources for the serving layer pods. Empty uses the top-level `resources`.
       resources: {}
-      # Falls back to top-level `affinity` if unset.
+      # @schema type: object
+      # -- Affinity for the serving layer pods. Empty uses the top-level `affinity`.
       affinity: {}
-      # Annotations/labels applied to the serving-layer pod template.
+      # @schema type: object
+      # -- Annotations added to the serving layer pods.
       annotations: {}
+      # @schema type: object
+      # -- Labels added to the serving layer pods.
       labels: {}
       startupProbe:
+        # @schema type: boolean
+        # -- Enable the serving layer startup probe.
         enabled: true
+        # @schema type: string
+        # -- HTTP path the probe requests.
         path: /api/checkHealth
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds before the probe times out.
         timeoutSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds between probes.
         periodSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive successes before the probe passes.
         successThreshold: 1
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive failures before the container is restarted.
         failureThreshold: 18
 
   # Shared blob-storage config used by git_server, snapshots, and RetoolOS. Set
