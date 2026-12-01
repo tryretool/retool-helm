@@ -653,6 +653,9 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set", "rr.agentSandbox.externalSecret.name=agent-sandbox-secrets",
         )
 
+    def test_rr_part_2_negative_integers_are_rejected(self):
+        self.assert_rejected("rr.appServingLayer.port", "--set-json", "rr.appServingLayer.port=-1")
+
     def test_agent_sandbox_enabled_rejects_other_strings(self):
         self.assert_rejected("rr.agentSandbox.enabled", "--set", "rr.agentSandbox.enabled=yes")
 

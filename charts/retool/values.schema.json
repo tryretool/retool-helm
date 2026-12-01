@@ -2409,6 +2409,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "replicaCount": {
@@ -2417,6 +2418,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "resources": {
@@ -2439,6 +2441,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "jobRetentionSeconds": {
@@ -2447,6 +2450,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "leaderRenewMs": {
@@ -2455,6 +2459,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "leaderTtlMs": {
@@ -2463,6 +2468,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "maxConcurrentCreates": {
@@ -2471,6 +2477,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "maxTotalJobs": {
@@ -2479,6 +2486,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "perUserSandboxLimit": {
@@ -2487,6 +2495,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "prewarmPoolSize": {
@@ -2495,6 +2504,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "reconcileIntervalMs": {
@@ -2503,6 +2513,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
                   }
@@ -2520,6 +2531,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "host": {
@@ -2535,6 +2547,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "path": {
@@ -2547,6 +2560,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "scheme": {
@@ -2558,6 +2572,7 @@
                       "enum": [
                         "HTTP",
                         "HTTPS",
+                        "",
                         null
                       ]
                     },
@@ -2567,6 +2582,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "timeoutSeconds": {
@@ -2575,6 +2591,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
                   }
@@ -2607,6 +2624,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "priorityClassName": {
@@ -2779,6 +2797,7 @@
                     "string",
                     "null"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "proxyExtraEgress": {
@@ -2820,6 +2839,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "port": {
@@ -2828,6 +2848,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "schema": {
@@ -2840,6 +2861,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "url": {
@@ -2948,6 +2970,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]*$"
                     },
                     "url": {
@@ -2962,6 +2985,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "replicaCount": {
@@ -2970,6 +2994,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "resources": {
@@ -2989,6 +3014,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]*$"
                 },
                 "service": {
@@ -3022,6 +3048,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "initialDelaySeconds": {
@@ -3030,6 +3057,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "path": {
@@ -3042,6 +3070,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "successThreshold": {
@@ -3050,6 +3079,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "timeoutSeconds": {
@@ -3058,6 +3088,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
                   }
@@ -3093,6 +3124,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "resources": {
@@ -3126,6 +3158,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "sandboxIdleTimeoutMs": {
@@ -3134,6 +3167,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "sandboxReadyTimeoutMs": {
@@ -3142,6 +3176,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "tmpDirSizeLimit": {
@@ -3263,7 +3298,7 @@
                   "type": "object"
                 },
                 "enabled": {
-                  "description": "Create an Ingress that routes `*.\u003cdomain\u003e`, and the per-sandbox origins when they're on, to the serving layer.",
+                  "description": "Create an Ingress that routes `*.\u003cdomain\u003e` to the serving layer and, when per-sandbox origins are on, `*.\u003csandbox domain\u003e` to the agent sandbox proxy.",
                   "type": "boolean"
                 },
                 "ingressClassName": {
@@ -3282,6 +3317,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "separate": {
@@ -3309,6 +3345,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 },
                 "resources": {
@@ -3335,6 +3372,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "initialDelaySeconds": {
@@ -3343,6 +3381,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "path": {
@@ -3355,6 +3394,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "successThreshold": {
@@ -3363,6 +3403,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     },
                     "timeoutSeconds": {
@@ -3371,6 +3412,7 @@
                         "integer",
                         "string"
                       ],
+                      "minimum": 0,
                       "pattern": "^[0-9]+$"
                     }
                   }
@@ -3381,6 +3423,7 @@
                     "integer",
                     "string"
                   ],
+                  "minimum": 0,
                   "pattern": "^[0-9]+$"
                 }
               }

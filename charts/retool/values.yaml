@@ -1930,7 +1930,7 @@ rr:
       # @schema type: string
       # -- Option 2: Postgres host. Also requires `user`, `database`, and `password` or `passwordSecretName`.
       host: ''
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Option 2: Postgres port.
       port: 5432
       # @schema type: string
@@ -1967,10 +1967,10 @@ rr:
       # @schema type: string
       # -- Postgres schema for the agent sandbox state.
       schema: 'agent_executor'
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Maximum Postgres connections per controller and proxy pod.
       poolMax: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Milliseconds between sweeps of expired state rows.
       sweeperIntervalMs: 60000
 
@@ -2000,7 +2000,7 @@ rr:
         # @schema type: string
         # -- smarter-device-manager image tag.
         tag: v1.20.12
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Number of `/dev/net/tun` device slots to register per node. Set it to at least `controller.scaling.maxTotalJobs` plus the prewarm pool.
       maxDevices: 130
 
@@ -2037,7 +2037,7 @@ rr:
 
     # Sandbox (Job) configuration
     sandbox:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Port sandbox pods listen on.
       port: 3017
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
@@ -2054,16 +2054,16 @@ rr:
       # @schema type: boolean
       # -- Pass the sandbox CPU limit to build tools (tsc, esbuild, Rolldown, pnpm) so they size their thread pools to it. Without a CPU limit this is the node's CPU count.
       cpuAwareThreads: true
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Milliseconds an unassigned sandbox stays idle before it exits.
       sandboxIdleTimeoutMs: 600000
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Maximum sandbox lifetime in milliseconds, regardless of activity. When reached, the sandbox is destroyed after the current agent loop ends. Defaults to 2.5 hours.
       sandboxGlobalLifetimeMs: 9000000
       # Interactive sandbox boot (gVisor + bundle load) can take ~20-25s; raise
       # this (e.g. 45000) if you see "did not connect within <n>ms" errors on
       # cold starts.
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Milliseconds the controller waits for a new sandbox to connect before failing the request.
       sandboxReadyTimeoutMs: 20000
       # @schema type: [string, number]; $ref: schema/definitions.json#/definitions/quantity
@@ -2090,10 +2090,10 @@ rr:
 
     # Controller: tracks capacity, assigns sandbox pods, manages scaling
     controller:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Number of controller replicas. With more than 1, a PodDisruptionBudget is also created.
       replicaCount: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Port the controller listens on.
       port: 3018
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
@@ -2121,51 +2121,51 @@ rr:
         # -- (string) Host the probe connects to.
         # @default -- the Pod IP
         host:
-        # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
         # -- (string) Scheme the probe uses.
         # @default -- `HTTP`
         scheme:
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds before the probe times out.
         timeoutSeconds: 5
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds between probes.
         periodSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive successes before the probe passes.
         successThreshold: 1
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive failures before the container is restarted.
         failureThreshold: 18
       scaling:
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Number of idle sandboxes kept ready to assign.
         prewarmPoolSize: 5
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Maximum number of sandbox Jobs at once.
         maxTotalJobs: 50
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Maximum number of sandbox Jobs created at the same time.
         maxConcurrentCreates: 3
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds a finished sandbox Job is kept before Kubernetes deletes it.
         jobRetentionSeconds: 300
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds a sandbox stays assigned to a user before it is reclaimed.
         assignedSandboxTtlSeconds: 3600
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Milliseconds between controller reconcile loops.
         reconcileIntervalMs: 5000
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Milliseconds a controller's leader lease lasts.
         leaderTtlMs: 10000
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Milliseconds between leader lease renewals.
         leaderRenewMs: 3000
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Maximum number of sandboxes one user can hold at once.
         perUserSandboxLimit: 5
 
@@ -2176,10 +2176,10 @@ rr:
     # block internal destinations at your proxy or with allowedDomains. With
     # networkPolicy, also allow a private proxy address in proxyExtraEgress.
     proxy:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Number of proxy replicas.
       replicaCount: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Port the proxy listens on and its Service exposes.
       port: 3019
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
@@ -2200,19 +2200,19 @@ rr:
         # @schema type: string
         # -- HTTP path the probe requests.
         path: /livez
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds before the probe times out.
         timeoutSeconds: 5
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds between probes.
         periodSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive successes before the probe passes.
         successThreshold: 1
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive failures before the container is restarted.
         failureThreshold: 18
       # @schema type: string
@@ -2228,7 +2228,7 @@ rr:
       # @schema type: string
       # -- Comma-separated domain suffixes exempt from the proxy's private IP egress block, so sandboxes can reach your Retool backend (git clone, org libraries, thread branch data). Must match every public hostname sandboxes call, e.g. `.retool.example.com`.
       backendDomainSuffixes: ''
-      # @schema type: [integer, string]; pattern: ^[0-9]*$
+      # @schema type: [integer, string]; pattern: ^[0-9]*$; minimum: 0
       # -- Milliseconds the proxy waits on a sandbox request before timing out. Defaults to 3 minutes; empty leaves it to the proxy.
       sandboxProxyTimeoutMs: '180000'
       # Note the proxy pod dials the registry, not the sandboxes, so that is
@@ -2253,7 +2253,7 @@ rr:
         # @schema type: string
         # -- Path of a mounted file holding the registry token. The proxy re-reads it every `authTokenTtlMs`, so rotating the token needs no restart.
         authTokenFile: ''
-        # @schema type: [integer, string]; pattern: ^[0-9]*$
+        # @schema type: [integer, string]; pattern: ^[0-9]*$; minimum: 0
         # -- Milliseconds between re-reads of `authTokenFile`. Empty uses the proxy's default.
         authTokenTtlMs: ''
       service:
@@ -2395,7 +2395,7 @@ rr:
       backendAllowlist: []
       # The fields path (postgres.host) uses postgres.port and the inherit path
       # uses the backend's Postgres port automatically.
-      # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+      # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
       # -- Postgres port the controller and proxy may reach when `postgres.url` or `postgres.urlSecretName` is used, since the chart can't read it from the DSN. Null removes the Postgres egress rules.
       postgresPort: 5432
       # @schema type: array
@@ -2534,7 +2534,7 @@ rr:
     # @schema type: [string, null]
     # -- (string) Domain published apps are served under, a lowercase hostname, e.g. `apps.retool.example.com`. Each app gets its own subdomain. Required when `enabled`.
     domain: ~
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Port the serving layer listens on and its Service exposes.
     port: 3010
     # The Ingress routes *.<domain> to the serving layer and nothing else;
@@ -2545,7 +2545,7 @@ rr:
     # *.sandboxes.<domain>, so list both in tls.
     ingress:
       # @schema type: boolean
-      # -- Create an Ingress that routes `*.<domain>`, and the per-sandbox origins when they're on, to the serving layer.
+      # -- Create an Ingress that routes `*.<domain>` to the serving layer and, when per-sandbox origins are on, `*.<sandbox domain>` to the agent sandbox proxy.
       enabled: false
       # @schema type: string
       # -- IngressClass for the serving layer Ingress.
@@ -2569,10 +2569,10 @@ rr:
       # @schema type: boolean
       # -- Run the serving layer as its own `<fullname>-app-serving-layer` Deployment and PodDisruptionBudget instead of on the main backend pods.
       enabled: false
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Number of serving layer replicas.
       replicaCount: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds the serving layer pods get to shut down. The serving layer drains in-flight requests for up to 480 seconds.
       terminationGracePeriodSeconds: 616
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
@@ -2594,19 +2594,19 @@ rr:
         # @schema type: string
         # -- HTTP path the probe requests.
         path: /api/checkHealth
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds before the probe times out.
         timeoutSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Seconds between probes.
         periodSeconds: 10
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive successes before the probe passes.
         successThreshold: 1
-        # @schema type: [integer, string]; pattern: ^[0-9]+$
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
         # -- Consecutive failures before the container is restarted.
         failureThreshold: 18
 

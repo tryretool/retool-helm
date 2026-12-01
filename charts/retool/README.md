@@ -536,7 +536,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | rr.appServingLayer.enabled | bool | `false` | Serve published React Retool apps on their own origins under `domain`. Requires the git server (`rr.gitServer`), wildcard DNS and a wildcard certificate for `*.<domain>`, and Retool 4.78.0 or later. Doesn't follow `rr.enabled`. |
 | rr.appServingLayer.domain | string | `nil` | Domain published apps are served under, a lowercase hostname, e.g. `apps.retool.example.com`. Each app gets its own subdomain. Required when `enabled`. |
 | rr.appServingLayer.port | int | `3010` | Port the serving layer listens on and its Service exposes. |
-| rr.appServingLayer.ingress.enabled | bool | `false` | Create an Ingress that routes `*.<domain>`, and the per-sandbox origins when they're on, to the serving layer. |
+| rr.appServingLayer.ingress.enabled | bool | `false` | Create an Ingress that routes `*.<domain>` to the serving layer and, when per-sandbox origins are on, `*.<sandbox domain>` to the agent sandbox proxy. |
 | rr.appServingLayer.ingress.ingressClassName | string | `""` | IngressClass for the serving layer Ingress. |
 | rr.appServingLayer.ingress.annotations | object | `{}` | Annotations added to the serving layer Ingress. |
 | rr.appServingLayer.ingress.tls | list | `[]` | TLS configuration for the serving layer Ingress, in Kubernetes `IngressTLS` form. |
