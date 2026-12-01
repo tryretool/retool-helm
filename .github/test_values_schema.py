@@ -713,6 +713,56 @@ class ValuesSchemaTests(unittest.TestCase):
             self.assertNotIn(SCHEMA_ERROR, result.stderr)
             self.assertIn(f"rr.{key} must be a mapping", result.stderr)
 
+    # agents and retoolos
+
+    def test_agents_enabled_accepts_a_string_boolean(self):
+        self.assert_accepted("--set-string", "agents.enabled=true")
+
+    def test_empty_agents_and_retoolos_settings_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "agents.dbConnectorTimeout=",
+            "--set", "retoolos.dbConnectorTimeout=",
+            "--set", "agents.worker.postgresPoolMaxSize=",
+            "--set", "agents.evalWorker.postgresPoolMaxSize=",
+            "--set", "retoolos.worker.postgresPoolMaxSize=",
+            "--set", "retoolos.slack.mode=",
+        )
+
+    def test_agents_enabled_rejects_other_strings(self):
+        self.assert_rejected("agents.enabled", "--set-string", "agents.enabled=yes")
+
+    def test_agent_worker_replica_count_accepts_a_numeric_string(self):
+        self.assert_accepted("--set-string", "agents.worker.replicaCount=2")
+
+    def test_agent_worker_replica_count_rejects_a_non_numeric_string(self):
+        self.assert_rejected(
+            "agents.worker.replicaCount", "--set-string", "agents.worker.replicaCount=two"
+        )
+
+    def test_retoolos_worker_replica_count_rejects_a_negative_number(self):
+        self.assert_rejected(
+            "retoolos.worker.replicaCount", "--set-string", "retoolos.worker.replicaCount=-1"
+        )
+        # `pattern` only checks strings; `minimum` covers integers.
+        for key in ("agents.worker.replicaCount", "agents.evalWorker.replicaCount", "retoolos.worker.replicaCount"):
+            self.assert_rejected(key, "--set-json", f"{key}=-1")
+
+    def test_worker_otel_collector_enabled_rejects_a_string(self):
+        self.assert_rejected(
+            "retoolos.config.otelCollector.enabled",
+            "--set-string", "retoolos.config.otelCollector.enabled=true",
+        )
+
+    def test_worker_environment_variables_reject_a_map(self):
+        self.assert_rejected(
+            "agents.config.environmentVariables",
+            "--set-json", 'agents.config.environmentVariables={"A":"b"}',
+        )
+
+    def test_retoolos_slack_mode_rejects_an_unknown_mode(self):
+        self.assert_rejected("retoolos.slack.mode", "--set", "retoolos.slack.mode=webhook")
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
