@@ -239,6 +239,9 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_ingress_hosts_rejects_a_string(self):
         self.assert_rejected("ingress.hosts", "--set", "ingress.hosts=retool.example.com")
 
+    def test_ingress_tls_rejects_a_string(self):
+        self.assert_rejected("ingress.tls", "--set", "ingress.tls=retool-tls")
+
     def test_ingress_path_type_accepts_null(self):
         self.assert_accepted("--set-json", "ingress.pathType=null")
 
@@ -254,6 +257,19 @@ class ValuesSchemaTests(unittest.TestCase):
 
     def test_http_route_hostnames_rejects_a_string(self):
         self.assert_rejected("httpRoute.hostnames", "--set", "httpRoute.hostnames=retool.example.com")
+
+    def test_http_route_accepts_rules(self):
+        self.assert_accepted(
+            "--set", "httpRoute.enabled=true",
+            "--set-json", 'httpRoute.parentRefs=[{"name":"my-gateway"}]',
+            "--set-json", 'httpRoute.rules=[{"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]',
+        )
+
+    def test_http_route_rules_rejects_a_string(self):
+        self.assert_rejected("httpRoute.rules", "--set", "httpRoute.rules=/")
+
+    def test_http_route_parent_refs_rejects_a_string(self):
+        self.assert_rejected("httpRoute.parentRefs", "--set", "httpRoute.parentRefs=my-gateway")
 
     def test_http_route_enabled_rejects_a_string(self):
         self.assert_rejected("httpRoute.enabled", "--set-string", "httpRoute.enabled=true")
