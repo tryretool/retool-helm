@@ -143,11 +143,11 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_external_secrets_enabled_string_is_rejected(self):
         self.assert_rejected("externalSecrets.enabled", "--set-string", "externalSecrets.enabled=false")
 
-    def test_external_secrets_operator_accepts_integer_refresh_interval(self):
+    def test_external_secrets_operator_accepts_zero_seconds_refresh_interval(self):
         self.assert_accepted(
             "--set", "externalSecrets.externalSecretsOperator.enabled=true",
             "--set", "externalSecrets.externalSecretsOperator.useLegacyCR=false",
-            "--set", "externalSecrets.externalSecretsOperator.refreshInterval=0",
+            "--set", "externalSecrets.externalSecretsOperator.refreshInterval=0s",
             "--set", "externalSecrets.externalSecretsOperator.secretStoreRef.kind=ClusterSecretStore",
             "--set-json", 'externalSecrets.externalSecretsOperator.secretRef=[{"name":"retool-config","path":"global-retool-config"}]',
         )
@@ -156,6 +156,17 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_rejected(
             "externalSecrets.externalSecretsOperator.secretStoreRef.kind",
             "--set", "externalSecrets.externalSecretsOperator.secretStoreRef.kind=Store",
+        )
+
+    def test_external_secrets_operator_refresh_interval_without_unit_is_rejected(self):
+        # Rendered unquoted, so `0` or "0" becomes an integer the ExternalSecret CRD rejects.
+        self.assert_rejected(
+            "externalSecrets.externalSecretsOperator.refreshInterval",
+            "--set", "externalSecrets.externalSecretsOperator.refreshInterval=0",
+        )
+        self.assert_rejected(
+            "externalSecrets.externalSecretsOperator.refreshInterval",
+            "--set-string", "externalSecrets.externalSecretsOperator.refreshInterval=0",
         )
 
     def test_deployment_template_overrides_are_accepted(self):

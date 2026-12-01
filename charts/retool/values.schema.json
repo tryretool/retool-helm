@@ -299,11 +299,9 @@
               "type": "boolean"
             },
             "refreshInterval": {
-              "description": "How often to re-read secrets from the provider, as a Go duration (`1m`, `1h`). `0` fetches once.",
-              "type": [
-                "string",
-                "integer"
-              ]
+              "description": "How often to re-read secrets from the provider, as a Go duration with a unit (`1m`, `1h`). `0s` fetches once.",
+              "type": "string",
+              "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$"
             },
             "secretRef": {
               "description": "ExternalSecrets to create, each also added to pod `envFrom`. Each item needs `name` and `path`; `creationPolicy`, `deletionPolicy` and `optional` are optional.",

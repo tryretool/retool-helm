@@ -199,8 +199,8 @@ externalSecrets:
     # @schema type: boolean
     # -- Read env vars through [External Secrets Operator](https://github.com/external-secrets/external-secrets).
     enabled: false
-    # @schema type: [string, integer]
-    # -- How often to re-read secrets from the provider, as a Go duration (`1m`, `1h`). `0` fetches once.
+    # @schema type: string; pattern: ^([0-9]+(\.[0-9]+)?(ns|us|µs|ms|s|m|h))+$
+    # -- How often to re-read secrets from the provider, as a Go duration with a unit (`1m`, `1h`). `0s` fetches once.
     refreshInterval: "1m"
     secretStoreRef:
       # @schema type: string

@@ -78,7 +78,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | externalSecrets.name | string | `"retool-config"` | Name of the legacy external secret to read env vars from. |
 | externalSecrets.secrets | list | `[]` | Additional legacy external secrets to read env vars from. Each item has a `name`. |
 | externalSecrets.externalSecretsOperator.enabled | bool | `false` | Read env vars through [External Secrets Operator](https://github.com/external-secrets/external-secrets). |
-| externalSecrets.externalSecretsOperator.refreshInterval | string | `"1m"` | How often to re-read secrets from the provider, as a Go duration (`1m`, `1h`). `0` fetches once. |
+| externalSecrets.externalSecretsOperator.refreshInterval | string | `"1m"` | How often to re-read secrets from the provider, as a Go duration with a unit (`1m`, `1h`). `0s` fetches once. |
 | externalSecrets.externalSecretsOperator.secretStoreRef.name | string | `"aws-secretsmanager"` | Name of the SecretStore to read from. |
 | externalSecrets.externalSecretsOperator.secretStoreRef.kind | string | `"SecretStore"` | Kind of the store. |
 | externalSecrets.externalSecretsOperator.secretRef | list | `[]` | ExternalSecrets to create, each also added to pod `envFrom`. Each item needs `name` and `path`; `creationPolicy`, `deletionPolicy` and `optional` are optional. |
