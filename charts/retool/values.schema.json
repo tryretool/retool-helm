@@ -2394,6 +2394,7 @@
                       "Exact",
                       "PathPrefix",
                       "RegularExpression",
+                      "",
                       null
                     ]
                   },
@@ -2440,6 +2441,7 @@
                       "Exact",
                       "Prefix",
                       "ImplementationSpecific",
+                      "",
                       null
                     ]
                   },

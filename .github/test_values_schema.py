@@ -844,6 +844,13 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_resources_accept_any_resource_name(self):
         self.assert_accepted("--set", "resources.limits.nvidia\\.com/gpu=1", "--set", "resources.requests.ephemeral-storage=1Gi")
 
+    def test_empty_multiplayer_route_path_types_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set-json", 'multiplayer.ingress.paths=[{"path":"/m","port":80,"pathType":""}]',
+            "--set-json", 'multiplayer.httpRoute.rules=[{"path":"/m","port":80,"pathType":""}]',
+        )
+
     def test_unknown_keys_are_rejected(self):
         self.assert_unknown_key_rejected("", "notATopLevelKey", "--set", "notATopLevelKey=1")
         self.assert_unknown_key_rejected("backend", "notAKey", "--set", "backend.notAKey=1")

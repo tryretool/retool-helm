@@ -1076,7 +1076,7 @@ multiplayer:
     # @schema type: boolean
     # -- Add `multiplayer.ingress.paths` to the chart's Ingress. Only applies when `multiplayer.enabled` is true.
     enabled: true
-    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", null]}, "port": {"type": ["integer", "string"], "pattern": "^[0-9]+$", "minimum": 0}}
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", "", null]}, "port": {"type": ["integer", "string"], "pattern": "^[0-9]+$", "minimum": 0}}
     # -- Ingress paths routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `ImplementationSpecific`).
     paths:
       - path: /api/multiplayer  # @schema hidden
@@ -1086,7 +1086,7 @@ multiplayer:
     # @schema type: boolean
     # -- Add `multiplayer.httpRoute.rules` to the chart's HTTPRoute. Only applies when `multiplayer.enabled` is true.
     enabled: true
-    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", null]}, "port": {"type": ["integer", "string"], "pattern": "^[0-9]+$", "minimum": 0}}
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", "", null]}, "port": {"type": ["integer", "string"], "pattern": "^[0-9]+$", "minimum": 0}}
     # -- HTTPRoute rules routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `PathPrefix`).
     rules:
       - path: /api/multiplayer  # @schema hidden
