@@ -389,6 +389,131 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | rr.agent.worker.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
 | rr.agent.worker.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. With the defaults, the worker has 5 minutes to start. |
 | rr.agent.worker.resources | object | `{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for the RR agent worker pods. |
+| rr.agentSandbox.enabled | bool | `rr.enabled` | Deploy the agent sandbox, which runs code for AI agents in isolated, short-lived sandbox pods. Leave empty to follow `rr.enabled`. |
+| rr.agentSandbox.image.repository | string | `"tryretool/agent-sandbox-service"` | Agent sandbox image repository, used by the controller, the proxy and the sandbox pods. |
+| rr.agentSandbox.image.tag | string | `image.tag` | Agent sandbox image tag. |
+| rr.agentSandbox.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the agent sandbox controller, proxy and image prepuller. |
+| rr.agentSandbox.initImage.repository | string | `"busybox"` | Small utility image for the agent sandbox image prepuller and node installer. |
+| rr.agentSandbox.initImage.tag | string | `"1.37.0"` | Utility image tag. |
+| rr.agentSandbox.initImage.digest | string | `""` | Manifest list digest to pin the utility image to, recommended in production. Leave empty where images are preloaded onto nodes: containerd 2.0 can't resolve digests for those. |
+| rr.agentSandbox.hostNetwork | bool | `true` | Run the agent sandbox DaemonSets (image prepuller, node installer and device plugin) on the host network. |
+| rr.agentSandbox.annotations | object | `{}` | Annotations added to the agent sandbox controller and proxy pods. |
+| rr.agentSandbox.labels | object | `{}` | Labels added to the agent sandbox controller and proxy pods. |
+| rr.agentSandbox.externalSecret.name | string | `""` | Existing Secret with the keys `jwt-public-key`, `jwt-private-key` and `encryption-key`. When set, the chart creates no Secret of its own; plaintext values set below still take precedence. |
+| rr.agentSandbox.jwtPublicKey | string | `""` | ES256 public key that verifies sandbox tokens. Required when the agent sandbox is enabled, unless `externalSecret.name` is set. |
+| rr.agentSandbox.jwtPrivateKey | string | `""` | ES256 private key Retool signs sandbox tokens with. Required when the agent sandbox is enabled, unless `externalSecret.name` is set. |
+| rr.agentSandbox.encryptionKey | string | `""` | 64 hex characters (not base64), e.g. from `openssl rand -hex 32`. The proxy and the Retool backend derive the sandbox asset token key from it. Required when the agent sandbox is enabled, unless `externalSecret.name` is set. |
+| rr.agentSandbox.apiSecret | string | `""` | Optional secret for the agent sandbox admin and test endpoints, stored in the chart's Secret as `api-secret`. |
+| rr.agentSandbox.postgres.url | string | `""` | Option 1: plaintext Postgres DSN, e.g. `postgres://user:password@host:5432/db`. |
+| rr.agentSandbox.postgres.host | string | `""` | Option 2: Postgres host. Also requires `user`, `database`, and `password` or `passwordSecretName`. |
+| rr.agentSandbox.postgres.port | int | `5432` | Option 2: Postgres port. |
+| rr.agentSandbox.postgres.database | string | `""` | Option 2: Postgres database. |
+| rr.agentSandbox.postgres.user | string | `""` | Option 2: Postgres user. |
+| rr.agentSandbox.postgres.password | string | `""` | Option 2: Postgres password. Use `passwordSecretName` instead to read it from a Secret. |
+| rr.agentSandbox.postgres.passwordSecretName | string | `""` | Existing Secret holding the Postgres password, for option 2, or for option 3 when the DSN omits the password. |
+| rr.agentSandbox.postgres.passwordSecretKey | string | `"password"` | Key in `passwordSecretName` holding the password. |
+| rr.agentSandbox.postgres.urlSecretName | string | `""` | Option 3: existing Secret holding the Postgres DSN. |
+| rr.agentSandbox.postgres.urlSecretKey | string | `"postgres-url"` | Key in `urlSecretName` holding the DSN. |
+| rr.agentSandbox.postgres.schema | string | `"agent_executor"` | Postgres schema for the agent sandbox state. |
+| rr.agentSandbox.postgres.poolMax | int | `10` | Maximum Postgres connections per controller and proxy pod. |
+| rr.agentSandbox.postgres.sweeperIntervalMs | int | `60000` | Milliseconds between sweeps of expired state rows. |
+| rr.agentSandbox.sandboxNetwork.enabled | bool | `true` | Give sandboxes isolated outbound network access, filtered at L7 by the agent sandbox proxy. |
+| rr.agentSandbox.sandboxNetwork.devicePlugin | bool | `true` | Request `/dev/net/tun` for sandbox pods from the smarter-device-manager device plugin instead of mounting it from the host. Requires the device plugin on every node (see `deployDaemonSet`). |
+| rr.agentSandbox.sandboxNetwork.deployDaemonSet | bool | `true` | Deploy the smarter-device-manager DaemonSet from this release. Set to false when another release or process already runs it; only one may run per node. |
+| rr.agentSandbox.sandboxNetwork.httpProxy | string | the in-cluster agent sandbox proxy Service | HTTP proxy sandboxes send their egress through. |
+| rr.agentSandbox.devicePlugin.image.repository | string | `"ghcr.io/smarter-project/smarter-device-manager"` | smarter-device-manager image repository. |
+| rr.agentSandbox.devicePlugin.image.tag | string | `"v1.20.12"` | smarter-device-manager image tag. |
+| rr.agentSandbox.devicePlugin.maxDevices | int | `130` | Number of `/dev/net/tun` device slots to register per node. Set it to at least `controller.scaling.maxTotalJobs` plus the prewarm pool. |
+| rr.agentSandbox.devicePlugin.priorityClassName | string | `"system-node-critical"` | PriorityClass for the device plugin DaemonSet, so it can preempt other pods. Set to null where `system-node-critical` isn't allowed in user namespaces, e.g. on GKE without a custom ResourceQuota. |
+| rr.agentSandbox.seccompProfile | string | `"retool/gvisor-seccomp.json"` | Seccomp profile for sandbox pods, relative to `/var/lib/kubelet/seccomp/`. The node installer DaemonSet copies the profile there on every node. |
+| rr.agentSandbox.appArmorProfileInstaller | bool | `false` | Load an AppArmor profile for sandbox pods on every node: `true` or `"ubuntu"` for Ubuntu and Debian nodes, `"cos"` for GKE Container-Optimized OS nodes. |
+| rr.agentSandbox.snapshotStorage.s3Bucket | string | `""` | S3 bucket for sandbox snapshots, so they survive pod restarts. Empty keeps no snapshots. |
+| rr.agentSandbox.snapshotStorage.s3Endpoint | string | `""` | S3 endpoint URL, for S3-compatible storage. |
+| rr.agentSandbox.snapshotStorage.s3Region | string | `"us-east-1"` | S3 region. |
+| rr.agentSandbox.snapshotStorage.credentialsSecretName | string | `externalSecret.name`, or the chart's agent sandbox Secret | Existing Secret with the keys `awsAccessKeyId` and `awsSecretAccessKey`. |
+| rr.agentSandbox.sandbox.port | int | `3017` | Port sandbox pods listen on. |
+| rr.agentSandbox.sandbox.resources | object | `{"limits":{"cpu":"2","memory":"4Gi"},"requests":{"cpu":1,"memory":"2Gi"}}` | Resources for each sandbox pod. |
+| rr.agentSandbox.sandbox.cpuAwareThreads | bool | `true` | Pass the sandbox CPU limit to build tools (tsc, esbuild, Rolldown, pnpm) so they size their thread pools to it. Without a CPU limit this is the node's CPU count. |
+| rr.agentSandbox.sandbox.sandboxIdleTimeoutMs | int | `600000` | Milliseconds an unassigned sandbox stays idle before it exits. |
+| rr.agentSandbox.sandbox.sandboxGlobalLifetimeMs | int | `9000000` | Maximum sandbox lifetime in milliseconds, regardless of activity. When reached, the sandbox is destroyed after the current agent loop ends. Defaults to 2.5 hours. |
+| rr.agentSandbox.sandbox.sandboxReadyTimeoutMs | int | `20000` | Milliseconds the controller waits for a new sandbox to connect before failing the request. |
+| rr.agentSandbox.sandbox.tmpDirSizeLimit | string | `"20Gi"` | Size limit of each sandbox's `/tmp` volume. |
+| rr.agentSandbox.sandbox.rootfsSizeLimit | string | `"2Gi"` | Size limit of each sandbox's root filesystem volume. The root filesystem is a fixed extraction of about 600MB. |
+| rr.agentSandbox.sandbox.extraEnv | list | `[]` | Extra environment variables for sandbox containers, in Kubernetes `EnvVar` form. |
+| rr.agentSandbox.sandbox.annotations | object | `{}` | Annotations added to sandbox pods, the pods that run agent code. Entries override the default do-not-disrupt annotations of the same key. |
+| rr.agentSandbox.controller.replicaCount | int | `1` | Number of controller replicas. With more than 1, a PodDisruptionBudget is also created. |
+| rr.agentSandbox.controller.port | int | `3018` | Port the controller listens on. |
+| rr.agentSandbox.controller.resources | object | `{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"250m","memory":"256Mi"}}` | Resources for the controller pods. |
+| rr.agentSandbox.controller.startupProbe.enabled | bool | `true` | Enable the controller startup probe. |
+| rr.agentSandbox.controller.startupProbe.path | string | `"/livez"` | HTTP path the probe requests. |
+| rr.agentSandbox.controller.startupProbe.host | string | the Pod IP | Host the probe connects to. |
+| rr.agentSandbox.controller.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| rr.agentSandbox.controller.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| rr.agentSandbox.controller.startupProbe.timeoutSeconds | int | `5` | Seconds before the probe times out. |
+| rr.agentSandbox.controller.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| rr.agentSandbox.controller.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| rr.agentSandbox.controller.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. |
+| rr.agentSandbox.controller.scaling.prewarmPoolSize | int | `5` | Number of idle sandboxes kept ready to assign. |
+| rr.agentSandbox.controller.scaling.maxTotalJobs | int | `50` | Maximum number of sandbox Jobs at once. |
+| rr.agentSandbox.controller.scaling.maxConcurrentCreates | int | `3` | Maximum number of sandbox Jobs created at the same time. |
+| rr.agentSandbox.controller.scaling.jobRetentionSeconds | int | `300` | Seconds a finished sandbox Job is kept before Kubernetes deletes it. |
+| rr.agentSandbox.controller.scaling.assignedSandboxTtlSeconds | int | `3600` | Seconds a sandbox stays assigned to a user before it is reclaimed. |
+| rr.agentSandbox.controller.scaling.reconcileIntervalMs | int | `5000` | Milliseconds between controller reconcile loops. |
+| rr.agentSandbox.controller.scaling.leaderTtlMs | int | `10000` | Milliseconds a controller's leader lease lasts. |
+| rr.agentSandbox.controller.scaling.leaderRenewMs | int | `3000` | Milliseconds between leader lease renewals. |
+| rr.agentSandbox.controller.scaling.perUserSandboxLimit | int | `5` | Maximum number of sandboxes one user can hold at once. |
+| rr.agentSandbox.proxy.replicaCount | int | `1` | Number of proxy replicas. |
+| rr.agentSandbox.proxy.port | int | `3019` | Port the proxy listens on and its Service exposes. |
+| rr.agentSandbox.proxy.resources | object | `{"limits":{"cpu":"1","memory":"512Mi"},"requests":{"cpu":"250m","memory":"256Mi"}}` | Resources for the proxy pods. |
+| rr.agentSandbox.proxy.startupProbe.enabled | bool | `true` | Enable the proxy startup probe. |
+| rr.agentSandbox.proxy.startupProbe.path | string | `"/livez"` | HTTP path the probe requests. |
+| rr.agentSandbox.proxy.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| rr.agentSandbox.proxy.startupProbe.timeoutSeconds | int | `5` | Seconds before the probe times out. |
+| rr.agentSandbox.proxy.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| rr.agentSandbox.proxy.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| rr.agentSandbox.proxy.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. |
+| rr.agentSandbox.proxy.allowedDomains | string | `""` | Comma-separated domains sandboxes may reach through the proxy, e.g. `api.example.com,example.com`. Empty applies no domain allowlist. |
+| rr.agentSandbox.proxy.backendUrl | string | the in-cluster Retool backend Service | URL the proxy uses to reach the Retool backend for token exchange. |
+| rr.agentSandbox.proxy.backendDomainSuffixes | string | `""` | Comma-separated domain suffixes exempt from the proxy's private IP egress block, so sandboxes can reach your Retool backend (git clone, org libraries, thread branch data). Must match every public hostname sandboxes call, e.g. `.retool.example.com`. |
+| rr.agentSandbox.proxy.sandboxProxyTimeoutMs | string | `"180000"` | Milliseconds the proxy waits on a sandbox request before timing out. Defaults to 3 minutes; empty leaves it to the proxy. |
+| rr.agentSandbox.proxy.npmRegistry.url | string | `""` | npm registry the proxy fetches public packages from, e.g. an internal mirror when sandboxes have no public npm egress. Empty uses `registry.npmjs.org`. |
+| rr.agentSandbox.proxy.npmRegistry.authMode | string | `"bearer"` | How the proxy authenticates to `url`. `bearer` sends a token and refuses to send a request without one; use `none` only for a registry that allows anonymous reads. |
+| rr.agentSandbox.proxy.npmRegistry.authToken | string | `""` | Inline registry token for `authMode: bearer`. |
+| rr.agentSandbox.proxy.npmRegistry.authTokenSecret.name | string | `""` | Existing Secret holding the registry token, instead of `authToken`. |
+| rr.agentSandbox.proxy.npmRegistry.authTokenSecret.key | string | `""` | Key in `authTokenSecret.name` holding the token. Required with `authTokenSecret.name`. |
+| rr.agentSandbox.proxy.npmRegistry.authTokenFile | string | `""` | Path of a mounted file holding the registry token. The proxy re-reads it every `authTokenTtlMs`, so rotating the token needs no restart. |
+| rr.agentSandbox.proxy.npmRegistry.authTokenTtlMs | string | `""` | Milliseconds between re-reads of `authTokenFile`. Empty uses the proxy's default. |
+| rr.agentSandbox.proxy.service.type | string | `"ClusterIP"` | Proxy Service type. Use `LoadBalancer` or `NodePort` to expose the proxy outside the cluster. |
+| rr.agentSandbox.proxy.service.annotations | object | `{}` | Annotations added to the proxy Service. |
+| rr.agentSandbox.proxy.ingress.enabled | bool | `false` | Create an Ingress that exposes the proxy to browsers on its own domain, for WebSocket connections. Only needed with `frontendWsProxyDomain`. |
+| rr.agentSandbox.proxy.ingress.ingressClassName | string | `nil` | IngressClass for the proxy Ingress. |
+| rr.agentSandbox.proxy.ingress.annotations | object | `{}` | Annotations added to the proxy Ingress, e.g. longer proxy timeouts for WebSockets. |
+| rr.agentSandbox.proxy.ingress.host | string | `""` | Host the proxy Ingress serves, e.g. `sandbox.yourdomain.com`. |
+| rr.agentSandbox.proxy.ingress.tls | list | `[]` | TLS configuration for the proxy Ingress, in Kubernetes `IngressTLS` form. |
+| rr.agentSandbox.proxy.ingress.networkPolicy | object | `nil` | With `rr.agentSandbox.networkPolicy.enabled`, `podSelector` holds the labels of ingress controller pods allowed to reach the proxy. |
+| rr.agentSandbox.controllerUrl | string | the in-cluster controller Service | URL Retool uses to reach the controller. |
+| rr.agentSandbox.proxyUrl | string | `http://<fullname>-agent-sandbox-proxy.<namespace>.svc.cluster.local:<proxy.port>` | URL Retool uses to reach the proxy from inside the cluster. |
+| rr.agentSandbox.frontendWsProxyDomain | string | `""` | Public URL browsers use to reach the proxy over WebSocket, e.g. `https://sandbox.yourdomain.com`. Set it only to put the proxy on its own domain, and then also enable `proxy.ingress`. Empty serves sandboxes from the Retool host. |
+| rr.agentSandbox.proxyDomain | string | `""` | Not read by the chart. Use `frontendWsProxyDomain`. |
+| rr.agentSandbox.wildcardSandboxes | bool | `false` | Serve each editor sandbox on its own origin, `sandbox-<id>.sandboxes.<rr.appServingLayer.domain>`, instead of under `/sandbox/<id>/` on the Retool host. On Retool versions that support it, the editor preview then loads on that origin instead of a sandboxed iframe. |
+| rr.agentSandbox.frontendWildcardDomain | string | `""` | Root domain for per-sandbox origins, a lowercase hostname, instead of `sandboxes.<rr.appServingLayer.domain>`, e.g. to put sandboxes on a separate registrable domain. Turns per-sandbox origins on by itself. |
+| rr.agentSandbox.networkPolicy.enabled | bool | `false` | Create NetworkPolicies for the sandbox, controller and proxy pods. Strongly recommended in production to isolate sandbox egress. |
+| rr.agentSandbox.networkPolicy.blockedRanges | list | `["169.254.0.0/16","10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","100.64.0.0/10","127.0.0.0/8","0.0.0.0/8"]` | IPv4 CIDRs the proxy may not send sandbox traffic to. Keep in sync with the proxy's own built-in block list. |
+| rr.agentSandbox.networkPolicy.blockedRanges6 | list | `["fc00::/7","fe80::/10","::1/128"]` | IPv6 CIDRs the proxy may not send sandbox traffic to. Empty drops the proxy's IPv6 egress rule. |
+| rr.agentSandbox.networkPolicy.dnsSelector | object | `{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"kube-system"}},"podSelector":{"matchLabels":{"k8s-app":"kube-dns"}}}` | Peer (`namespaceSelector` and `podSelector`) DNS traffic is allowed to, typically kube-dns. Set it and `dnsCidrs` both empty to allow DNS to any destination (not recommended). |
+| rr.agentSandbox.networkPolicy.dnsCidrs | list | `[]` | Extra DNS resolver CIDRs allowed on port 53, alongside `dnsSelector`. |
+| rr.agentSandbox.networkPolicy.extraEgress | list | `[]` | Extra egress rules for sandbox pods, in Kubernetes `NetworkPolicyEgressRule` form. |
+| rr.agentSandbox.networkPolicy.controllerExtraEgress | list | `[]` | Extra egress rules for the controller, in Kubernetes `NetworkPolicyEgressRule` form. |
+| rr.agentSandbox.networkPolicy.proxyExtraEgress | list | `[]` | Extra egress rules for the proxy, in Kubernetes `NetworkPolicyEgressRule` form. |
+| rr.agentSandbox.networkPolicy.extraIngressFrom | list | `[]` | Extra peers (`podSelector`, `namespaceSelector` or `ipBlock`) allowed to reach the controller and proxy. The backend, workflow backend, jobs runner and worker pods are always allowed. |
+| rr.agentSandbox.networkPolicy.backendAllowlist | list | `[]` | CIDRs the proxy may reach even inside `blockedRanges`, e.g. a private backend endpoint. The in-cluster backend pods are allowed automatically unless `proxy.backendUrl` is set. |
+| rr.agentSandbox.networkPolicy.postgresPort | int | `5432` | Postgres port the controller and proxy may reach when `postgres.url` or `postgres.urlSecretName` is used, since the chart can't read it from the DSN. Null removes the Postgres egress rules. |
+| rr.agentSandbox.networkPolicy.postgresAllowlist | list | `[]` | Postgres destinations allowed on the Postgres port: CIDR strings or `podSelector`/`namespaceSelector` peers. Required for an external Postgres; the in-cluster subchart is allowed automatically. |
+| rr.agentSandbox.networkPolicy.postgresAllowAny | bool | `false` | Allow Postgres traffic to any destination, e.g. for a DSN from `postgres.urlSecretName`. Reopens `blockedRanges` on that port. |
+| rr.agentSandbox.networkPolicy.ingressFrom | list | `[]` | Peers allowed to reach sandbox pods, replacing the default of the Retool backend pods. The controller and proxy use `extraIngressFrom` instead. |
+| rr.agentSandbox.nodeSelector | object | `{}` | Node selector for the agent sandbox pods and DaemonSets. Empty uses the top-level `nodeSelector`. |
+| rr.agentSandbox.tolerations | list | `[]` | Tolerations for the agent sandbox pods and DaemonSets. Empty uses the top-level `tolerations`. |
+| rr.agentSandbox.affinity | object | `{}` | Affinity for the agent sandbox controller and proxy pods. |
 | rr.gitServer.enabled | bool | `rr.enabled` | Run the React Retool git server. Leave empty to follow `rr.enabled`. Needs exactly one provider in `rr.blobStorage`. |
 | rr.gitServer.repackThreshold | int | Retool's built-in default (100) | Number of loose objects that makes the git server repack them. Sets `RR_GIT_REPACK_THRESHOLD`. |
 | rr.gitServer.skipBlobStorageValidation | bool | `false` | Only warn in the install notes, instead of failing, when the git server is enabled and the chart finds no blob storage. Set it when `RR_BLOB_STORAGE_PROVIDER` and `RR_DEFAULT_*` come from `envFrom`. |
@@ -408,6 +533,29 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | rr.gitServer.separate.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. With the defaults, the git server has 3 minutes to start. |
 | rr.gitServer.separate.service.annotations | object | `{}` | Annotations added to the git server Service. |
 | rr.gitServer.separate.service.labels | object | `{}` | Labels added to the git server Service. |
+| rr.appServingLayer.enabled | bool | `false` | Serve published React Retool apps on their own origins under `domain`. Requires the git server (`rr.gitServer`), wildcard DNS and a wildcard certificate for `*.<domain>`, and Retool 4.78.0 or later. Doesn't follow `rr.enabled`. |
+| rr.appServingLayer.domain | string | `nil` | Domain published apps are served under, a lowercase hostname, e.g. `apps.retool.example.com`. Each app gets its own subdomain. Required when `enabled`. |
+| rr.appServingLayer.port | int | `3010` | Port the serving layer listens on and its Service exposes. |
+| rr.appServingLayer.ingress.enabled | bool | `false` | Create an Ingress that routes `*.<domain>`, and the per-sandbox origins when they're on, to the serving layer. |
+| rr.appServingLayer.ingress.ingressClassName | string | `""` | IngressClass for the serving layer Ingress. |
+| rr.appServingLayer.ingress.annotations | object | `{}` | Annotations added to the serving layer Ingress. |
+| rr.appServingLayer.ingress.tls | list | `[]` | TLS configuration for the serving layer Ingress, in Kubernetes `IngressTLS` form. |
+| rr.appServingLayer.service.annotations | object | `{}` | Annotations added to the serving layer Service. |
+| rr.appServingLayer.service.labels | object | `{}` | Labels added to the serving layer Service. |
+| rr.appServingLayer.separate.enabled | bool | `false` | Run the serving layer as its own `<fullname>-app-serving-layer` Deployment and PodDisruptionBudget instead of on the main backend pods. |
+| rr.appServingLayer.separate.replicaCount | int | `1` | Number of serving layer replicas. |
+| rr.appServingLayer.separate.terminationGracePeriodSeconds | int | `616` | Seconds the serving layer pods get to shut down. The serving layer drains in-flight requests for up to 480 seconds. |
+| rr.appServingLayer.separate.resources | object | `{}` | Resources for the serving layer pods. Empty uses the top-level `resources`. |
+| rr.appServingLayer.separate.affinity | object | `{}` | Affinity for the serving layer pods. Empty uses the top-level `affinity`. |
+| rr.appServingLayer.separate.annotations | object | `{}` | Annotations added to the serving layer pods. |
+| rr.appServingLayer.separate.labels | object | `{}` | Labels added to the serving layer pods. |
+| rr.appServingLayer.separate.startupProbe.enabled | bool | `true` | Enable the serving layer startup probe. |
+| rr.appServingLayer.separate.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| rr.appServingLayer.separate.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| rr.appServingLayer.separate.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| rr.appServingLayer.separate.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| rr.appServingLayer.separate.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| rr.appServingLayer.separate.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. |
 | rr.blobStorage.s3 | object | `nil` | S3 or S3-compatible bucket: `bucket`, `region`, `endpoint`, and `accessKeyId` with `secretAccessKey` or `secretAccessKeySecretName`/`secretAccessKeySecretKey` (default key `secret-access-key`). Omit the credentials to use the AWS default credential chain. |
 | rr.blobStorage.gcs | object | `nil` | Google Cloud Storage bucket: `bucket`, and `credentials` or `credentialsSecretName`/`credentialsSecretKey` (default key `credentials.json`). Omit the credentials to use Application Default Credentials. |
 | rr.blobStorage.azure | object | `nil` | Azure Blob Storage container: `container`, and `connectionString` or `connectionStringSecretName`/`connectionStringSecretKey` (default key `connection-string`). Set `accountUrl` instead to authenticate with a managed identity. |
