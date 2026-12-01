@@ -2290,7 +2290,7 @@
             "null"
           ],
           "minimum": 0,
-          "pattern": "^[0-9]+$"
+          "pattern": "^[0-9]*$"
         },
         "enabled": {
           "description": "Deploy Retool Workflows: the workflow backend and worker pods. Leave empty to enable them on Retool 3.6.11 and later. `agents.enabled` turns them on regardless.",

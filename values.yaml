@@ -860,7 +860,7 @@ workflows:
       # -- Consecutive failures after which the workflow backend container is restarted.
       failureThreshold: 30
 
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
   # -- (int) Query timeout in milliseconds for the workflow backend and worker pods. Empty uses `config.dbConnectorTimeout`.
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:

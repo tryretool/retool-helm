@@ -419,6 +419,12 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-string", "workflows.backend.postgresPoolMaxSize=50",
         )
 
+    def test_empty_workflows_db_connector_timeout_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "workflows.dbConnectorTimeout=",
+        )
+
     def test_workflows_worker_replica_count_rejects_non_numeric(self):
         self.assert_rejected("workflows.worker.replicaCount", "--set", "workflows.worker.replicaCount=two")
 
