@@ -174,7 +174,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | podDisruptionBudget | object | `{}` | PodDisruptionBudget spec for each Retool deployment except the jobs-runner, multiplayer, MCP and telemetry, with `minAvailable` or `maxUnavailable` as a pod count (`1`) or a percentage (`"50%"`). Empty creates none. |
 | podLabels | object | `{}` | Labels added to the Retool pods. |
 | persistentVolumeClaim.enabled | bool | `false` | Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set. |
-| persistentVolumeClaim.existingClaim | string | `""` | Name of an existing PVC to use instead of creating one. |
+| persistentVolumeClaim.existingClaim | string | `""` | Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset. |
 | persistentVolumeClaim.annotations | object | `{}` | Annotations added to the created PVC. |
 | persistentVolumeClaim.accessModes | list | `["ReadWriteOnce"]` | Access modes of the created PVC. |
 | persistentVolumeClaim.size | string | `"15Gi"` | Requested size of the created PVC. |

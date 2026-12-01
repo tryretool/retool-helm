@@ -2285,8 +2285,8 @@ persistentVolumeClaim:
   # @schema type: boolean
   # -- Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set.
   enabled: false
-  # @schema type: [string, null]
-  # -- Name of an existing PVC to use instead of creating one.
+  # @schema type: [string, boolean, null]
+  # -- Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset.
   existingClaim: ""
   # @schema type: [object, null]
   # -- Annotations added to the created PVC.

@@ -324,6 +324,9 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_rejected("podAnnotations", "--set-json", 'podAnnotations=["a"]')
         self.assert_rejected("podLabels", "--set", "podLabels=x")
 
+    def test_existing_claim_accepts_legacy_false(self):
+        self.assert_accepted("--set", "persistentVolumeClaim.existingClaim=false")
+
     def test_pod_disruption_budget_accepts_a_spec(self):
         self.assert_accepted("--set-string", "podDisruptionBudget.maxUnavailable=50%")
 

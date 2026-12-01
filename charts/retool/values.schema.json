@@ -712,9 +712,10 @@
           "type": "boolean"
         },
         "existingClaim": {
-          "description": "Name of an existing PVC to use instead of creating one.",
+          "description": "Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset.",
           "type": [
             "string",
+            "boolean",
             "null"
           ]
         },
