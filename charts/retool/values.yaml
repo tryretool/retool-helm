@@ -1186,7 +1186,7 @@ mcp:
     # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string]; pattern: ^[0-9]*$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
     # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
@@ -1577,36 +1577,39 @@ codeExecutor:
 
 # === RR (Retool agent runtime) =============================================
 # Master switch for the whole RR stack. Set `rr.enabled: true` to turn on the
-# components nested below — jsExecutor, agent, and agentSandbox — with a
-# single line. Each component's own `enabled` (left null by default) inherits
+# components nested below — jsExecutor, agent, agentSandbox and gitServer — with
+# a single line. Each component's own `enabled` (left null by default) inherits
 # this switch; set a component's `enabled` to true/false to override the master
-# for that component only. The gitServer and blobStorage blocks below
-# provide the React Retool git server and the object storage the stack needs.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# for that component only. The blobStorage block below provides the object
+# storage the git server needs.
+#
+# The jsExecutor, agent and gitServer blocks accept any type in the schema: the
+# chart itself rejects a non-mapping value with a clearer message.
 rr:
+  # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+  # -- Master switch for the RR stack. Turns on `rr.jsExecutor`, `rr.agent`, `rr.agentSandbox` and `rr.gitServer`, except those whose own `enabled` is set.
   enabled: false
 
-  # JS Executor
+  # JS executor: runs JavaScript in sandboxes for the backend and workflows.
+  # @schema type: [object, array, string, number, boolean, null]
   jsExecutor:
-    # Inherits .Values.rr.enabled when left unset (null); set true/false to override.
+    # @schema type: [boolean, string, null]; enum: [true, false, "true", "false", null]
+    # -- (bool) Deploy the JS executor. Leave empty to follow `rr.enabled`.
+    # @default -- `rr.enabled`
     enabled: null
 
     image:
+      # @schema type: string
+      # -- JS executor image repository.
       repository: tryretool/js-executor-service
-      # defaults to top level image.tag
+      # @schema type: [string, number, null]
+      # -- (string) JS executor image tag.
+      # @default -- `image.tag`
       tag: null
+      # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
+      # -- Image pull policy for the JS executor. Empty uses `image.pullPolicy`.
       pullPolicy: IfNotPresent
 
-    # Whether the js-executor needs the NET_ADMIN/NET_RAW capabilities and should
-    # install the iptables rules that isolate sandbox network access.
-    #
-    #   null (default): grant NET_ADMIN/NET_RAW and install iptables below 4.58.0
-    #                   (and for non-semver tags); drop and disable iptables at
-    #                   4.58.0+.
-    #   true          : always grant NET_ADMIN/NET_RAW and install iptables.
-    #   false         : always drop NET_ADMIN/NET_RAW and disable iptables.
-    #
     # JSE 4.58.0+ performs network isolation with a per-execution token-swapping
     # proxy and no longer installs iptables rules, so NET_ADMIN/NET_RAW are not
     # needed. Dropping them also sets DISABLE_IPTABLES_SECURITY_CONFIGURATION=true
@@ -1614,13 +1617,16 @@ rr:
     # NET_ADMIN). This is only safe while the org-level jsExecutorTokenSwappingProxy
     # flag is on (default on-prem since 4.34); if it was toggled off, keep this
     # flag true.
+    # @schema type: [boolean, null]
+    # -- (bool) Grant the JS executor `NET_ADMIN` and `NET_RAW` and install the iptables rules that isolate sandbox network access. Leave empty to decide by version: granted below 4.58.0 and for non-semver tags, dropped from 4.58.0.
+    # @default -- `true` below 4.58.0, `false` from 4.58.0
     requireNetAdminAndInstallIptables: null
 
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Number of JS executor replicas. Ignored when `rr.jsExecutor.autoscaling.enabled` is true.
     replicaCount: 1
 
-    # Horizontal Pod Autoscaler for the JS executor. Disabled by default;
-    # set enabled: true to opt in. When enabled, replicaCount is ignored
-    # and the HPA controls the replica count. Scales on CPU and memory
+    # Horizontal Pod Autoscaler for the JS executor. Scales on CPU and memory
     # Utilization only.
     #
     # Scaling requires a cluster metrics-server (or another metrics.k8s.io
@@ -1632,96 +1638,199 @@ rr:
     # partial resources override leaves those metrics unavailable and the
     # HPA will not scale on the affected resource.
     autoscaling:
+      # @schema type: boolean
+      # -- Create a HorizontalPodAutoscaler for the JS executor. It then controls the replica count instead of `rr.jsExecutor.replicaCount`.
       enabled: false
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Minimum number of JS executor replicas.
       minReplicas: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Maximum number of JS executor replicas.
       maxReplicas: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Target average CPU utilization, as a percentage of the CPU request. Set to `0` or `null` to not scale on CPU.
       targetCPUUtilizationPercentage: 70
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Target average memory utilization, as a percentage of the memory request. Set to `0` or `null` to not scale on memory.
       targetMemoryUtilizationPercentage: 70
-      # Scaling behavior (stabilization windows and policies).
-      # behavior: {}
+      # @schema type: [object, null]
+      # -- (object) Scaling behavior (stabilization windows and policies), in `HorizontalPodAutoscalerBehavior` form.
+      behavior:
 
-    # 6m in-flight SLF + 30s drain buffer + 1s
+    # The default covers 6 minutes of in-flight executions, a 30-second drain
+    # buffer and 1 second.
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds the JS executor has to finish in-flight executions when it is stopped.
     terminationGracePeriodSeconds: 391
 
+    # @schema type: string
+    # -- Path of the nsjail seccomp profile, relative to the kubelet seccomp directory. An init container installs the profile there on each node.
     seccompLocalhostProfile: profiles/nsjail-seccomp.json
 
-    # JS-executor-specific environment; not inherited from the top-level
-    # .Values.env / .Values.environmentSecrets / .Values.environmentVariables.
+    # Example:
+    #   env:
+    #     LOG_LEVEL: info
+    # @schema type: object
+    # -- Environment variables for the JS executor, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`. The top-level `env` is not applied to the JS executor.
     env: {}
+    # @schema type: array
+    # -- Environment variables for the JS executor populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`). The top-level `environmentSecrets` is not applied to the JS executor.
     environmentSecrets: []
+    # @schema type: array
+    # -- Environment variables for the JS executor in Kubernetes `EnvVar` form. The top-level `environmentVariables` is not applied to the JS executor.
     environmentVariables: []
 
-    # Annotations for JS executor pods
+    # @schema type: object
+    # -- Annotations added to JS executor pods.
     annotations: {}
 
-    # Labels for JS executor pods
+    # @schema type: object
+    # -- Labels added to JS executor pods.
     labels: {}
 
     startupProbe:
+      # @schema type: boolean
+      # -- Enable the JS executor startup probe.
       enabled: true
+      # @schema type: string
+      # -- HTTP path the probe requests.
       path: /api/health
+      # @schema type: [string, null]
+      # -- (string) Host the probe connects to. See `livenessProbe.host`.
+      # @default -- the Pod IP
+      host:
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+      # -- (string) Scheme the probe uses.
+      # @default -- `HTTP`
+      scheme:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Seconds after container start before the first probe.
       initialDelaySeconds: 0
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Seconds before the probe times out.
       timeoutSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Seconds between probes.
       periodSeconds: 10
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Consecutive successes before the probe passes.
       successThreshold: 1
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Consecutive failures before the container is restarted. With the defaults, the JS executor has 5 minutes to start.
       failureThreshold: 30
 
+    # Both take lists; the empty-map defaults are kept for compatibility.
+    # @schema type: [array, object]; maxProperties: 0
+    # -- (list) Extra volumes added to JS executor pods.
     volumes: {}
+    # @schema type: [array, object]; maxProperties: 0
+    # -- (list) Extra volume mounts added to the JS executor container.
     volumeMounts: {}
 
-    # Config affinity and anti-affinity rules for the JS executor pods
+    # @schema type: object
+    # -- Affinity for JS executor pods. Does not fall back to the top-level `affinity`.
     affinity: {}
 
-    # Node placement overrides (falls back to global nodeSelector/tolerations
-    # if empty). With codeExecutor.appArmorProfileInstaller, also set
+    # With codeExecutor.appArmorProfileInstaller, also set
     # codeExecutor.appArmorInstaller placement so the installer reaches these nodes.
+    # @schema type: object
+    # -- Node selector for JS executor pods. Empty uses the top-level `nodeSelector`.
     nodeSelector: {}
+    # @schema type: array
+    # -- Tolerations for JS executor pods. Empty uses the top-level `tolerations`.
     tolerations: []
 
-    # Resources for the JS executor. Memory request and limit are kept equal:
-    # JSE reads its memory limit and rejects requests at 80% of it, so the
-    # request must reserve the full amount to avoid premature rejections.
-    # HPA Utilization metrics (see autoscaling above) also require these
-    # requests; do not drop them if autoscaling is enabled.
+    # Memory request and limit are kept equal: JSE reads its memory limit and
+    # rejects requests at 80% of it, so the request must reserve the full amount
+    # to avoid premature rejections. HPA Utilization metrics (see autoscaling
+    # above) also require these requests; do not drop them if autoscaling is
+    # enabled.
+    # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+    # -- Resources for the JS executor pods.
     resources:
+      # @schema hidden
       limits:
         cpu: '2'
         memory: 6Gi
+      # @schema hidden
       requests:
         cpu: '2'
         memory: 6Gi
 
-  # RR Agent: server-side agent loop worker (independent from agents above).
+  # RR agent: server-side agent loop worker (independent from the top-level
+  # `agents`).
+  # @schema type: [object, array, string, number, boolean, null]
   agent:
-    # Inherits .Values.rr.enabled when left unset (null); set true/false to override.
+    # @schema type: [boolean, string, null]; enum: [true, false, "true", "false", null]
+    # -- (bool) Deploy the RR agent worker. Leave empty to follow `rr.enabled`.
+    # @default -- `rr.enabled`
     enabled: null
 
-    # Labels for RR agent worker pods
+    # @schema type: object
+    # -- Labels added to RR agent worker pods.
     labels: {}
 
-    # RR agent configuration
+    # Example:
+    #   config:
+    #     nodeOptions: "--max_old_space_size=2048"
+    #     otelCollector:
+    #       enabled: true
+    #       endpoint: http://otel-collector:4317
+    #     environmentVariables:
+    #       - name: MY_VAR
+    #         value: "1"
+    # @schema type: object
+    # -- RR agent worker settings: `nodeOptions` sets `NODE_OPTIONS` (default `--max_old_space_size=1024`), `otelCollector` (`enabled`, `endpoint`) exports Temporal metrics to an OpenTelemetry Collector, and `environmentVariables` adds env vars in `EnvVar` form.
     config: {}
 
-    # Annotations for RR agent worker pods
+    # @schema type: object
+    # -- Annotations added to RR agent worker pods.
     annotations: {}
 
-    # RR agent worker configuration
     worker:
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Number of RR agent worker replicas.
       replicaCount: 1
 
       startupProbe:
+        # @schema type: boolean
+        # -- Enable the RR agent worker startup probe.
         enabled: true
+        # @schema type: string
+        # -- HTTP path the probe requests.
         path: /api/checkHealth
+        # @schema type: [string, null]
+        # -- (string) Host the probe connects to. See `livenessProbe.host`.
+        # @default -- the Pod IP
+        host:
+        # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+        # -- (string) Scheme the probe uses.
+        # @default -- `HTTP`
+        scheme:
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds before the probe times out.
         timeoutSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds between probes.
         periodSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive successes before the probe passes.
         successThreshold: 1
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive failures before the container is restarted. With the defaults, the worker has 5 minutes to start.
         failureThreshold: 30
 
+      # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+      # -- Resources for the RR agent worker pods.
       resources:
+        # @schema hidden
         limits:
           cpu: 2000m
           memory: 4096Mi
+        # @schema hidden
         requests:
           cpu: 1000m
           memory: 2048Mi
@@ -1729,6 +1838,8 @@ rr:
   # Agent Sandbox Service: sandboxed code execution for AI agents.
   # Deploys a controller (manages sandbox lifecycle), proxy (HTTP proxy for sandbox egress),
   # and ephemeral Job-based sandboxes. Uses Postgres for controller/proxy state.
+  # Not yet annotated: excluded from values.schema.json and README.md.
+  # @schema hidden
   agentSandbox:
     # Inherits .Values.rr.enabled when left unset (null); set true/false to override.
     enabled: null
@@ -1781,10 +1892,10 @@ rr:
     # can't be inherited by a separate pod -- set an option below in that case.)
     # To point the sandbox at a different database, set exactly ONE option:
     postgres:
-      # -- Option 1: plaintext DSN --
+      # Option 1: plaintext DSN
       url: ''
 
-      # -- Option 2: assemble from fields --
+      # Option 2: assemble from fields
       # The password is passed via PGPASSWORD (never embedded in the URL), so any
       # characters are safe and a password-only secret can be reused as-is.
       # Set either password or passwordSecretName.
@@ -1798,7 +1909,7 @@ rr:
       passwordSecretName: ''
       passwordSecretKey: 'password'
 
-      # -- Option 3: DSN from an existing Secret --
+      # Option 3: DSN from an existing Secret
       # Set urlSecretName (urlSecretKey defaults to postgres-url). To reuse the
       # Secret in rr.agentSandbox.externalSecret.name, just point urlSecretName at
       # it -- externalSecret.name itself never sources Postgres.
@@ -1810,7 +1921,7 @@ rr:
       # If options 1-3 are ALL unset, the default (inherit config.postgresql)
       # applies -- see the note at the top of this block.
 
-      # -- Optional tuning (defaults shown) --
+      # Optional tuning (defaults shown)
       schema: 'agent_executor'
       poolMax: 10
       sweeperIntervalMs: 60000
@@ -2134,36 +2245,37 @@ rr:
     tolerations: []
     affinity: {}
 
+  # Runs the React Retool Git Server in-process on the main backend pod
+  # (SERVICE_TYPE=...,RR_GIT_SERVER). The main backend internally proxies
+  # /api/ai/rr/git/v2/* to localhost:RR_GIT_SERVER_PORT, so no extra ingress
+  # routing is required. Required for the rr / React Retool app pipeline.
+  #
+  # When enabled, exactly one of blobStorage.s3, blobStorage.gcs, or
+  # blobStorage.azure must be configured below — git_server stores all
+  # objects/packs in blob storage. If it isn't, the render FAILS (set
+  # skipBlobStorageValidation below to downgrade that to a NOTES.txt warning).
+  # @schema type: [object, array, string, number, boolean, null]
   gitServer:
-    # Runs the React Retool Git Server in-process on the main backend pod
-    # (SERVICE_TYPE=...,RR_GIT_SERVER). The main backend internally proxies
-    # /api/ai/rr/git/v2/* to localhost:RR_GIT_SERVER_PORT, so no extra ingress
-    # routing is required. Required for the rr / React Retool app pipeline.
-    #
-    # When enabled, exactly one of blobStorage.s3, blobStorage.gcs, or
-    # blobStorage.azure must be configured below — git_server stores all
-    # objects/packs in blob storage. If it isn't, the render FAILS (set
-    # skipBlobStorageValidation below to downgrade that to a NOTES.txt warning).
-    #
-    # Tri-state, like jsExecutor/agent/agentSandbox: leave null to INHERIT the
-    # rr.enabled master switch; set true|false to override explicitly.
+    # @schema type: [boolean, string, null]; enum: [true, false, "true", "false", null]
+    # -- (bool) Run the React Retool git server. Leave empty to follow `rr.enabled`. Needs exactly one provider in `rr.blobStorage`.
+    # @default -- `rr.enabled`
     enabled: null
 
-    # Optional: number of loose objects before git_server triggers a repack.
-    # Backend default is 100; unset to inherit it.
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+    # -- (int) Number of loose objects that makes the git server repack them. Sets `RR_GIT_REPACK_THRESHOLD`.
+    # @default -- Retool's built-in default (100)
     repackThreshold: ~
 
-    # Escape hatch for the blob-storage validation below. The chart can only
-    # inspect blobStorage, env, environmentVariables, and environmentSecrets at
-    # template time; it cannot see env vars injected via envFrom (Secret/ConfigMap
-    # splat). Set this to true to DOWNGRADE the hard-fail to a non-fatal NOTES.txt
-    # warning when RR_BLOB_STORAGE_PROVIDER / RR_DEFAULT_* are provided that way.
+    # The chart can only inspect blobStorage, env, environmentVariables, and
+    # environmentSecrets at template time; it cannot see env vars injected via
+    # envFrom (Secret/ConfigMap splat).
+    # @schema type: boolean
+    # -- Only warn in the install notes, instead of failing, when the git server is enabled and the chart finds no blob storage. Set it when `RR_BLOB_STORAGE_PROVIDER` and `RR_DEFAULT_*` come from `envFrom`.
     skipBlobStorageValidation: false
 
     # Optionally split the git server out of the main backend into its own
-    # deployment + service (mirrors how the workload is split in Retool Cloud).
-    # Requires the git server to be enabled (rr.gitServer.enabled: true, or
-    # inherited from rr.enabled). When enabled:
+    # deployment + service. Requires the git server to be enabled
+    # (rr.gitServer.enabled: true, or inherited from rr.enabled). When enabled:
     #   - a dedicated <fullname>-git-server Deployment runs SERVICE_TYPE=RR_GIT_SERVER
     #     (truncated to fit Kubernetes' 63-character DNS label limit when needed)
     #   - the main backend drops RR_GIT_SERVER from its SERVICE_TYPE and proxies git
@@ -2173,29 +2285,55 @@ rr:
     # The blobStorage config below is rendered onto the git-server pod instead of
     # the main backend in this mode.
     separate:
+      # @schema type: boolean
+      # -- Run the git server as its own Deployment and Service instead of inside the backend pods.
       enabled: false
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Number of git server replicas.
       replicaCount: 1
-      # Port the git server listens on (RR_GIT_SERVER_PORT) and that its service exposes.
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+      # -- Port the git server listens on (`RR_GIT_SERVER_PORT`) and its Service exposes.
       port: 3010
-      # Pod resource requests/limits. Falls back to top-level `resources` if unset.
+      # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+      # -- Resources for the git server pods. Empty uses the top-level `resources`.
       resources: {}
-      # Falls back to top-level `affinity` if unset.
+      # @schema type: object
+      # -- Affinity for the git server pods. Empty uses the top-level `affinity`.
       affinity: {}
-      # Annotations/labels applied to the git-server pod template.
+      # @schema type: object
+      # -- Annotations added to the git server pods.
       annotations: {}
+      # @schema type: object
+      # -- Labels added to the git server pods.
       labels: {}
       startupProbe:
+        # @schema type: boolean
+        # -- Enable the git server startup probe.
         enabled: true
+        # @schema type: boolean
+        # -- Probe the git server port with a TCP connection instead of an HTTP request.
         tcpSocket: true
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds after container start before the first probe.
         initialDelaySeconds: 0
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds before the probe times out.
         timeoutSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Seconds between probes.
         periodSeconds: 10
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive successes before the probe passes.
         successThreshold: 1
+        # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+        # -- Consecutive failures before the container is restarted. With the defaults, the git server has 3 minutes to start.
         failureThreshold: 18
-      # Annotations/labels applied to the git-server Service (kept separate from
-      # the pod ones above).
       service:
+        # @schema type: object
+        # -- Annotations added to the git server Service.
         annotations: {}
+        # @schema type: object
+        # -- Labels added to the git server Service.
         labels: {}
 
   # Serves published React Retool apps on their own origins under `domain`
@@ -2215,6 +2353,8 @@ rr:
   # balancer rule to <fullname>-app-serving-layer on `port`. Don't add the apps
   # domain to the top-level `ingress.hosts`: that Ingress also adds multiplayer
   # and MCP paths to every host it serves.
+  # Not yet annotated: excluded from values.schema.json and README.md.
+  # @schema hidden
   appServingLayer:
     enabled: false
     # Domain published apps are served under, e.g. apps.retool.example.com.
@@ -2271,9 +2411,10 @@ rr:
   # Renders RR_BLOB_STORAGE_PROVIDER + RR_DEFAULT_<provider>_* env vars on each
   # workload that needs the store.
   #
-  # This block can be omitted entirely if RR_BLOB_STORAGE_PROVIDER and the
-  # RR_DEFAULT_*_* env vars are provided directly via environmentVariables /
-  # environmentSecrets above — the chart detects that and skips this guard.
+  # Leave all three empty if RR_BLOB_STORAGE_PROVIDER and the RR_DEFAULT_*_* env
+  # vars are provided directly via env / environmentVariables /
+  # environmentSecrets — the chart detects that and skips the git server's
+  # blob-storage check.
   #
   # Keyless auth: each provider can authenticate as the pod's own identity
   # instead of a static credential. Leave the credential field unset and set
@@ -2285,33 +2426,43 @@ rr:
   #   - azure: set accountUrl instead of a connection string -> managed identity
   #            (azure.workload.identity/client-id annotation + the
   #            azure.workload.identity/use: "true" pod label)
-  blobStorage: {}
-    # s3:
-    #   bucket: my-rr-bucket
-    #   region: us-east-1
-    #   endpoint: ""                              # optional, for S3-compatible (MinIO, R2, etc.)
-    #   # Omit accessKeyId + secret to use the AWS default credential chain (IAM role / IRSA).
-    #   accessKeyId: AKIA...
-    #   # Provide secretAccessKey OR the secretName/secretKey pair below.
-    #   secretAccessKey: ""
-    #   secretAccessKeySecretName: ""
-    #   secretAccessKeySecretKey: secret-access-key
-    #
-    # gcs:
-    #   bucket: my-rr-bucket
-    #   # Omit credentials to use Application Default Credentials (Workload Identity).
-    #   credentials: ""
-    #   credentialsSecretName: ""
-    #   credentialsSecretKey: credentials.json
-    #
-    # azure:
-    #   container: my-rr-container
-    #   # Provide connectionString OR the secretName/secretKey pair below, OR set
-    #   # accountUrl on its own to authenticate via managed identity.
-    #   connectionString: ""
-    #   connectionStringSecretName: ""
-    #   connectionStringSecretKey: connection-string
-    #   accountUrl: ""                            # e.g. https://<account>.blob.core.windows.net
+  blobStorage:
+    # Example:
+    #   s3:
+    #     bucket: my-rr-bucket
+    #     region: us-east-1
+    #     endpoint: ""                              # optional, for S3-compatible (MinIO, R2, etc.)
+    #     # Omit accessKeyId + secret to use the AWS default credential chain (IAM role / IRSA).
+    #     accessKeyId: AKIA...
+    #     # Provide secretAccessKey OR the secretName/secretKey pair below.
+    #     secretAccessKey: ""
+    #     secretAccessKeySecretName: ""
+    #     secretAccessKeySecretKey: secret-access-key
+    # @schema type: [object, null]
+    # -- (object) S3 or S3-compatible bucket: `bucket`, `region`, `endpoint`, and `accessKeyId` with `secretAccessKey` or `secretAccessKeySecretName`/`secretAccessKeySecretKey` (default key `secret-access-key`). Omit the credentials to use the AWS default credential chain.
+    s3:
+    # Example:
+    #   gcs:
+    #     bucket: my-rr-bucket
+    #     # Omit credentials to use Application Default Credentials (Workload Identity).
+    #     credentials: ""
+    #     credentialsSecretName: ""
+    #     credentialsSecretKey: credentials.json
+    # @schema type: [object, null]
+    # -- (object) Google Cloud Storage bucket: `bucket`, and `credentials` or `credentialsSecretName`/`credentialsSecretKey` (default key `credentials.json`). Omit the credentials to use Application Default Credentials.
+    gcs:
+    # Example:
+    #   azure:
+    #     container: my-rr-container
+    #     # Provide connectionString OR the secretName/secretKey pair below, OR set
+    #     # accountUrl on its own to authenticate via managed identity.
+    #     connectionString: ""
+    #     connectionStringSecretName: ""
+    #     connectionStringSecretKey: connection-string
+    #     accountUrl: ""                            # e.g. https://<account>.blob.core.windows.net
+    # @schema type: [object, null]
+    # -- (object) Azure Blob Storage container: `container`, and `connectionString` or `connectionStringSecretName`/`connectionStringSecretKey` (default key `connection-string`). Set `accountUrl` instead to authenticate with a managed identity.
+    azure:
 
 # Not yet annotated: excluded from values.schema.json and README.md.
 # @schema hidden
