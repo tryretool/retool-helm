@@ -241,7 +241,7 @@ deployment:
   annotations: {}
 
 service:
-  # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer]
+  # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer, ""]
   # -- Service type for the Retool backend.
   type: ClusterIP
   # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0

@@ -188,6 +188,12 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_accepted("--set", "service.type=LoadBalancer")
         self.assert_accepted("--set", "service.type=NodePort", "--set", "service.nodePort=30080")
 
+    def test_empty_service_type_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "service.type=",
+        )
+
     def test_unknown_service_type_is_rejected(self):
         self.assert_rejected("service.type", "--set", "service.type=Public")
 
