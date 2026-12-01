@@ -4,58 +4,104 @@
 # values.schema.json; both are generated from this file by
 # charts/retool/schema/generate.sh.
 
-# nameOverride:
-# fullnameOverride:
+# @schema type: [string, null]
+# -- (string) Override the chart name used in resource names.
+nameOverride:
+# @schema type: [string, null]
+# -- (string) Override the full name used for resource names. Truncated to 63 characters.
+fullnameOverride:
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 config:
+  # @schema type: [string, null]
+  # -- Retool license key. Ignored when `config.licenseKeySecretName` is set.
   licenseKey: "EXPIRED-LICENSE-KEY-TRIAL"
-  # licenseKeySecretName is the name of the secret where the Retool license key is stored (can be used instead of licenseKey)
-  # licenseKeySecretName:
-  # licenseKeySecretKey is the key in the k8s secret, default: license-key
-  # licenseKeySecretKey:
+  # @schema type: [string, null]
+  # -- (string) Name of an existing Secret holding the license key. Use instead of `config.licenseKey`.
+  licenseKeySecretName:
+  # @schema type: [string, null]
+  # -- (string) Key in `config.licenseKeySecretName` holding the license key.
+  # @default -- `license-key`
+  licenseKeySecretKey:
+  # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+  # -- Serve the session cookie without the `Secure` flag. Only enable this when Retool is served over plain HTTP.
   useInsecureCookies: false
-  # Timeout for queries, in ms.
-  # dbConnectorTimeout: 120000
-  # max postgres pool connections for backend
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+  # -- (int) Query timeout in milliseconds. Sets `DBCONNECTOR_QUERY_TIMEOUT_MS`.
+  # @default -- Retool's built-in default (120000)
+  dbConnectorTimeout:
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
+  # -- Maximum Postgres pool connections for the backend. Sets `DBCONNECTOR_POSTGRES_POOL_MAX_SIZE`; empty uses Retool's built-in default.
   postgresPoolMaxSize: 10
   auth:
     google:
-      # whether to populate CLIENT_ID and CLIENT_SECRET env vars (default: true for backwards compatibility)
+      # @schema type: boolean
+      # -- Set the `CLIENT_ID` and `CLIENT_SECRET` env vars for Google SSO. Defaults to true for backwards compatibility.
       enabled: true
+      # @schema type: [string, null]
+      # -- (string) Google OAuth client ID.
       clientId:
+      # @schema type: [string, null]
+      # -- (string) Google OAuth client secret. Ignored when `clientSecretSecretName` is set.
       clientSecret:
-      # clientSecretSecretName is the name of the secret where the google client secret is stored (can be used instead of clientSecret)
-      # clientSecretSecretName:
-      # clientSecretSecretKey is the key in the k8s secret, default: google-client-secret
-      # clientSecretSecretKey:
+      # @schema type: [string, null]
+      # -- (string) Name of an existing Secret holding the Google client secret. Use instead of `clientSecret`.
+      clientSecretSecretName:
+      # @schema type: [string, null]
+      # -- (string) Key in `clientSecretSecretName` holding the Google client secret.
+      # @default -- `google-client-secret`
+      clientSecretSecretKey:
+  # @schema type: [string, null]
+  # -- (string) Key used to encrypt secrets stored in the Retool database. Required on first install unless `config.encryptionKeySecretName` or external secrets supply it. Never change it after install, or stored credentials become unreadable.
   encryptionKey:
-  # encryptionKeySecretName is the name of the secret where the encryption key is stored (can be used instead of encryptionKey)
-  # encryptionKeySecretName:
-  # encryptionKeySecretKey is the key in the k8s secret, default: encryption-key
-  # encryptionKeySecretKey:
+  # @schema type: [string, null]
+  # -- (string) Name of an existing Secret holding the encryption key. Use instead of `config.encryptionKey`.
+  encryptionKeySecretName:
+  # @schema type: [string, null]
+  # -- (string) Key in `config.encryptionKeySecretName` holding the encryption key.
+  # @default -- `encryption-key`
+  encryptionKeySecretKey:
+  # @schema type: [string, null]
+  # -- (string) Secret used to sign session JWTs. When unset, one is generated on first install and reused on upgrade. Reuse relies on Helm `lookup`, so set it explicitly with tools that render via `helm template`, such as Argo CD.
   jwtSecret:
-  # jwtSecretSecretName is the name of the secret where the jwt secret is stored (can be used instead of jwtSecret)
-  # jwtSecretSecretName:
-  # jwtSecretSecretKey is the key in the k8s secret, default: jwt-secret
-  # jwtSecretSecretKey:
+  # @schema type: [string, null]
+  # -- (string) Name of an existing Secret holding the JWT secret. Use instead of `config.jwtSecret`.
+  jwtSecretSecretName:
+  # @schema type: [string, null]
+  # -- (string) Key in `config.jwtSecretSecretName` holding the JWT secret.
+  # @default -- `jwt-secret`
+  jwtSecretSecretKey:
 
-  # IMPORTANT: Incompatible with postgresql subchart
-  # Please disable the subchart in order to use a managed or external postgres instance.
+  # Connection to an external Postgres database. Only used when the bundled
+  # postgresql subchart is disabled (`postgresql.enabled: false`).
   postgresql:
-    {}
-    # Specify if postgresql subchart is disabled
-    # host:
-    # port:
-    # db:
-    # user:
-    # password:
-    # ssl_enabled: whether to enable SSL for connecting to the Retool Postgres database, equivalent to the POSTGRES_SSL_ENABLED environment variable. Place here instead of in the env block.
-    # passwordSecretName is the name of the secret where the pg password is stored (can be used instead of password)
-    # passwordSecretName:
-    # passwordSecretKey is the key in the k8s secret, default: postgresql-password
-    # passwordSecretKey:
+    # @schema type: [string, null]
+    # -- (string) Hostname of the external Postgres database. Used when `postgresql.enabled` is false.
+    host:
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # -- (int) Port of the external Postgres database.
+    port:
+    # @schema type: [string, null]
+    # -- (string) Database name.
+    db:
+    # @schema type: [string, null]
+    # -- (string) Alias for `config.postgresql.db`, used when `db` is unset.
+    database:
+    # @schema type: [string, null]
+    # -- (string) Database user.
+    user:
+    # @schema type: [string, null]
+    # -- (string) Database password. Ignored when `passwordSecretName` is set.
+    password:
+    # @schema type: [string, null]
+    # -- (string) Name of an existing Secret holding the database password. Use instead of `password`.
+    passwordSecretName:
+    # @schema type: [string, null]
+    # -- (string) Key in `passwordSecretName` holding the database password.
+    # @default -- `postgresql-password`
+    passwordSecretKey:
+    # @schema type: [boolean, string, null]; enum: [true, false, "true", "false", null]
+    # -- (bool) Connect to Postgres over SSL. Sets `POSTGRES_SSL_ENABLED`; set it here rather than in `env`.
+    ssl_enabled:
 
 image:  # @schema required
   # @schema type: string
@@ -281,31 +327,59 @@ httpRoute:
   #       - name: my-service
   #         port: 3000
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Values for the bundled Bitnami postgresql subchart. Only the keys Retool
+# relies on are listed here; any other key of the subchart can be set too.
 postgresql:
   # We highly recommend you do NOT use this subchart as is to run Postgres in a container
   # for your production instance of Retool; it is a default. Please use a managed Postgres,
-  # or self-host more permanently. Use enabled: false and set in config above to do so.
+  # or self-host more permanently. Use enabled: false and set `config.postgresql` to do so.
+  # @schema type: boolean
+  # -- Deploy the bundled Postgres subchart and connect Retool to it. Not suitable for production: set to false and configure `config.postgresql` instead.
   enabled: true
+  # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
+  # -- Connect to the bundled Postgres over SSL. Sets `POSTGRES_SSL_ENABLED`.
   ssl_enabled: false
+  # @schema type: [string, null]
+  # -- (string) Override the subchart name used in the Postgres resource names, and so in the host Retool connects to.
+  # @default -- `postgresql`
+  nameOverride:
   auth:
+    # @schema type: string
+    # -- Database name.
     database: hammerhead_production
+    # @schema type: string
+    # -- Database user. With `postgres`, Retool connects with the admin password `postgresql.auth.postgresPassword`.
     username: postgres
+    # @schema type: string
+    # -- Password for `postgresql.auth.username`. Not used when the username is `postgres`.
     password: retool
-    # IMPORTANT: When setting username to `postgres` a random password will be generated unless the postgresPassword field is uncommented
-    # postgresPassword: retool
+    # @schema type: [string, null]
+    # -- (string) Password for the `postgres` admin user. When unset, a random one is generated on first install; set it so a reinstall keeps working with the existing volume.
+    # @default -- random
+    postgresPassword:
   service:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Port Retool connects to. Must match the subchart's service port, `postgresql.primary.service.ports.postgresql`.
     port: 5432
-  # Use the offical docker image rather than bitnami/docker
-  # since Retool depends on the uuid-ossp extension
+  # The official image rather than bitnami/postgresql, since Retool depends on
+  # the uuid-ossp extension.
   image:
+    # @schema type: string
+    # -- Postgres image repository.
     repository: "postgres"
+    # @schema type: [string, number]
+    # -- Postgres image tag.
     tag: "13"
+  # @schema type: string
+  # -- Postgres data directory.
   postgresqlDataDir: "/data/pgdata"
   primary:
     persistence:
+      # @schema type: boolean
+      # -- Persist Postgres data in a PersistentVolumeClaim.
       enabled: true
+      # @schema type: string
+      # -- Mount path of the Postgres volume.
       mountPath: "/data/"
 
 # Not yet annotated: excluded from values.schema.json and README.md.

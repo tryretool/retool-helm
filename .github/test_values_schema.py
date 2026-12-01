@@ -75,6 +75,51 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("Please set a value for .Values.image.tag", result.stderr)
 
+    # credentials-database (nameOverride, fullnameOverride, config, postgresql)
+
+    def test_use_insecure_cookies_accepts_string_boolean(self):
+        self.assert_accepted("--set-string", "config.useInsecureCookies=true")
+
+    def test_use_insecure_cookies_rejects_other_strings(self):
+        self.assert_rejected("config.useInsecureCookies", "--set", "config.useInsecureCookies=yes")
+
+    def test_db_connector_timeout_accepts_numeric_string(self):
+        self.assert_accepted("--set-string", "config.dbConnectorTimeout=60000")
+
+    def test_db_connector_timeout_rejects_non_numeric_string(self):
+        self.assert_rejected("config.dbConnectorTimeout", "--set", "config.dbConnectorTimeout=60s")
+
+    def test_empty_db_connector_timeout_and_pool_size_are_accepted(self):
+        # Templates skip both when empty, so "" means "use Retool's default".
+        self.assert_accepted(
+            "--set", "config.dbConnectorTimeout=",
+            "--set", "config.postgresPoolMaxSize=",
+        )
+
+    def test_negative_integer_pool_size_is_rejected(self):
+        # `pattern` only checks strings; `minimum` covers integers.
+        self.assert_rejected("config.postgresPoolMaxSize", "--set-json", "config.postgresPoolMaxSize=-1")
+
+    def test_google_auth_enabled_rejects_string(self):
+        self.assert_rejected("config.auth.google.enabled", "--set-string", "config.auth.google.enabled=false")
+
+    def test_external_postgres_accepts_string_port_and_ssl(self):
+        self.assert_accepted(
+            "--set", "postgresql.enabled=false",
+            "--set", "config.postgresql.host=db.example.com",
+            "--set-string", "config.postgresql.port=5432",
+            "--set", "config.postgresql.db=retool",
+            "--set", "config.postgresql.user=retool",
+            "--set", "config.postgresql.passwordSecretName=pg",
+            "--set-string", "config.postgresql.ssl_enabled=true",
+        )
+
+    def test_postgresql_enabled_rejects_string(self):
+        self.assert_rejected("postgresql.enabled", "--set-string", "postgresql.enabled=false")
+
+    def test_postgresql_image_tag_accepts_number(self):
+        self.assert_accepted("--set-json", "postgresql.image.tag=15")
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):

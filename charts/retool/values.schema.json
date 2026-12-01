@@ -6,6 +6,235 @@
     "image"
   ],
   "properties": {
+    "config": {
+      "type": "object",
+      "properties": {
+        "auth": {
+          "type": "object",
+          "properties": {
+            "google": {
+              "type": "object",
+              "properties": {
+                "clientId": {
+                  "description": "Google OAuth client ID.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clientSecret": {
+                  "description": "Google OAuth client secret. Ignored when `clientSecretSecretName` is set.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clientSecretSecretKey": {
+                  "description": "Key in `clientSecretSecretName` holding the Google client secret.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clientSecretSecretName": {
+                  "description": "Name of an existing Secret holding the Google client secret. Use instead of `clientSecret`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "description": "Set the `CLIENT_ID` and `CLIENT_SECRET` env vars for Google SSO. Defaults to true for backwards compatibility.",
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "dbConnectorTimeout": {
+          "description": "Query timeout in milliseconds. Sets `DBCONNECTOR_QUERY_TIMEOUT_MS`.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]*$"
+        },
+        "encryptionKey": {
+          "description": "Key used to encrypt secrets stored in the Retool database. Required on first install unless `config.encryptionKeySecretName` or external secrets supply it. Never change it after install, or stored credentials become unreadable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "encryptionKeySecretKey": {
+          "description": "Key in `config.encryptionKeySecretName` holding the encryption key.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "encryptionKeySecretName": {
+          "description": "Name of an existing Secret holding the encryption key. Use instead of `config.encryptionKey`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jwtSecret": {
+          "description": "Secret used to sign session JWTs. When unset, one is generated on first install and reused on upgrade. Reuse relies on Helm `lookup`, so set it explicitly with tools that render via `helm template`, such as Argo CD.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jwtSecretSecretKey": {
+          "description": "Key in `config.jwtSecretSecretName` holding the JWT secret.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jwtSecretSecretName": {
+          "description": "Name of an existing Secret holding the JWT secret. Use instead of `config.jwtSecret`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licenseKey": {
+          "description": "Retool license key. Ignored when `config.licenseKeySecretName` is set.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licenseKeySecretKey": {
+          "description": "Key in `config.licenseKeySecretName` holding the license key.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licenseKeySecretName": {
+          "description": "Name of an existing Secret holding the license key. Use instead of `config.licenseKey`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "postgresPoolMaxSize": {
+          "description": "Maximum Postgres pool connections for the backend. Sets `DBCONNECTOR_POSTGRES_POOL_MAX_SIZE`; empty uses Retool's built-in default.",
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9]*$"
+        },
+        "postgresql": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "description": "Alias for `config.postgresql.db`, used when `db` is unset.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "db": {
+              "description": "Database name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "host": {
+              "description": "Hostname of the external Postgres database. Used when `postgresql.enabled` is false.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "password": {
+              "description": "Database password. Ignored when `passwordSecretName` is set.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "passwordSecretKey": {
+              "description": "Key in `passwordSecretName` holding the database password.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "passwordSecretName": {
+              "description": "Name of an existing Secret holding the database password. Use instead of `password`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "port": {
+              "description": "Port of the external Postgres database.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
+            },
+            "ssl_enabled": {
+              "description": "Connect to Postgres over SSL. Sets `POSTGRES_SSL_ENABLED`; set it here rather than in `env`.",
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ],
+              "enum": [
+                true,
+                false,
+                "true",
+                "false",
+                null
+              ]
+            },
+            "user": {
+              "description": "Database user.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "useInsecureCookies": {
+          "description": "Serve the session cookie without the `Secure` flag. Only enable this when Retool is served over plain HTTP.",
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "true",
+            "false"
+          ]
+        }
+      }
+    },
+    "fullnameOverride": {
+      "description": "Override the full name used for resource names. Truncated to 63 characters.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "image": {
       "type": "object",
       "required": [
@@ -36,6 +265,118 @@
           "description": "Retool version to deploy, e.g. `4.86.0-stable`. Required: the chart does not pick a version for you.",
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "nameOverride": {
+      "description": "Override the chart name used in resource names.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "postgresql": {
+      "type": "object",
+      "properties": {
+        "auth": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "description": "Database name.",
+              "type": "string"
+            },
+            "password": {
+              "description": "Password for `postgresql.auth.username`. Not used when the username is `postgres`.",
+              "type": "string"
+            },
+            "postgresPassword": {
+              "description": "Password for the `postgres` admin user. When unset, a random one is generated on first install; set it so a reinstall keeps working with the existing volume.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "username": {
+              "description": "Database user. With `postgres`, Retool connects with the admin password `postgresql.auth.postgresPassword`.",
+              "type": "string"
+            }
+          }
+        },
+        "enabled": {
+          "description": "Deploy the bundled Postgres subchart and connect Retool to it. Not suitable for production: set to false and configure `config.postgresql` instead.",
+          "type": "boolean"
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "repository": {
+              "description": "Postgres image repository.",
+              "type": "string"
+            },
+            "tag": {
+              "description": "Postgres image tag.",
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        },
+        "nameOverride": {
+          "description": "Override the subchart name used in the Postgres resource names, and so in the host Retool connects to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "postgresqlDataDir": {
+          "description": "Postgres data directory.",
+          "type": "string"
+        },
+        "primary": {
+          "type": "object",
+          "properties": {
+            "persistence": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Persist Postgres data in a PersistentVolumeClaim.",
+                  "type": "boolean"
+                },
+                "mountPath": {
+                  "description": "Mount path of the Postgres volume.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "service": {
+          "type": "object",
+          "properties": {
+            "port": {
+              "description": "Port Retool connects to. Must match the subchart's service port, `postgresql.primary.service.ports.postgresql`.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "minimum": 0,
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "ssl_enabled": {
+          "description": "Connect to the bundled Postgres over SSL. Sets `POSTGRES_SSL_ENABLED`.",
+          "type": [
+            "boolean",
+            "string"
+          ],
+          "enum": [
+            true,
+            false,
+            "true",
+            "false"
+          ]
         }
       }
     }
