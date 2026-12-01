@@ -88,6 +88,12 @@ sysctl -w kernel.apparmor_restrict_unprivileged_userns=1 || {
   echo "  WARNING: sysctl not available (older kernel?), test may not be meaningful."
 }
 
+# Left at the host's default, so each runner tests its own: 0 on Ubuntu 24.04,
+# 1 on 26.04. At 1 runc's switch to a container's profile is stacked onto
+# unconfined, which the profiles must handle (see apparmor_nsjail_configmap.yaml).
+echo "  Kernel $(uname -r); kernel.apparmor_restrict_unprivileged_unconfined=$(sysctl -n kernel.apparmor_restrict_unprivileged_unconfined 2>/dev/null || echo unset)"
+TEST_START=$(date '+%Y-%m-%d %H:%M:%S')
+
 # ---------------------------------------------------------------------------
 # ip6table_filter — the code executor's IPv6 iptables rules need it
 # ---------------------------------------------------------------------------
@@ -204,33 +210,97 @@ fi
 # ---------------------------------------------------------------------------
 echo "=== Testing retool-agent-sandbox profile ==="
 
-kubectl run test-sandbox -n "$NAMESPACE" --image=busybox:1.37 --restart=Never \
-  --overrides='{
-    "spec": {
-      "containers": [{
-        "name": "test-sandbox",
-        "image": "busybox:1.37",
-        "command": ["sleep", "120"],
-        "securityContext": {
-          "appArmorProfile": {"type": "Localhost", "localhostProfile": "retool-agent-sandbox"}
-        }
-      }]
-    }
-  }' -- sleep 120 2>/dev/null || true
+# Runs like a sandbox job pod: non-root, no privilege escalation, no
+# capabilities. The real sandbox's start.sh execs /retool/agent_executor/oci,
+# which creates every namespace. The pod puts a script at that path, so the
+# retool-agent-sandbox-userns attachment applies to it the same way. A shell
+# runs it, like start.sh: runc's own exec into the container never attaches.
+kubectl apply -n "$NAMESPACE" -f - <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-sandbox
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+  containers:
+    - name: test-sandbox
+      image: busybox:1.37
+      command: ["sleep", "300"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        appArmorProfile:
+          type: Localhost
+          localhostProfile: retool-agent-sandbox
+      volumeMounts:
+        - name: agent-executor
+          mountPath: /retool/agent_executor
+  volumes:
+    - name: agent-executor
+      emptyDir: {}
+EOF
 
 kubectl wait --for=condition=Ready pod/test-sandbox -n "$NAMESPACE" --timeout=60s
 
+# What the sandbox does: a user and network namespace like spawnRunsc, then a
+# child stopped by a signal and a child's environ read, which need the profile's
+# signal and ptrace rules to match its own stacked label.
+SANDBOX_CHECKS='echo "label=$(cat /proc/self/attr/current)"
+unshare -U -r -n -m -p -f true && echo userns=ok
+sleep 30 & c=$!; kill -TERM $c && echo kill=ok; wait $c
+sleep 30 & c=$!; cat /proc/$c/environ >/dev/null && echo read=ok; kill $c'
+
+kubectl exec test-sandbox -n "$NAMESPACE" -- sh -c "printf '#!/bin/sh\n%s\n' '$SANDBOX_CHECKS' > /retool/agent_executor/oci && chmod +x /retool/agent_executor/oci"
+
 CURRENT=$(kubectl exec test-sandbox -n "$NAMESPACE" -- cat /proc/self/attr/current 2>/dev/null || echo "UNKNOWN")
-if echo "$CURRENT" | grep -q "retool-agent-sandbox (enforce)"; then
-  pass "test-sandbox pod running under retool-agent-sandbox profile"
+if [[ "$CURRENT" == "retool-agent-sandbox "* || "$CURRENT" == "retool-agent-sandbox//&"* ]]; then
+  pass "test-sandbox pod running under retool-agent-sandbox profile ($CURRENT)"
 else
-  fail "test-sandbox pod profile is '$CURRENT', expected 'retool-agent-sandbox (enforce)'"
+  fail "test-sandbox pod profile is '$CURRENT', expected retool-agent-sandbox"
 fi
 
-if kubectl exec test-sandbox -n "$NAMESPACE" -- unshare --user --mount --pid --fork echo "OK" 2>/dev/null; then
-  pass "unshare --user --mount --pid --fork succeeds under retool-agent-sandbox"
+OUT=$(kubectl exec test-sandbox -n "$NAMESPACE" -- sh -c /retool/agent_executor/oci 2>&1 || true)
+echo "$OUT" | sed 's/^/    /'
+if [[ "$OUT" == *"label=retool-agent-sandbox"* && "$OUT" != *"label="*"unconfined"* ]]; then
+  pass "/retool/agent_executor/oci runs under retool-agent-sandbox without an unconfined layer"
 else
-  fail "unshare --user --mount --pid --fork FAILED under retool-agent-sandbox"
+  fail "/retool/agent_executor/oci should run under retool-agent-sandbox without an unconfined layer"
+fi
+for check in userns kill read; do
+  if [[ "$OUT" == *"$check=ok"* ]]; then
+    pass "$check check succeeds in /retool/agent_executor/oci"
+  else
+    fail "$check check FAILED in /retool/agent_executor/oci"
+  fi
+done
+
+# The shell kubectl exec starts runs as retool-agent-sandbox//&unconfined on
+# hosts that stack (Ubuntu 26.04), and as retool-agent-sandbox elsewhere. Its own
+# children must still take signals, and only oci may create user namespaces
+# where the host stacks.
+OUT=$(kubectl exec test-sandbox -n "$NAMESPACE" -- sh -c 'sleep 30 & c=$!; kill -TERM $c && echo kill=ok' 2>&1 || true)
+if [[ "$OUT" == *"kill=ok"* ]]; then
+  pass "a shell under $CURRENT can signal its own child"
+else
+  fail "a shell under $CURRENT could not signal its own child: $OUT"
+fi
+if [[ "$CURRENT" == *"//&unconfined"* ]]; then
+  if kubectl exec test-sandbox -n "$NAMESPACE" -- unshare -U -r -n true 2>/dev/null; then
+    fail "unshare outside /retool/agent_executor/oci created a user namespace under $CURRENT"
+  else
+    pass "unshare outside /retool/agent_executor/oci is still denied under $CURRENT"
+  fi
+else
+  if kubectl exec test-sandbox -n "$NAMESPACE" -- unshare -U -r -n -m -p -f true 2>/dev/null; then
+    pass "unshare -U -r -n -m -p -f succeeds under retool-agent-sandbox"
+  else
+    fail "unshare -U -r -n -m -p -f FAILED under retool-agent-sandbox"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -289,5 +359,9 @@ echo ""
 echo "=== Results: $passed passed, $failed failed ==="
 
 if [[ $failed -gt 0 ]]; then
+  echo ""
+  echo "=== AppArmor kernel lines since $TEST_START ==="
+  journalctl -k --since "$TEST_START" --no-pager 2>/dev/null \
+    | grep -E 'apparmor="(DENIED|AUDIT)"' | grep -v 'cri-containerd.apparmor.d' | tail -40 || true
   exit 1
 fi
