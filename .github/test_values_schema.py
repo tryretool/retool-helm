@@ -518,6 +518,17 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","port":-1}]',
         )
 
+    def test_empty_mcp_settings_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "mcp.service.externalPort=",
+            "--set", "mcp.service.internalPort=",
+            "--set", "mcp.startupProbe.failureThreshold=",
+            "--set", "mcp.test.imagePullPolicy=",
+            "--set-json", 'mcp.ingress.paths=[{"path":"/mcp","pathType":""}]',
+            "--set-json", 'mcp.httpRoute.rules=[{"path":"/mcp","pathType":""}]',
+        )
+
     def test_mcp_enabled_rejects_a_string(self):
         # Tested with `if`, so the string "false" would deploy MCP.
         self.assert_rejected("mcp.enabled", "--set-string", "mcp.enabled=false")

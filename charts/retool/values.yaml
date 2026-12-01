@@ -1146,7 +1146,7 @@ mcp:
     # @schema type: string
     # -- Image for the `helm test` Job. It needs Python 3 with the standard library; `image.pullSecrets` apply.
     image: python:3.12-alpine
-    # @schema type: string; enum: [Always, IfNotPresent, Never]
+    # @schema type: string; enum: [Always, IfNotPresent, Never, ""]
     # -- Image pull policy for the `helm test` Job.
     imagePullPolicy: IfNotPresent
 
@@ -1189,7 +1189,7 @@ mcp:
     # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- Consecutive failures before the container is restarted. With the defaults, the MCP server has 3 minutes to start.
     failureThreshold: 18
 
@@ -1368,7 +1368,7 @@ mcp:
     # ImplementationSpecific), port, and target (mcp, the default, or
     # backendInternal for the backend API Service). port defaults to the target
     # Service's externalPort.
-    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", "", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
     # -- MCP paths added to the chart's Ingress in `direct` mode.
     paths:
       - path: /.well-known/oauth-authorization-server
@@ -1394,7 +1394,7 @@ mcp:
     # Exact for backendInternal), port, and target (mcp, the default, or
     # backendInternal for the backend API Service). port defaults to the target
     # Service's externalPort.
-    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", "", null]}, "port": {"type": ["integer", "string", "null"], "pattern": "^[0-9]+$", "minimum": 0}, "target": {"type": ["string", "null"]}}
     # -- MCP rules added to the chart's HTTPRoute in `direct` mode.
     rules:
       - path: /.well-known/oauth-authorization-server
@@ -1405,10 +1405,10 @@ mcp:
       - path: /mcp
 
   service:
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- MCP Service port.
     externalPort: 4010
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- Container port the MCP server listens on and the Service targets.
     internalPort: 4010
     # @schema type: [object, null]

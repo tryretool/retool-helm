@@ -1418,6 +1418,7 @@
                       "Exact",
                       "PathPrefix",
                       "RegularExpression",
+                      "",
                       null
                     ]
                   },
@@ -1476,6 +1477,7 @@
                       "Exact",
                       "Prefix",
                       "ImplementationSpecific",
+                      "",
                       null
                     ]
                   },
@@ -1550,7 +1552,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "internalPort": {
               "description": "Container port the MCP server listens on and the Service targets.",
@@ -1560,7 +1562,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "labels": {
               "description": "Labels added to the MCP Service.",
@@ -1586,7 +1588,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "host": {
               "description": "Host the probe connects to.",
@@ -1663,7 +1665,8 @@
               "enum": [
                 "Always",
                 "IfNotPresent",
-                "Never"
+                "Never",
+                ""
               ]
             },
             "publicUrl": {
