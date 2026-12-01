@@ -28,7 +28,8 @@
         "claims": {
           "type": ["array", "null"]
         }
-      }
+      },
+      "additionalProperties": false
     }
   }
 }

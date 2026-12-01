@@ -6665,7 +6665,8 @@
                 "$ref": "#/$defs/definitions.json/definitions/quantity"
               }
             }
-          }
+          },
+          "additionalProperties": false
         }
       }
     }
