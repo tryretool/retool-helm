@@ -134,8 +134,62 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | networkPolicy.blockCloudMetadataEgress | bool | null: on when blob storage is keyless (no static credential set), off otherwise | Block backend egress to the cloud metadata endpoint (169.254.169.254). `true`/`false` force it on or off. |
 | networkPolicy.blockedRanges | list | `[]` | Additional IPv4 CIDRs to deny in backend egress, e.g. private ranges user-defined requests should not reach. |
 | networkPolicy.blockedRanges6 | list | `[]` | IPv6 CIDRs to deny in backend egress. Empty leaves IPv6 egress fully allowed. |
+| livenessProbe.enabled | bool | `true` | Enable the liveness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one. |
+| livenessProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| livenessProbe.host | string | the Pod IP | Host the probe connects to. On IPv6-primary or dual-stack clusters, set `127.0.0.1` so the kubelet probes the IPv4 loopback; some services (e.g. the code executor) listen on IPv4 only. |
+| livenessProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| livenessProbe.initialDelaySeconds | int | `30` | Seconds after container start before the first probe. |
+| livenessProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| livenessProbe.periodSeconds | int | `10` | Seconds between probes. Only the backend uses it; the other pods use the Kubernetes default. |
+| livenessProbe.failureThreshold | int | `3` | Consecutive failures before the container is restarted. |
+| readinessProbe.enabled | bool | `true` | Enable the readiness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one. |
+| readinessProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| readinessProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| readinessProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| readinessProbe.initialDelaySeconds | int | `30` | Seconds after container start before the first probe. |
+| readinessProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| readinessProbe.periodSeconds | int | `10` | Seconds between probes. |
+| readinessProbe.successThreshold | int | `5` | Consecutive successes before the pod is marked ready. |
+| preStopHook.enabled | bool | `true` | Sleep 30 seconds before the backend container stops, so load balancers stop sending it traffic first. |
+| startupProbe.enabled | bool | `true` | Enable the backend startup probe. |
+| startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. With the defaults, the backend has 5 minutes to start. `0` uses the Kubernetes default. |
+| extraContainers | string | `nil` | Extra containers added to the Retool pods, as a YAML string holding a list of container specs. |
+| extraVolumeMounts | list | `[]` | Extra volume mounts added to the Retool containers, in Kubernetes `VolumeMount` form. |
+| extraVolumes | list | `[]` | Extra volumes added to the Retool pods, in Kubernetes `Volume` form. |
+| resources | object | `{"limits":{"cpu":"4096m","memory":"8192Mi"},"requests":{"cpu":"2048m","memory":"4096Mi"}}` | Resources for the backend, jobs-runner, dbconnector and workflows backend pods. Also the default for the workflow and agent workers, git server and app serving layer when they don't set their own. |
+| priorityClassName | string | `""` | PriorityClass for the Retool pods. Empty uses the cluster default. |
+| affinity | object | `{"podAntiAffinity":{"preferredDuringSchedulingIgnoredDuringExecution":[{"podAffinityTerm":{"labelSelector":{"matchExpressions":[{"key":"app.kubernetes.io/name","operator":"In","values":["retool"]}]},"topologyKey":"kubernetes.io/hostname"},"weight":100}]}}` | Affinity for the backend, jobs-runner, dbconnector, workflows backend, multiplayer and MCP pods, and the default for the workflow and agent workers, git server and app serving layer. The default prefers spreading Retool pods across nodes. The code executor uses `codeExecutor.affinity` instead. |
+| tolerations | list | `[]` | Tolerations for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own. |
+| topologySpreadConstraints | list | `[]` | Topology spread constraints for the backend, workflows backend, workflow and agent workers, and code executor. Each component spreads its own pods. |
+| nodeSelector | object | `{"kubernetes.io/arch":"amd64"}` | Node selector for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own. |
+| podAnnotations | object | `{}` | Annotations added to the Retool pods. |
+| revisionHistoryLimit | int | `3` | Number of old ReplicaSets to keep for rollbacks. |
+| podDisruptionBudget | object | `{}` | PodDisruptionBudget spec for each Retool deployment except the jobs-runner, multiplayer, MCP and telemetry, with `minAvailable` or `maxUnavailable` as a pod count (`1`) or a percentage (`"50%"`). Empty creates none. |
+| podLabels | object | `{}` | Labels added to the Retool pods. |
+| persistentVolumeClaim.enabled | bool | `false` | Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set. |
+| persistentVolumeClaim.existingClaim | string | `""` | Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset. |
+| persistentVolumeClaim.annotations | object | `{}` | Annotations added to the created PVC. |
+| persistentVolumeClaim.accessModes | list | `["ReadWriteOnce"]` | Access modes of the created PVC. |
+| persistentVolumeClaim.size | string | `"15Gi"` | Requested size of the created PVC. |
+| persistentVolumeClaim.storageClass | string | `""` | StorageClass of the created PVC. `"-"` sets `storageClassName: ""`, which disables dynamic provisioning; empty uses the cluster default. |
+| persistentVolumeClaim.mountPath | string | `"/retool_backend/pv-data"` | Path the volume is mounted at. Empty adds the volume to the pods without mounting it. |
+| securityContext.enabled | bool | `false` | Set a pod security context with `runAsUser` and `fsGroup` on the main Retool pods. The code executor, JS executor, agent sandbox and telemetry pods set their own. |
+| securityContext.runAsUser | int | `1000` | User ID the containers run as. |
+| securityContext.fsGroup | int | `2000` | Group ID that owns mounted volumes. |
+| securityContext.extraSecurityContext | object | `{}` | Additional pod security context fields for the main Retool pods except the dbconnector, in Kubernetes `PodSecurityContext` form. Applied when `enabled` is true. |
+| extraConfigMapMounts | list | `[]` | ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead. |
+| initContainers | object | `{}` | Init containers for the Retool pods, as a map of container name to container spec. |
+| extraManifests | list | `[]` | Extra Kubernetes manifests to deploy with the chart. Each is rendered with `tpl`, so it can use template expressions. |
 | securityGroupPolicy.enabled | bool | `false` | Create an AWS SecurityGroupPolicy for Retool pods (EKS security groups for pods). |
 | securityGroupPolicy.groupIds | list | `[]` | Security group IDs to attach, e.g. `[sg-0123456789abcdef0]`. |
+| hostAliases | list | `[]` | Host aliases for the backend pods, in Kubernetes `HostAlias` form. |
 | clusterDomain | string | `"cluster.local"` | The cluster's DNS domain. Retool gets fully qualified Service addresses (`<service>.<namespace>.svc.<clusterDomain>`), since it resolves them without the pod's DNS search list. |
 
 ----------------------------------------------

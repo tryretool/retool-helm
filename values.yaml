@@ -471,94 +471,145 @@ networkPolicy:
   # -- IPv6 CIDRs to deny in backend egress. Empty leaves IPv6 egress fully allowed.
   blockedRanges6: []
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# The backend, workflows backend, workflow and agent workers, code executor and
+# dbconnector use these settings. The jobs-runner, multiplayer and MCP pods have their own
+# probe timings but take `host` and `scheme` from here.
 livenessProbe:
+  # @schema type: boolean
+  # -- Enable the liveness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one.
   enabled: true
+  # @schema type: string
+  # -- HTTP path the probe requests.
   path: /api/checkHealth
-  # host and scheme are optional. On IPv6-primary or dual-stack clusters, set
-  # host to 127.0.0.1 so the kubelet probes the IPv4 loopback. Some services
-  # (e.g. code-executor) listen on IPv4 only, so probing the Pod's IPv6 address
-  # fails with "connection refused" and the pod CrashLoops. Leave unset for the
-  # default behavior (the kubelet probes the Pod IP).
-  # host: 127.0.0.1
-  # scheme: HTTP
+  # @schema type: [string, null]
+  # -- (string) Host the probe connects to. On IPv6-primary or dual-stack clusters, set `127.0.0.1` so the kubelet probes the IPv4 loopback; some services (e.g. the code executor) listen on IPv4 only.
+  # @default -- the Pod IP
+  host:
+  # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+  # -- (string) Scheme the probe uses.
+  # @default -- `HTTP`
+  scheme:
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds after container start before the first probe.
   initialDelaySeconds: 30
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds before the probe times out.
   timeoutSeconds: 10
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds between probes. Only the backend uses it; the other pods use the Kubernetes default.
   periodSeconds: 10
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Consecutive failures before the container is restarted.
   failureThreshold: 3
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Used by the same pods as `livenessProbe`.
 readinessProbe:
+  # @schema type: boolean
+  # -- Enable the readiness probe on the backend, workflows backend, workflow worker and code executor pods. The dbconnector always has one.
   enabled: true
+  # @schema type: string
+  # -- HTTP path the probe requests.
   path: /api/checkHealth
-  # Optional; see livenessProbe above. Set host: 127.0.0.1 on IPv6/dual-stack clusters.
-  # host: 127.0.0.1
-  # scheme: HTTP
+  # @schema type: [string, null]
+  # -- (string) Host the probe connects to. See `livenessProbe.host`.
+  # @default -- the Pod IP
+  host:
+  # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+  # -- (string) Scheme the probe uses.
+  # @default -- `HTTP`
+  scheme:
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds after container start before the first probe.
   initialDelaySeconds: 30
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds before the probe times out.
   timeoutSeconds: 10
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds between probes.
   periodSeconds: 10
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Consecutive successes before the pod is marked ready.
   successThreshold: 5
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 preStopHook:
+  # @schema type: boolean
+  # -- Sleep 30 seconds before the backend container stops, so load balancers stop sending it traffic first.
   enabled: true
 
 # Startup probe for the main backend. Other deployments have their own
-# <component>.startupProbe, also enabled by default. Set enabled: false to
-# disable a given deployment. Optional host/scheme: see livenessProbe.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# <component>.startupProbe, also enabled by default.
 startupProbe:
+  # @schema type: boolean
+  # -- Enable the backend startup probe.
   enabled: true
+  # @schema type: string
+  # -- HTTP path the probe requests.
   path: /api/checkHealth
-  # Optional; see livenessProbe above. Set host: 127.0.0.1 on IPv6/dual-stack clusters.
-  # host: 127.0.0.1
-  # scheme: HTTP
+  # @schema type: [string, null]
+  # -- (string) Host the probe connects to. See `livenessProbe.host`.
+  # @default -- the Pod IP
+  host:
+  # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+  # -- (string) Scheme the probe uses.
+  # @default -- `HTTP`
+  scheme:
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds after container start before the first probe.
   initialDelaySeconds: 0
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds before the probe times out.
   timeoutSeconds: 10
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds between probes.
   periodSeconds: 10
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Consecutive successes before the probe passes.
   successThreshold: 1
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Consecutive failures before the container is restarted. With the defaults, the backend has 5 minutes to start. `0` uses the Kubernetes default.
   failureThreshold: 30
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
-extraContainers: []
+# A YAML string (not a list), rendered with `tpl` so it can use template
+# expressions. Example:
+#   extraContainers: |
+#     - name: sidecar
+#       image: busybox
+#       command: ["sleep", "infinity"]
+# @schema type: [string, array, object, null]; maxItems: 0; maxProperties: 0
+# -- (string) Extra containers added to the Retool pods, as a YAML string holding a list of container specs.
+extraContainers:
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [array, object, null]; maxProperties: 0
+# -- (list) Extra volume mounts added to the Retool containers, in Kubernetes `VolumeMount` form.
 extraVolumeMounts: []
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [array, object, null]; maxProperties: 0
+# -- (list) Extra volumes added to the Retool pods, in Kubernetes `Volume` form.
 extraVolumes: []
 
-# These resource specifications will apply to the main backend, jobs-runner, dbconnector, and workflows-backend pods unless container specific resources are set.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# If you have more than 1 replica, the minimum recommended resources are
+# cpu: 2048m and memory: 4096Mi. With only 1 replica, double those.
+# @schema type: object; $ref: schema/definitions.json#/definitions/resources
+# -- Resources for the backend, jobs-runner, dbconnector and workflows backend pods. Also the default for the workflow and agent workers, git server and app serving layer when they don't set their own.
 resources:
-  # If you have more than 1 replica, the minimum recommended resources configuration is as follows:
-  # - cpu: 2048m
-  # - memory: 4096Mi
-  # If you only have 1 replica, please double the above numbers.
+  # @schema hidden
   limits:
     cpu: 4096m
     memory: 8192Mi
+  # @schema hidden
   requests:
     cpu: 2048m
     memory: 4096Mi
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [string, null]
+# -- PriorityClass for the Retool pods. Empty uses the cluster default.
 priorityClassName: ""
 
-# Affinity for pod assignment
 # Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [object, null]
+# -- Affinity for the backend, jobs-runner, dbconnector, workflows backend, multiplayer and MCP pods, and the default for the workflow and agent workers, git server and app serving layer. The default prefers spreading Retool pods across nodes. The code executor uses `codeExecutor.affinity` instead.
 affinity:
+  # @schema hidden
   podAntiAffinity:
     preferredDuringSchedulingIgnoredDuringExecution:
       - weight: 100
@@ -571,14 +622,11 @@ affinity:
                   - retool
           topologyKey: "kubernetes.io/hostname"
 
-# Tolerations for pod assignment
-# Ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
+# @schema type: [array, null]
+# -- Tolerations for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own.
 tolerations: []
 
-# Topology spread constraints for pod assignment. Applies to the main backend,
-# the workflow backend, the workflow and agent workers, and the code executor.
 # A constraint without a labelSelector gets the selector labels of the pod's own
 # component, so a single list spreads each component independently.
 # Per-component overrides. The most specific block that sets the key wins and
@@ -592,44 +640,43 @@ tolerations: []
 #   agents.evalWorker.topologySpreadConstraints
 #   codeExecutor.topologySpreadConstraints
 # Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Example:
+#   topologySpreadConstraints:
+#     - maxSkew: 1
+#       topologyKey: topology.kubernetes.io/zone
+#       whenUnsatisfiable: DoNotSchedule
+#     - maxSkew: 2
+#       topologyKey: kubernetes.io/hostname
+#       whenUnsatisfiable: ScheduleAnyway
+# @schema type: [array, object, null]; maxProperties: 0
+# -- (list) Topology spread constraints for the backend, workflows backend, workflow and agent workers, and code executor. Each component spreads its own pods.
 topologySpreadConstraints: []
-#  - maxSkew: 1
-#    topologyKey: topology.kubernetes.io/zone
-#    whenUnsatisfiable: DoNotSchedule
-#  - maxSkew: 2
-#    topologyKey: kubernetes.io/hostname
-#    whenUnsatisfiable: ScheduleAnyway
 
-# Node labels for pod assignment
-# Ref: https://kubernetes.io/docs/user-guide/node-selection/
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector
+# @schema type: [object, null]
+# -- Node selector for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own.
 nodeSelector:
+  # @schema hidden
   kubernetes.io/arch: amd64
 
-# Common annotations for all pods.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [object, null]
+# -- Annotations added to the Retool pods.
 podAnnotations: {}
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+# -- Number of old ReplicaSets to keep for rollbacks.
 revisionHistoryLimit: 3
 
-# Optional pod disruption budget, for ensuring higher availability of the
-# Retool application.  Specify either minAvailable or maxUnavailable, as
-# either an integer pod count (1) or a string percentage ("50%").
 # Ref: https://kubernetes.io/docs/tasks/run-application/configure-pdb/
-#
 # Example:
-# podDisruptionBudget:
-#   maxUnavailable: 1
+#   podDisruptionBudget:
+#     maxUnavailable: 1
+# @schema type: [object, null]
+# -- PodDisruptionBudget spec for each Retool deployment except the jobs-runner, multiplayer, MCP and telemetry, with `minAvailable` or `maxUnavailable` as a pod count (`1`) or a percentage (`"50%"`). Empty creates none.
+podDisruptionBudget: {}
 
-# Common labels for all pods (backend and job runner) for pod assignment
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [object, null]
+# -- Labels added to the Retool pods.
 podLabels: {}
 
 # Increasing replica count will deploy a separate pod for backend and jobs
@@ -2234,56 +2281,72 @@ retool-temporal-services-helm:
   admintools:
     enabled: false
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 persistentVolumeClaim:
-  # set to true to use pvc
+  # @schema type: boolean
+  # -- Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set.
   enabled: false
-  # set to the name of the existing pvc
+  # @schema type: [string, boolean, null]
+  # -- Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset.
   existingClaim: ""
+  # @schema type: [object, null]
+  # -- Annotations added to the created PVC.
   annotations: {}
+  # @schema type: [array, null]
+  # -- Access modes of the created PVC.
   accessModes:
     - ReadWriteOnce
+  # @schema type: [string, number]; $ref: schema/definitions.json#/definitions/quantity
+  # -- Requested size of the created PVC.
   size: "15Gi"
-  ## If defined, storageClassName: <storageClass>
-  ## If set to "-", storageClassName: "", which disables dynamic provisioning
-  ## If undefined (the default) or set to null, no storageClassName spec is
-  ##   set, choosing the default provisioner.  (gp2 on AWS, standard on
-  ##   GKE, AWS & OpenStack)
-  ##
+  # @schema type: [string, null]
+  # -- StorageClass of the created PVC. `"-"` sets `storageClassName: ""`, which disables dynamic provisioning; empty uses the cluster default.
   storageClass: ""
+  # @schema type: [string, null]
+  # -- Path the volume is mounted at. Empty adds the volume to the pods without mounting it.
   mountPath: /retool_backend/pv-data
 
-# default security context
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 securityContext:
+  # @schema type: boolean
+  # -- Set a pod security context with `runAsUser` and `fsGroup` on the main Retool pods. The code executor, JS executor, agent sandbox and telemetry pods set their own.
   enabled: false
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- User ID the containers run as.
   runAsUser: 1000
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Group ID that owns mounted volumes.
   fsGroup: 2000
-  # Use this section to define additional pod security context values for primary Retool pods not provided by default.
-  # See this doc for options allowed here (ensure the Kubernetes version matches the version of the Kubernetes cluster you are deploying to): https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#podsecuritycontext-v1-core
+  # See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#podsecuritycontext-v1-core
+  # for the fields allowed here (match the version of your cluster).
+  # @schema type: [object, null]
+  # -- Additional pod security context fields for the main Retool pods except the dbconnector, in Kubernetes `PodSecurityContext` form. Applied when `enabled` is true.
   extraSecurityContext: {}
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: [array, object, null]
+# -- (list) ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead.
 extraConfigMapMounts: []
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# A list also works, but its containers are named by index ("0", "1", ...).
+# Example:
+#   initContainers:
+#     wait-for-db:
+#       image: busybox
+#       command: ["sh", "-c", "until nc -z db 5432; do sleep 2; done"]
+# @schema type: [object, array, null]
+# -- (object) Init containers for the Retool pods, as a map of container name to container spec.
 initContainers: {}
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Example:
+#   extraManifests:
+#     - apiVersion: cloud.google.com/v1beta1
+#       kind: BackendConfig
+#       metadata:
+#         name: "{{ .Release.Name }}-testing"
+#       spec:
+#         securityPolicy:
+#           name: "my-gcp-cloud-armor-policy"
+# @schema type: [array, object, null]
+# -- (list) Extra Kubernetes manifests to deploy with the chart. Each is rendered with `tpl`, so it can use template expressions.
 extraManifests: []
-# extraManifests:
-#  - apiVersion: cloud.google.com/v1beta1
-#    kind: BackendConfig
-#    metadata:
-#      name: "{{ .Release.Name }}-testing"
-#    spec:
-#      securityPolicy:
-#        name: "my-gcp-cloud-armor-policy"
 
 # Ref: https://docs.aws.amazon.com/eks/latest/userguide/security-groups-for-pods.html
 securityGroupPolicy:
@@ -2294,15 +2357,15 @@ securityGroupPolicy:
   # -- Security group IDs to attach, e.g. `[sg-0123456789abcdef0]`.
   groupIds: []
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
-hostAliases: {}
-# Support hostAliases on the backend deployment
-# hostAliases:
-#   - ip: 1.1.1.1
-#     hostnames:
-#     - test.com
-#     - anothertest.com
+# Example:
+#   hostAliases:
+#     - ip: 1.1.1.1
+#       hostnames:
+#         - test.com
+#         - anothertest.com
+# @schema type: [array, object, null]; maxProperties: 0
+# -- (list) Host aliases for the backend pods, in Kubernetes `HostAlias` form.
+hostAliases: []
 
 # @schema type: [string, null]
 # -- The cluster's DNS domain. Retool gets fully qualified Service addresses (`<service>.<namespace>.svc.<clusterDomain>`), since it resolves them without the pod's DNS search list.

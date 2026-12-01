@@ -247,6 +247,114 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-string", "networkPolicy.blockCloudMetadataEgress=false",
         )
 
+    # pod settings
+
+    def test_probe_numbers_accept_numeric_strings(self):
+        self.assert_accepted(
+            "--set-string", "livenessProbe.initialDelaySeconds=45",
+            "--set-string", "readinessProbe.successThreshold=2",
+            "--set-string", "startupProbe.failureThreshold=60",
+        )
+
+    def test_probe_numbers_reject_non_numeric_strings(self):
+        self.assert_rejected("livenessProbe.timeoutSeconds", "--set", "livenessProbe.timeoutSeconds=10s")
+        self.assert_rejected("readinessProbe.periodSeconds", "--set-string", "readinessProbe.periodSeconds=-1")
+        self.assert_rejected("startupProbe.failureThreshold", "--set-json", "startupProbe.failureThreshold=1.5")
+
+    def test_empty_probe_scheme_is_accepted(self):
+        # Templates omit an empty scheme, so Kubernetes uses HTTP.
+        self.assert_accepted(
+            "--set", "livenessProbe.scheme=",
+            "--set", "readinessProbe.scheme=",
+            "--set", "startupProbe.scheme=",
+        )
+
+    def test_negative_integer_probe_number_is_rejected(self):
+        self.assert_rejected("livenessProbe.periodSeconds", "--set-json", "livenessProbe.periodSeconds=-1")
+
+    def test_probe_scheme_rejects_unknown_scheme(self):
+        self.assert_rejected("livenessProbe.scheme", "--set", "livenessProbe.scheme=TCP")
+        self.assert_rejected("startupProbe.scheme", "--set", "startupProbe.scheme=http")
+
+    def test_probe_enabled_rejects_a_string(self):
+        self.assert_rejected("readinessProbe.enabled", "--set-string", "readinessProbe.enabled=false")
+        self.assert_rejected("preStopHook.enabled", "--set-string", "preStopHook.enabled=false")
+
+    def test_extra_containers_accepts_a_yaml_string(self):
+        self.assert_accepted("--set-string", "extraContainers=- name: sidecar\n  image: busybox")
+
+    def test_extra_containers_rejects_a_list(self):
+        # The templates pass it to `tpl`, which fails on a list.
+        self.assert_rejected("extraContainers", "--set-json", 'extraContainers=[{"name":"sidecar","image":"busybox"}]')
+
+    def test_extra_volumes_accept_lists(self):
+        self.assert_accepted(
+            "--set-json", 'extraVolumes=[{"name":"scratch","emptyDir":{}}]',
+            "--set-json", 'extraVolumeMounts=[{"name":"scratch","mountPath":"/scratch"}]',
+        )
+        # No accepted case for a non-empty extraConfigMapMounts: the backend template
+        # renders its mounts outside the container's volumeMounts, so it can't render.
+
+    def test_extra_volumes_reject_non_empty_maps_and_strings(self):
+        self.assert_rejected("extraVolumes", "--set-json", 'extraVolumes={"name":"scratch"}')
+        self.assert_rejected("extraVolumeMounts", "--set", "extraVolumeMounts=scratch")
+        self.assert_rejected("extraConfigMapMounts", "--set", "extraConfigMapMounts=my-ca")
+
+    def test_resources_accepts_quantities(self):
+        self.assert_accepted("--set-string", "resources.limits.cpu=2", "--set-json", "resources.requests.cpu=1")
+
+    def test_resources_rejects_non_quantity(self):
+        self.assert_rejected("resources.limits.cpu", "--set-json", 'resources.limits.cpu={"a":1}')
+
+    def test_scheduling_keys_accept_kubernetes_structures(self):
+        self.assert_accepted(
+            "--set-json", 'tolerations=[{"key":"dedicated","operator":"Exists","effect":"NoSchedule"}]',
+            "--set-json", 'nodeSelector={"pool":"retool"}',
+            "--set-json", 'affinity={}',
+            "--set-json", 'topologySpreadConstraints=[{"maxSkew":1,"topologyKey":"kubernetes.io/hostname","whenUnsatisfiable":"ScheduleAnyway"}]',
+            "--set-json", 'podAnnotations={"a":"b"}',
+            "--set-json", 'podLabels={"team":"x"}',
+        )
+
+    def test_scheduling_keys_reject_wrong_shapes(self):
+        self.assert_rejected("tolerations", "--set-json", 'tolerations={"key":"dedicated"}')
+        self.assert_rejected("nodeSelector", "--set-json", 'nodeSelector=["pool"]')
+        self.assert_rejected("affinity", "--set", "affinity=none")
+        self.assert_rejected("topologySpreadConstraints", "--set-json", 'topologySpreadConstraints={"maxSkew":1}')
+        self.assert_rejected("podAnnotations", "--set-json", 'podAnnotations=["a"]')
+        self.assert_rejected("podLabels", "--set", "podLabels=x")
+
+    def test_existing_claim_accepts_legacy_false(self):
+        self.assert_accepted("--set", "persistentVolumeClaim.existingClaim=false")
+
+    def test_pod_disruption_budget_accepts_a_spec(self):
+        self.assert_accepted("--set-string", "podDisruptionBudget.maxUnavailable=50%")
+
+    def test_persistent_volume_claim_accepts_values(self):
+        self.assert_accepted(
+            "--set", "persistentVolumeClaim.enabled=true",
+            "--set-json", "persistentVolumeClaim.size=10",
+            "--set", "persistentVolumeClaim.storageClass=-",
+        )
+
+    def test_security_context_accepts_numeric_strings(self):
+        self.assert_accepted(
+            "--set", "securityContext.enabled=true",
+            "--set-string", "securityContext.runAsUser=1001",
+            "--set-json", 'securityContext.extraSecurityContext={"runAsNonRoot":true}',
+        )
+
+    def test_init_containers_accept_a_map_or_a_list(self):
+        self.assert_accepted("--set-json", 'initContainers={"wait":{"image":"busybox"}}')
+        self.assert_accepted("--set-json", 'initContainers=[{"image":"busybox"}]')
+
+    def test_host_aliases_accepts_a_list_and_the_old_empty_map(self):
+        self.assert_accepted("--set-json", 'hostAliases=[{"ip":"1.1.1.1","hostnames":["test.com"]}]')
+        self.assert_accepted("--set-json", "hostAliases={}")
+
+    def test_host_aliases_rejects_a_non_empty_map(self):
+        self.assert_rejected("hostAliases", "--set-json", 'hostAliases={"ip":"1.1.1.1"}')
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
