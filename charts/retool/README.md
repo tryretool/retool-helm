@@ -66,6 +66,27 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | image.tag | string | none (required) | Retool version to deploy, e.g. `4.86.0-stable`. Required: the chart does not pick a version for you. |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for Retool containers. |
 | image.pullSecrets | list | `nil` | Image pull secrets for Retool pods, e.g. `[{name: my-registry}]`. |
+| initImage.repository | string | `"busybox"` | Utility image for the initContainers that install the nsjail seccomp profile on the host, used by the code executor and JS executor when seccomp is in play. Override it to pull from a private mirror or an air-gapped registry. |
+| initImage.tag | string | `"1.37.0"` | Tag of the init image. |
+| initImage.digest | string | `""` | Digest to pin a mirrored init image by, e.g. `sha256:...`. |
+| commandline.args | list | `[]` | Extra arguments appended to the container args of the Retool backend-image Deployments. |
+| env | object | `{}` | Environment variables for Retool containers, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`. |
+| environmentSecrets | list | `[]` | Environment variables populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`). |
+| environmentVariables | list | `[]` | Environment variables in Kubernetes `EnvVar` form, for values `env` cannot express. |
+| externalSecrets.enabled | bool | `false` | Read env vars from the legacy [kubernetes-external-secrets](https://github.com/godaddy/kubernetes-external-secrets) controller. Deprecated in favour of `externalSecrets.externalSecretsOperator`. |
+| externalSecrets.includeConfigSecrets | bool | `false` | Also create the chart's config Secret while external secrets are enabled. It is skipped by default so it can't clobber keys supplied by the external secret. |
+| externalSecrets.name | string | `"retool-config"` | Name of the legacy external secret to read env vars from. |
+| externalSecrets.secrets | list | `[]` | Additional legacy external secrets to read env vars from. Each item has a `name`. |
+| externalSecrets.externalSecretsOperator.enabled | bool | `false` | Read env vars through [External Secrets Operator](https://github.com/external-secrets/external-secrets). |
+| externalSecrets.externalSecretsOperator.refreshInterval | string | `"1m"` | How often to re-read secrets from the provider, as a Go duration (`1m`, `1h`). `0` fetches once. |
+| externalSecrets.externalSecretsOperator.secretStoreRef.name | string | `"aws-secretsmanager"` | Name of the SecretStore to read from. |
+| externalSecrets.externalSecretsOperator.secretStoreRef.kind | string | `"SecretStore"` | Kind of the store. |
+| externalSecrets.externalSecretsOperator.secretRef | list | `[]` | ExternalSecrets to create, each also added to pod `envFrom`. Each item needs `name` and `path`; `creationPolicy`, `deletionPolicy` and `optional` are optional. |
+| externalSecrets.externalSecretsOperator.useLegacyCR | bool | `true` | Create `kubernetes-client.io/v1` (legacy) ExternalSecret resources instead of `external-secrets.io` ones. |
+| externalSecrets.externalSecretsOperator.backendType | string | `"secretsManager"` | Backend type for legacy ExternalSecret resources. |
+| files | object | `{}` | Legacy. Mounts each key as a file under `/usr/share/retool/config/` from a volume named after the chart, which you supply with `extraVolumes`. |
+| deployment.labels | object | `{}` | Labels added to Retool Deployments. |
+| deployment.annotations | object | `{}` | Annotations added to Retool Deployments. |
 | postgresql.enabled | bool | `true` | Deploy the bundled Postgres subchart and connect Retool to it. Not suitable for production: set to false and configure `config.postgresql` instead. |
 | postgresql.ssl_enabled | bool | `false` | Connect to the bundled Postgres over SSL. Sets `POSTGRES_SSL_ENABLED`. |
 | postgresql.nameOverride | string | `postgresql` | Override the subchart name used in the Postgres resource names, and so in the host Retool connects to. |

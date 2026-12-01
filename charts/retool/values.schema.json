@@ -6,6 +6,18 @@
     "image"
   ],
   "properties": {
+    "commandline": {
+      "type": "object",
+      "properties": {
+        "args": {
+          "description": "Extra arguments appended to the container args of the Retool backend-image Deployments.",
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      }
+    },
     "config": {
       "type": "object",
       "properties": {
@@ -228,6 +240,122 @@
         }
       }
     },
+    "deployment": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Annotations added to Retool Deployments.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "labels": {
+          "description": "Labels added to Retool Deployments.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "env": {
+      "description": "Environment variables for Retool containers, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "environmentSecrets": {
+      "description": "Environment variables populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`).",
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "environmentVariables": {
+      "description": "Environment variables in Kubernetes `EnvVar` form, for values `env` cannot express.",
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "externalSecrets": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Read env vars from the legacy [kubernetes-external-secrets](https://github.com/godaddy/kubernetes-external-secrets) controller. Deprecated in favour of `externalSecrets.externalSecretsOperator`.",
+          "type": "boolean"
+        },
+        "externalSecretsOperator": {
+          "type": "object",
+          "properties": {
+            "backendType": {
+              "description": "Backend type for legacy ExternalSecret resources.",
+              "type": "string"
+            },
+            "enabled": {
+              "description": "Read env vars through [External Secrets Operator](https://github.com/external-secrets/external-secrets).",
+              "type": "boolean"
+            },
+            "refreshInterval": {
+              "description": "How often to re-read secrets from the provider, as a Go duration (`1m`, `1h`). `0` fetches once.",
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "secretRef": {
+              "description": "ExternalSecrets to create, each also added to pod `envFrom`. Each item needs `name` and `path`; `creationPolicy`, `deletionPolicy` and `optional` are optional.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "secretStoreRef": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "Kind of the store.",
+                  "type": "string",
+                  "enum": [
+                    "SecretStore",
+                    "ClusterSecretStore"
+                  ]
+                },
+                "name": {
+                  "description": "Name of the SecretStore to read from.",
+                  "type": "string"
+                }
+              }
+            },
+            "useLegacyCR": {
+              "description": "Create `kubernetes-client.io/v1` (legacy) ExternalSecret resources instead of `external-secrets.io` ones.",
+              "type": "boolean"
+            }
+          }
+        },
+        "includeConfigSecrets": {
+          "description": "Also create the chart's config Secret while external secrets are enabled. It is skipped by default so it can't clobber keys supplied by the external secret.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Name of the legacy external secret to read env vars from.",
+          "type": "string"
+        },
+        "secrets": {
+          "description": "Additional legacy external secrets to read env vars from. Each item has a `name`.",
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      }
+    },
+    "files": {
+      "description": "Legacy. Mounts each key as a file under `/usr/share/retool/config/` from a volume named after the chart, which you supply with `extraVolumes`.",
+      "type": "object"
+    },
     "fullnameOverride": {
       "description": "Override the full name used for resource names. Truncated to 63 characters.",
       "type": [
@@ -265,6 +393,29 @@
           "description": "Retool version to deploy, e.g. `4.86.0-stable`. Required: the chart does not pick a version for you.",
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "initImage": {
+      "type": "object",
+      "properties": {
+        "digest": {
+          "description": "Digest to pin a mirrored init image by, e.g. `sha256:...`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "description": "Utility image for the initContainers that install the nsjail seccomp profile on the host, used by the code executor and JS executor when seccomp is in play. Override it to pull from a private mirror or an air-gapped registry.",
+          "type": "string"
+        },
+        "tag": {
+          "description": "Tag of the init image.",
+          "type": [
+            "string",
+            "number"
+          ]
         }
       }
     },

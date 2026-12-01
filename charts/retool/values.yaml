@@ -118,137 +118,126 @@ image:  # @schema required
   # -- (list) Image pull secrets for Retool pods, e.g. `[{name: my-registry}]`.
   pullSecrets:
 
-# Small utility image for the initContainers that install the nsjail seccomp
-# profile onto the host, on the code executor and JS executor. Only used when
-# seccomp is in play.
-#
-# Override repository if every image has to come from one registry -- a private
-# mirror, an air-gapped install, or GCP Marketplace, which rejects any artifact
-# a consumer pulls from outside its own Artifact Registry.
-#
 # The upstream busybox image is pinned to a known-good digest internally, but
-# only while repository and tag are left at their defaults below. Overriding
+# only while `repository` and `tag` are left at their defaults below. Overriding
 # either drops that pin automatically (a copied image gets a new digest, so the
 # original would pin you back to the source registry and fail the pull). Set
-# digest here to pin your own mirrored image by digest.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# `digest` to pin your own mirrored image by digest.
 initImage:
+  # @schema type: string
+  # -- Utility image for the initContainers that install the nsjail seccomp profile on the host, used by the code executor and JS executor when seccomp is in play. Override it to pull from a private mirror or an air-gapped registry.
   repository: busybox
+  # @schema type: [string, number]
+  # -- Tag of the init image.
   tag: '1.37.0'
+  # @schema type: [string, null]
+  # -- Digest to pin a mirrored init image by, e.g. `sha256:...`.
   digest: ''
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 commandline:
+  # @schema type: [array, null]
+  # -- (list) Extra arguments appended to the container args of the Retool backend-image Deployments.
   args: []
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Example:
+#   env:
+#     BASE_DOMAIN: https://retool.example.com
+#     DISABLE_GIT_SYNCING: "true"
+#     POD_IP:
+#       valueFrom:
+#         fieldRef:
+#           fieldPath: status.podIP
+# @schema type: [object, null]
+# -- (object) Environment variables for Retool containers, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`.
 env: {}
 
-# Optionally specify additional environment variables to be populated from Kubernetes secrets.
-# Useful for passing in SCIM_AUTH_TOKEN or other secret environment variables from Kubernetes secrets.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
-environmentSecrets:
-  []
-  # - name: SCIM_AUTH_TOKEN
-  #   secretKeyRef:
-  #     name: retool-scim-auth-token
-  #     key: auth-token
-  # - name: GITHUB_APP_PRIVATE_KEY
-  #   secretKeyRef:
-  #     name: retool-github-app-private-key
-  #     key: private-key
+# Example:
+#   environmentSecrets:
+#     - name: SCIM_AUTH_TOKEN
+#       secretKeyRef:
+#         name: retool-scim-auth-token
+#         key: auth-token
+# @schema type: [array, null]
+# -- (list) Environment variables populated from Kubernetes Secrets. Each item has `name` and `secretKeyRef` (`name`, `key`).
+environmentSecrets: []
 
-# Optionally specify environmental variables. Useful for variables that are not key-value, as env: {} above requires.
-# Can also include environment secrets here instead of in environmentSecrets
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
-environmentVariables:
-  []
-  #   - name: SCIM_AUTH_TOKEN
-  #     valueFrom:
-  #       secretKeyRef:
-  #         name: retool-scim-auth-token
-  #         key: auth-token
-  #   - name: GITHUB_APP_PRIVATE_KEY
-  #     valueFrom:
-  #       secretKeyRef:
-  #         name: retool-github-app-private-key
-  #         key: private-key
-  #   - name: POD_HOST_IP
-  #     valueFrom:
-  #       fieldRef:
-  #         fieldPath: status.hostIP
+# Example:
+#   environmentVariables:
+#     - name: GITHUB_APP_PRIVATE_KEY
+#       valueFrom:
+#         secretKeyRef:
+#           name: retool-github-app-private-key
+#           key: private-key
+#     - name: POD_HOST_IP
+#       valueFrom:
+#         fieldRef:
+#           fieldPath: status.hostIP
+# @schema type: [array, null]
+# -- (list) Environment variables in Kubernetes `EnvVar` form, for values `env` cannot express.
+environmentVariables: []
 
-# Enables support for the legacy external secrets (enabled) and the modern External Secrets Operator (externalSecretsOperator.enabled).
-# These are mutually exclusive as both enable reading in environments variables via External Secrets.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Load environment variables from External Secrets. `enabled` (legacy
+# kubernetes-external-secrets) and `externalSecretsOperator.enabled` (External
+# Secrets Operator) are mutually exclusive.
 externalSecrets:
-  # Support for legacy external secrets, note this is deprecated in favour of External Secrets Operator: https://github.com/godaddy/kubernetes-external-secrets
-  # This mode only allows a single secret name to be provided.
+  # @schema type: boolean
+  # -- Read env vars from the legacy [kubernetes-external-secrets](https://github.com/godaddy/kubernetes-external-secrets) controller. Deprecated in favour of `externalSecrets.externalSecretsOperator`.
   enabled: false
-  # If external secrets are currently enabled, it is disallowed to specify regular configuration secrets as a safeguard from clobbering.
-  # This flag allows bypassing that check and specifying both an ExternalSecret and a regular secret for different secrets.
+  # @schema type: boolean
+  # -- Also create the chart's config Secret while external secrets are enabled. It is skipped by default so it can't clobber keys supplied by the external secret.
   includeConfigSecrets: false
+  # @schema type: string
+  # -- Name of the legacy external secret to read env vars from.
   name: retool-config
-  # Array of secrets to be use as env variables. (Optional)
-  secrets:
-    []
-    # - name: retool-config
-    # - name: retool-db
-  # Support for External Secrets Operator: https://github.com/external-secrets/external-secrets
+  # Example:
+  #   secrets:
+  #     - name: retool-db
+  # @schema type: [array, null]
+  # -- (list) Additional legacy external secrets to read env vars from. Each item has a `name`.
+  secrets: []
   externalSecretsOperator:
+    # @schema type: boolean
+    # -- Read env vars through [External Secrets Operator](https://github.com/external-secrets/external-secrets).
     enabled: false
-
-    # RefreshInterval is the amount of time before the values reading again from the SecretStore provider
-    # Valid time units are "ns", "us" (or "µs"), "ms", "s", "m", "h" (from time.ParseDuration)
-    # May be set to zero to fetch and create it once
+    # @schema type: [string, integer]
+    # -- How often to re-read secrets from the provider, as a Go duration (`1m`, `1h`). `0` fetches once.
     refreshInterval: "1m"
-
-    # SecretStoreRef defines the default SecretStore to use when fetching the secret data.
     secretStoreRef:
+      # @schema type: string
+      # -- Name of the SecretStore to read from.
       name: aws-secretsmanager
-      kind: SecretStore  # or ClusterSecretStore
-
-    # Array of options to use for the ExternalSecret objects and their
-    # corresponding secretRef in pod envFrom.
-    #
-    # Example with only required fields:
-    #
+      # @schema type: string; enum: [SecretStore, ClusterSecretStore]
+      # -- Kind of the store.
+      kind: SecretStore
+    # Example:
     #   secretRef:
     #     - name: retool-config
     #       path: global-retool-config
-    #
-    # Example with all optional fields:
-    #
-    #   secretRef
     #     - name: extra-secrets
     #       path: global-extra-secrets
     #       creationPolicy: Owner
     #       deletionPolicy: Retain
     #       optional: true
-    #
+    # @schema type: [array, null]
+    # -- (list) ExternalSecrets to create, each also added to pod `envFrom`. Each item needs `name` and `path`; `creationPolicy`, `deletionPolicy` and `optional` are optional.
     secretRef: []
-
-    # When true, uses kubernetes-client CRDs and not external-secrets CRDs
-    # Defaults to true
+    # @schema type: boolean
+    # -- Create `kubernetes-client.io/v1` (legacy) ExternalSecret resources instead of `external-secrets.io` ones.
     useLegacyCR: true
-    # Legacy External Secrets Backend Types: https://github.com/external-secrets/kubernetes-external-secrets
-    # Default set to AWS Secrets Manager.
+    # @schema type: string
+    # -- Backend type for legacy ExternalSecret resources.
     backendType: secretsManager
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# @schema type: object
+# -- Legacy. Mounts each key as a file under `/usr/share/retool/config/` from a volume named after the chart, which you supply with `extraVolumes`.
 files: {}
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 deployment:
+  # @schema type: [object, null]
+  # -- (object) Labels added to Retool Deployments.
   labels: {}
+  # @schema type: [object, null]
+  # -- (object) Annotations added to Retool Deployments.
   annotations: {}
 
 # Not yet annotated: excluded from values.schema.json and README.md.
