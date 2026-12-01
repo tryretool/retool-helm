@@ -120,6 +120,68 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_postgresql_image_tag_accepts_number(self):
         self.assert_accepted("--set-json", "postgresql.image.tag=15")
 
+    # images-env
+
+    def test_init_image_accepts_numeric_tag_and_null_digest(self):
+        self.assert_accepted(
+            "--set-json", "initImage.tag=1.37",
+            "--set-json", "initImage.digest=null",
+        )
+
+    def test_empty_image_pull_policy_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "image.pullPolicy=",
+        )
+
+    def test_env_accepts_scalar_and_value_from_entries(self):
+        self.assert_accepted(
+            "--set", "env.FOO=bar",
+            "--set-json", 'env.POD_IP={"valueFrom":{"fieldRef":{"fieldPath":"status.podIP"}}}',
+        )
+
+    def test_env_as_list_is_rejected(self):
+        self.assert_rejected("env", "--set-json", 'env=[{"name":"FOO","value":"bar"}]')
+
+    def test_environment_variables_as_map_is_rejected(self):
+        self.assert_rejected("environmentVariables", "--set-json", 'environmentVariables={"FOO":"bar"}')
+
+    def test_external_secrets_enabled_string_is_rejected(self):
+        self.assert_rejected("externalSecrets.enabled", "--set-string", "externalSecrets.enabled=false")
+
+    def test_external_secrets_operator_accepts_zero_seconds_refresh_interval(self):
+        self.assert_accepted(
+            "--set", "externalSecrets.externalSecretsOperator.enabled=true",
+            "--set", "externalSecrets.externalSecretsOperator.useLegacyCR=false",
+            "--set", "externalSecrets.externalSecretsOperator.refreshInterval=0s",
+            "--set", "externalSecrets.externalSecretsOperator.secretStoreRef.kind=ClusterSecretStore",
+            "--set-json", 'externalSecrets.externalSecretsOperator.secretRef=[{"name":"retool-config","path":"global-retool-config"}]',
+        )
+
+    def test_unknown_secret_store_kind_is_rejected(self):
+        self.assert_rejected(
+            "externalSecrets.externalSecretsOperator.secretStoreRef.kind",
+            "--set", "externalSecrets.externalSecretsOperator.secretStoreRef.kind=Store",
+        )
+
+    def test_external_secrets_operator_refresh_interval_without_unit_is_rejected(self):
+        # Rendered unquoted, so `0` or "0" becomes an integer the ExternalSecret CRD rejects.
+        self.assert_rejected(
+            "externalSecrets.externalSecretsOperator.refreshInterval",
+            "--set", "externalSecrets.externalSecretsOperator.refreshInterval=0",
+        )
+        self.assert_rejected(
+            "externalSecrets.externalSecretsOperator.refreshInterval",
+            "--set-string", "externalSecrets.externalSecretsOperator.refreshInterval=0",
+        )
+
+    def test_deployment_template_overrides_are_accepted(self):
+        # Reserved for installers that wrap the chart; deliberately not in values.yaml.
+        self.assert_accepted(
+            "--set", "deploymentTemplateType=custom",
+            "--set-json", "deploymentTemplateVersion=1.2",
+        )
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
