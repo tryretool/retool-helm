@@ -28,11 +28,7 @@ data:
       userns,
 {{- end }}
 
-      # "retool-executor{,//&**}" matches retool-executor alone and any stack that
-      # starts with it. Where the host stacks unconfined on runc's profile switch
-      # (see retool-executor-userns below), every process in the container has a
-      # label like retool-executor//&unconfined, and a rule naming only
-      # retool-executor would block signals between them.
+      # Also matches stacked labels like retool-executor//&unconfined.
       signal (send,receive) peer="retool-executor{,//&**}",
       signal (send,receive) peer=retool-executor-restricted,
       signal (receive) peer=unconfined,
@@ -95,24 +91,10 @@ data:
     }
 {{- if eq (include "retool.appArmor.includeUserns" .Values.codeExecutor.appArmorProfileInstaller) "1" }}
 
-    # Hosts with kernel.apparmor_restrict_unprivileged_unconfined=1 (the default
-    # from Ubuntu 26.04) don't let runc, which runs unconfined, switch a container
-    # to retool-executor. The kernel stacks the profile instead, so the container
-    # runs as retool-executor//&unconfined. When nsjail then creates its user
-    # namespace, the kernel swaps that unconfined layer for Ubuntu's
-    # unprivileged_userns profile, which denies nsjail the capabilities and mounts
-    # it needs, and no rule in retool-executor can lift that.
-    #
-    # This profile attaches to nsjail's two paths. When nsjail is exec'd, the
-    # unconfined layer moves to this profile before nsjail creates any namespace,
-    # so nsjail runs as retool-executor//&retool-executor-userns. Like the layer it
-    # replaces it confines nothing, but it may create user namespaces, so
-    # retool-executor alone decides what nsjail can do. A copy of nsjail at any
-    # other path keeps the unconfined layer and is still denied. On hosts that
-    # don't stack, the executors have no unconfined layer and this profile has no
-    # effect on them. Attachment is node-wide: any unconfined process or layer
-    # that runs a file at one of these two paths may create user namespaces, as
-    # it could before Ubuntu restricted them.
+    # Ubuntu 26.04 runs the executors as retool-executor//&unconfined and denies
+    # user namespaces to the unconfined layer. This profile replaces that layer
+    # when nsjail is exec'd, and allows them. It confines nothing; retool-executor
+    # still does. A copy of nsjail at another path doesn't match and stays denied.
     profile retool-executor-userns /{usr/bin,usr/local/bin}/nsjail flags=(unconfined) {
       userns,
     }

@@ -25,9 +25,7 @@ data:
       userns,
 {{- end }}
 
-      # "retool-agent-sandbox{,//&**}" matches retool-agent-sandbox alone and any
-      # stack that starts with it, such as retool-agent-sandbox//&unconfined (see
-      # retool-agent-sandbox-userns below).
+      # Also matches stacked labels like retool-agent-sandbox//&unconfined.
       signal (send,receive) peer="retool-agent-sandbox{,//&**}",
       signal (receive) peer=unconfined,
 
@@ -50,21 +48,11 @@ data:
     }
 {{- if eq (include "retool.appArmor.includeUserns" .Values.rr.agentSandbox.appArmorProfileInstaller) "1" }}
 
-    # Hosts with kernel.apparmor_restrict_unprivileged_unconfined=1 (the default
-    # from Ubuntu 26.04) stack runc's switch to retool-agent-sandbox, so the
-    # sandbox runs as retool-agent-sandbox//&unconfined. When unshare or runsc
-    # then creates a user namespace, the kernel swaps that unconfined layer for
-    # Ubuntu's unprivileged_userns profile, which denies them the capabilities
-    # they need inside it.
-    #
-    # The sandbox's start.sh execs /retool/agent_executor/oci before anything
-    # creates a namespace. This profile attaches to that path, so the unconfined
-    # layer moves to it there and every later process in the sandbox runs as
-    # retool-agent-sandbox//&retool-agent-sandbox-userns. Like the layer it
-    # replaces it confines nothing, but it may create user namespaces, so
-    # retool-agent-sandbox alone decides what the sandbox can do. Attachment is
-    # node-wide, so it is on Retool's own executable rather than on unshare,
-    # which every container and host user can run.
+    # Ubuntu 26.04 runs the sandbox as retool-agent-sandbox//&unconfined and
+    # denies user namespaces to the unconfined layer. This profile replaces that
+    # layer when start.sh execs oci, and allows them. It confines nothing;
+    # retool-agent-sandbox still does. It attaches to Retool's own binary, not
+    # unshare, because attachment applies to the whole node.
     profile retool-agent-sandbox-userns /retool/agent_executor/oci flags=(unconfined) {
       userns,
     }
