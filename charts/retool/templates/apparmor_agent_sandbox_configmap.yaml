@@ -50,11 +50,8 @@ data:
 
     # Ubuntu 26.04 runs the sandbox as retool-agent-sandbox//&unconfined and
     # denies user namespaces to the unconfined layer. This profile replaces that
-    # layer when start.sh execs oci, and allows them. It confines nothing;
-    # retool-agent-sandbox still does. The kernel applies it to any process on
-    # the node that runs this path, so the path must be one only Retool's
-    # sandbox image has: a common one, like a system tool's, would let every
-    # container and host user create user namespaces again.
+    # layer when the sandbox runs oci, and allows them. It applies node-wide, so
+    # the path must be unique to Retool's image.
     profile retool-agent-sandbox-userns /retool/agent_executor/oci flags=(unconfined) {
       userns,
     }
