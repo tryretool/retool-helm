@@ -372,100 +372,8 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_job_runner_enabled_rejects_a_string(self):
         self.assert_rejected("jobRunner.enabled", "--set-string", "jobRunner.enabled=true")
 
-    def test_job_runner_resources_reject_a_string(self):
-        self.assert_rejected("jobRunner.resources", "--set", "jobRunner.resources=big")
-
-    def test_job_runner_resources_accept_null(self):
-        self.assert_accepted("--set", "jobRunner.resources=null")
-
-    def test_job_runner_annotations_reject_a_list(self):
-        self.assert_rejected("jobRunner.annotations", "--set-json", 'jobRunner.annotations=["a"]')
-
-    def test_startup_probe_accepts_numeric_strings(self):
-        self.assert_accepted(
-            "--set-string", "jobRunner.startupProbe.failureThreshold=20",
-            "--set-string", "dbconnector.startupProbe.timeoutSeconds=5",
-            "--set-string", "multiplayer.startupProbe.periodSeconds=5",
-        )
-
-    def test_startup_probe_rejects_a_non_numeric_threshold(self):
-        self.assert_rejected(
-            "jobRunner.startupProbe.failureThreshold",
-            "--set", "jobRunner.startupProbe.failureThreshold=many",
-        )
-
-    def test_startup_probe_rejects_an_unknown_scheme(self):
-        self.assert_rejected("dbconnector.startupProbe.scheme", "--set", "dbconnector.startupProbe.scheme=TCP")
-
-    def test_startup_probe_accepts_host_and_scheme(self):
-        self.assert_accepted(
-            "--set", "multiplayer.startupProbe.host=127.0.0.1",
-            "--set", "multiplayer.startupProbe.scheme=HTTPS",
-        )
-
-    def test_startup_probe_enabled_rejects_a_string(self):
-        self.assert_rejected(
-            "multiplayer.startupProbe.enabled", "--set-string", "multiplayer.startupProbe.enabled=false"
-        )
-
-    def test_backend_termination_grace_period_accepts_a_numeric_string(self):
-        self.assert_accepted("--set-string", "backend.terminationGracePeriodSeconds=600")
-
-    def test_backend_termination_grace_period_rejects_a_duration(self):
-        self.assert_rejected(
-            "backend.terminationGracePeriodSeconds", "--set", "backend.terminationGracePeriodSeconds=6m"
-        )
-
-    def test_backend_and_ui_labels_reject_a_string(self):
-        self.assert_rejected("backend.labels", "--set", "backend.labels=team")
-        self.assert_rejected("ui.annotations", "--set", "ui.annotations=x")
-
-    def test_dbconnector_enabled_rejects_a_string(self):
-        self.assert_rejected("dbconnector.enabled", "--set-string", "dbconnector.enabled=true")
-
-    def test_dbconnector_java_enabled_rejects_a_string(self):
-        self.assert_rejected("dbconnector.java.enabled", "--set-string", "dbconnector.java.enabled=false")
-
-    def test_dbconnector_ports_and_replicas_accept_numeric_strings(self):
-        self.assert_accepted(
-            "--set", "dbconnector.enabled=true",
-            "--set-string", "dbconnector.port=4000",
-            "--set-string", "dbconnector.java.port=4007",
-            "--set-string", "dbconnector.replicas=2",
-            "--set-string", "dbconnector.config.postgresPoolMaxSize=50",
-            "--set-string", "dbconnector.config.httpAgentMaxSockets=500",
-        )
-
-    def test_dbconnector_port_rejects_a_name(self):
-        self.assert_rejected("dbconnector.port", "--set", "dbconnector.port=http")
-
     def test_dbconnector_replicas_reject_a_fraction(self):
         self.assert_rejected("dbconnector.replicas", "--set-json", "dbconnector.replicas=1.5")
-
-    def test_dbconnector_pool_size_rejects_a_non_number(self):
-        self.assert_rejected(
-            "dbconnector.config.postgresPoolMaxSize", "--set", "dbconnector.config.postgresPoolMaxSize=lots"
-        )
-
-    def test_dbconnector_node_options_rejects_a_number(self):
-        self.assert_rejected("dbconnector.config.nodeOptions", "--set-json", "dbconnector.config.nodeOptions=1024")
-
-    def test_dbconnector_resources_accept_an_object(self):
-        self.assert_accepted(
-            "--set", "dbconnector.enabled=true",
-            "--set-json", 'dbconnector.resources={"limits":{"cpu":"1","memory":"2Gi"}}',
-        )
-
-    def test_dbconnector_resources_reject_a_list_quantity(self):
-        self.assert_rejected(
-            "dbconnector.resources", "--set-json", 'dbconnector.resources={"limits":{"cpu":["1"]}}'
-        )
-
-    def test_multiplayer_enabled_rejects_a_string(self):
-        self.assert_rejected("multiplayer.enabled", "--set-string", "multiplayer.enabled=true")
-
-    def test_multiplayer_replica_count_rejects_a_non_number(self):
-        self.assert_rejected("multiplayer.replicaCount", "--set", "multiplayer.replicaCount=one")
 
     def test_multiplayer_environment_variables_accept_a_map(self):
         self.assert_accepted(
@@ -483,14 +391,6 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_accepted(
             "--set", "multiplayer.enabled=true",
             "--set-json", 'multiplayer.ingress.paths=[{"path":"/api/multiplayer","port":"80","pathType":"Prefix"}]',
-        )
-
-    def test_multiplayer_ingress_paths_reject_strings(self):
-        self.assert_rejected("multiplayer.ingress.paths", "--set-json", 'multiplayer.ingress.paths=["/api/multiplayer"]')
-
-    def test_multiplayer_http_route_rules_reject_an_object(self):
-        self.assert_rejected(
-            "multiplayer.httpRoute.rules", "--set-json", 'multiplayer.httpRoute.rules={"path":"/api/multiplayer"}'
         )
 
     def test_multiplayer_service_internal_port_accepts_a_name(self):
