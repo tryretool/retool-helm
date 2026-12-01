@@ -360,6 +360,12 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_replica_count_accepts_a_numeric_string(self):
         self.assert_accepted("--set-string", "replicaCount=3")
 
+    def test_negative_integer_counts_are_rejected(self):
+        # `pattern` only checks strings; `minimum` covers integers.
+        self.assert_rejected("replicaCount", "--set-json", "replicaCount=-1")
+        self.assert_rejected("dbconnector.replicas", "--set-json", "dbconnector.replicas=-1")
+        self.assert_rejected("multiplayer.replicaCount", "--set-json", "multiplayer.replicaCount=-1")
+
     def test_non_numeric_replica_count_is_rejected(self):
         self.assert_rejected("replicaCount", "--set", "replicaCount=two")
 

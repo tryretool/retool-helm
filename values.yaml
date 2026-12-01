@@ -683,7 +683,7 @@ podLabels: {}
 #   jobRunner.enabled is true).
 # Example 2: 2 replicas give 2 backends + 1 jobs pod.
 # Example 3: 3 replicas give 3 backends + 1 jobs pod.
-# @schema type: [integer, string]; pattern: ^[0-9]+$
+# @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
 # -- Number of backend replicas. With more than 1, a separate jobs-runner pod is also deployed.
 replicaCount: 2
 
@@ -723,23 +723,23 @@ jobRunner:
     # -- (string) Host the probe connects to. See `livenessProbe.host`.
     # @default -- the Pod IP
     host:
-    # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
     # -- (string) Scheme the probe uses.
     # @default -- `HTTP`
     scheme:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds before the probe times out.
     timeoutSeconds: 3
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive failures before the container is restarted. With the defaults, the jobs runner has 3 minutes to start.
     failureThreshold: 18
 
@@ -752,7 +752,7 @@ backend:
   # -- Extra labels for the main backend pods.
   labels: {}
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds Kubernetes waits for a main backend pod to stop before killing it, so running queries can finish. The default is 6 minutes 31 seconds.
   terminationGracePeriodSeconds: 391
 
@@ -873,15 +873,15 @@ dbconnector:
     # @schema type: boolean
     # -- Run Retool's Java dbconnector. Applies whether or not `dbconnector.enabled` is true.
     enabled: true
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Port the Java dbconnector listens on.
     port: 3007
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Number of dbconnector pods.
   replicas: 1
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Seconds Kubernetes waits for a dbconnector pod to stop before killing it. A longer period lets long-running queries finish during updates, but makes updates slower. `0` uses the Kubernetes default.
   terminationGracePeriodSeconds: 391
 
@@ -902,14 +902,14 @@ dbconnector:
     # @schema type: string
     # -- `NODE_OPTIONS` for the dbconnector pods, e.g. to set the Node.js heap size.
     nodeOptions: '--max_old_space_size=1024'
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Maximum number of connections in each dbconnector pod's Postgres pool.
     postgresPoolMaxSize: 100
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Maximum number of concurrent outgoing HTTP connections per dbconnector pod.
     httpAgentMaxSockets: 1000
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Port the dbconnector listens on, used for both its pods and its Service.
   port: 3002
 
@@ -928,23 +928,23 @@ dbconnector:
     # -- (string) Host the probe connects to. See `livenessProbe.host`.
     # @default -- the Pod IP
     host:
-    # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
     # -- (string) Scheme the probe uses.
     # @default -- `HTTP`
     scheme:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds before the probe times out.
     timeoutSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive failures before the container is restarted. With the defaults, the dbconnector has 5 minutes to start.
     failureThreshold: 30
 
@@ -953,7 +953,7 @@ multiplayer:
   # -- Deploy Retool's multiplayer editing service. Experimental: not ready for production use, so check with Retool before enabling it.
   enabled: false
 
-  # @schema type: [integer, string]; pattern: ^[0-9]+$
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
   # -- Number of multiplayer pods.
   replicaCount: 1
 
@@ -994,23 +994,23 @@ multiplayer:
     # -- (string) Host the probe connects to. See `livenessProbe.host`.
     # @default -- the Pod IP
     host:
-    # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
     # -- (string) Scheme the probe uses.
     # @default -- `HTTP`
     scheme:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds before the probe times out.
     timeoutSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Consecutive failures before the container is restarted. With the defaults, multiplayer has 5 minutes to start.
     failureThreshold: 30
 
@@ -1035,7 +1035,7 @@ multiplayer:
         port: 80  # @schema hidden
 
   service:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Port the multiplayer Service exposes.
     externalPort: 80
     # @schema type: [integer, string]

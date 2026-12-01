@@ -36,6 +36,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         }
       }
@@ -293,6 +294,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "nodeOptions": {
@@ -305,6 +307,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }
@@ -326,6 +329,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }
@@ -336,6 +340,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "replicas": {
@@ -344,6 +349,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "resources": {
@@ -373,6 +379,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "host": {
@@ -388,6 +395,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "path": {
@@ -400,6 +408,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "scheme": {
@@ -411,6 +420,7 @@
               "enum": [
                 "HTTP",
                 "HTTPS",
+                "",
                 null
               ]
             },
@@ -420,6 +430,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "timeoutSeconds": {
@@ -428,6 +439,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }
@@ -438,6 +450,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         }
       }
@@ -820,6 +833,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "host": {
@@ -835,6 +849,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "path": {
@@ -847,6 +862,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "scheme": {
@@ -858,6 +874,7 @@
               "enum": [
                 "HTTP",
                 "HTTPS",
+                "",
                 null
               ]
             },
@@ -867,6 +884,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "timeoutSeconds": {
@@ -875,6 +893,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }
@@ -1022,6 +1041,7 @@
             "integer",
             "string"
           ],
+          "minimum": 0,
           "pattern": "^[0-9]+$"
         },
         "resources": {
@@ -1051,6 +1071,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "internalPort": {
@@ -1082,6 +1103,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "host": {
@@ -1097,6 +1119,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "path": {
@@ -1109,6 +1132,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "scheme": {
@@ -1120,6 +1144,7 @@
               "enum": [
                 "HTTP",
                 "HTTPS",
+                "",
                 null
               ]
             },
@@ -1129,6 +1154,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             },
             "timeoutSeconds": {
@@ -1137,6 +1163,7 @@
                 "integer",
                 "string"
               ],
+              "minimum": 0,
               "pattern": "^[0-9]+$"
             }
           }
@@ -1456,6 +1483,7 @@
         "integer",
         "string"
       ],
+      "minimum": 0,
       "pattern": "^[0-9]+$"
     },
     "resources": {
