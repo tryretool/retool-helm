@@ -1639,7 +1639,7 @@
                 "string"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "timeoutSeconds": {
               "description": "Seconds before the probe times out.",
@@ -2443,7 +2443,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "separate": {
               "type": "object",

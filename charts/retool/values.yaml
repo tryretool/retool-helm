@@ -1186,7 +1186,7 @@ mcp:
     # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Seconds between probes.
     periodSeconds: 10
-    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string]; pattern: ^[0-9]*$; minimum: 0
     # -- Consecutive successes before the probe passes.
     successThreshold: 1
     # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
@@ -2261,7 +2261,7 @@ rr:
     # @default -- `rr.enabled`
     enabled: null
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- (int) Number of loose objects that makes the git server repack them. Sets `RR_GIT_REPACK_THRESHOLD`.
     # @default -- Retool's built-in default (100)
     repackThreshold: ~

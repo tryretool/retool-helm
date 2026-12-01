@@ -573,6 +573,12 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_rr_negative_integer_replica_count_is_rejected(self):
         self.assert_rejected("rr.jsExecutor.replicaCount", "--set-json", "rr.jsExecutor.replicaCount=-1")
 
+    def test_empty_git_server_repack_threshold_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "rr.gitServer.repackThreshold=",
+        )
+
     def test_rr_enabled_rejects_other_strings(self):
         self.assert_rejected("rr.enabled", "--set-string", "rr.enabled=yes")
 
