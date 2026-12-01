@@ -1215,6 +1215,456 @@
         }
       }
     },
+    "mcp": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Annotations added to MCP server pods.",
+          "type": "object"
+        },
+        "backendMetadata": {
+          "type": "object",
+          "properties": {
+            "service": {
+              "type": "object",
+              "properties": {
+                "annotations": {
+                  "description": "Annotations added to the backend API Service.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "description": "Create the backend API Service used for OAuth authorization-server discovery in `direct` routing mode.",
+                  "type": "boolean"
+                },
+                "externalPort": {
+                  "description": "Backend API Service port.",
+                  "type": [
+                    "integer",
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9]+$"
+                },
+                "internalPort": {
+                  "description": "Container port number or name the backend API Service targets.",
+                  "type": [
+                    "integer",
+                    "string",
+                    "null"
+                  ]
+                },
+                "labels": {
+                  "description": "Labels added to the backend API Service.",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "portName": {
+                  "description": "Name of the backend API Service port.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "config": {
+          "description": "MCP server settings, translated to environment variables. Also accepts `maxTransportSessions`, `sessionIdleTimeoutMs`, `sessionSweepIntervalMs` and `sessionGaugeEmitIntervalMs`; the MCP server's defaults apply when they are unset.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "agentSandboxJwtPrivateKey": {
+              "description": "Literal agent sandbox private key, for development only. Prefer `agentSandboxJwtPrivateKeySecretName`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "agentSandboxJwtPrivateKeySecretKey": {
+              "description": "Key in `agentSandboxJwtPrivateKeySecretName` holding the private key.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "agentSandboxJwtPrivateKeySecretName": {
+              "description": "Name of an existing Secret holding the private key used to sign agent sandbox requests.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "enabledToolsets": {
+              "description": "Toolsets the MCP server enables.",
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "mcpServiceExternalUrl": {
+              "description": "Public Retool origin for client-facing upload URLs, used when the request Host header is insufficient. Do not include `/mcp`. Without a scheme, `https://` is assumed.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nodeOptions": {
+              "description": "Node.js options for the MCP server process, e.g. `--max_old_space_size=1024`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "oauthIntrospectionAuthToken": {
+              "description": "Literal OAuth introspection token, for development only. Prefer `oauthIntrospectionAuthTokenSecretName`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "oauthIntrospectionAuthTokenSecretKey": {
+              "description": "Key in `oauthIntrospectionAuthTokenSecretName` holding the token.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "oauthIntrospectionAuthTokenSecretName": {
+              "description": "Name of an existing Secret holding the OAuth introspection token shared by the MCP server and the backend.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "oauthMainDomain": {
+              "description": "Public Retool host serving OAuth metadata and `/api/oauth2/*`. URL-shaped values are accepted with the scheme removed.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "retoolBackendUrl": {
+              "description": "Internal URL the MCP server uses to call the Retool backend.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "retoolGitServerUrl": {
+              "description": "URL the MCP server uses for git-server API calls.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "retoolUrl": {
+              "description": "Deprecated alias for `mcpServiceExternalUrl`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "enabled": {
+          "description": "Deploy the MCP server.",
+          "type": "boolean"
+        },
+        "environmentVariables": {
+          "description": "Extra environment variables for the MCP server, including `valueFrom` entries. Use for settings not exposed under `mcp.config`.",
+          "type": "array"
+        },
+        "httpRoute": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Add the MCP rules to the chart's HTTPRoute. Empty adds them in `direct` mode only; `false` leaves them to an external HTTPRoute; `true` conflicts with `backendRelay`.",
+              "type": [
+                "boolean",
+                "null",
+                "string",
+                "number",
+                "object",
+                "array"
+              ]
+            },
+            "rules": {
+              "description": "MCP rules added to the chart's HTTPRoute in `direct` mode.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "pathType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "Exact",
+                      "PathPrefix",
+                      "RegularExpression",
+                      null
+                    ]
+                  },
+                  "port": {
+                    "type": [
+                      "integer",
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9]+$"
+                  },
+                  "target": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ingress": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Add the MCP paths to the chart's Ingress. Empty adds them in `direct` mode only; `false` leaves them to an external Ingress; `true` conflicts with `backendRelay`.",
+              "type": [
+                "boolean",
+                "null",
+                "string",
+                "number",
+                "object",
+                "array"
+              ]
+            },
+            "paths": {
+              "description": "MCP paths added to the chart's Ingress in `direct` mode.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "pathType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "Exact",
+                      "Prefix",
+                      "ImplementationSpecific",
+                      null
+                    ]
+                  },
+                  "port": {
+                    "type": [
+                      "integer",
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9]+$"
+                  },
+                  "target": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "labels": {
+          "description": "Labels added to MCP server pods.",
+          "type": "object"
+        },
+        "replicaCount": {
+          "description": "Number of MCP server replicas.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the MCP server.",
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "routing": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "description": "How public MCP and OAuth discovery requests are routed: `direct` (dedicated routes, works with every Retool version) or `backendRelay` (through the main Retool Service, Retool 4.0.7+).",
+              "type": "string"
+            }
+          }
+        },
+        "service": {
+          "type": "object",
+          "properties": {
+            "annotations": {
+              "description": "Annotations added to the MCP Service.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "externalPort": {
+              "description": "MCP Service port.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "internalPort": {
+              "description": "Container port the MCP server listens on and the Service targets.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "labels": {
+              "description": "Labels added to the MCP Service.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        },
+        "startupProbe": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Enable the MCP server startup probe.",
+              "type": "boolean"
+            },
+            "failureThreshold": {
+              "description": "Consecutive failures before the container is restarted. With the defaults, the MCP server has 3 minutes to start.",
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "host": {
+              "description": "Host the probe connects to.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "initialDelaySeconds": {
+              "description": "Seconds after container start before the first probe.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "path": {
+              "description": "HTTP path the probe requests.",
+              "type": "string"
+            },
+            "periodSeconds": {
+              "description": "Seconds between probes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "scheme": {
+              "description": "Scheme the probe uses.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "HTTP",
+                "HTTPS",
+                null
+              ]
+            },
+            "successThreshold": {
+              "description": "Consecutive successes before the probe passes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "timeoutSeconds": {
+              "description": "Seconds before the probe times out.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "test": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "description": "Image for the `helm test` Job. It needs Python 3 with the standard library; `image.pullSecrets` apply.",
+              "type": "string"
+            },
+            "imagePullPolicy": {
+              "description": "Image pull policy for the `helm test` Job.",
+              "type": "string",
+              "enum": [
+                "Always",
+                "IfNotPresent",
+                "Never"
+              ]
+            },
+            "publicUrl": {
+              "description": "Public Retool origin checked by the `helm test` Job, e.g. `https://retool.example.com`. Empty adds no test hook.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
     "multiplayer": {
       "type": "object",
       "properties": {
