@@ -679,67 +679,90 @@ podDisruptionBudget: {}
 # -- Labels added to the Retool pods.
 podLabels: {}
 
-# Increasing replica count will deploy a separate pod for backend and jobs
-# Example 1: with 1 replicas, you will end up with 1 combined backend and jobs pod (unless jobRunner.enabled is true, see below)
-# Example 2: with 2 replicas, you will end up with 2 backends + 1 jobs pod
-# Example 3: with 3 replicas, you will end up with 3 backends + 1 jobs pod
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
+# Example 1: 1 replica gives 1 combined backend and jobs pod (unless
+#   jobRunner.enabled is true).
+# Example 2: 2 replicas give 2 backends + 1 jobs pod.
+# Example 3: 3 replicas give 3 backends + 1 jobs pod.
+# @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+# -- Number of backend replicas. With more than 1, a separate jobs-runner pod is also deployed.
 replicaCount: 2
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 jobRunner:
-  # explicitly enable this pod if exactly 1 api backend container and
-  # 1 jobs runner container is desired. otherwise a replicaCount of 2
-  # will already launch a job runner pod
-  # enabled: true
+  # @schema type: boolean
+  # -- Deploy a separate jobs-runner pod even when `replicaCount` is 1. With a `replicaCount` above 1, it is always deployed.
+  enabled: false
 
-  # If necessary, specify the resources to provision the jobRunner pod separately from the main backend pods.
+  # @schema type: [object, null]; $ref: schema/definitions.json#/definitions/resources
+  # -- Resources for the jobs-runner pod. Set to `null` to use the top-level `resources`.
   resources:
+    # @schema hidden
     limits:
       cpu: 2000m
       memory: 4096Mi
+    # @schema hidden
     requests:
       cpu: 1000m
       memory: 2048Mi
 
-  # Annotations for job runner pods
+  # @schema type: [object, null]
+  # -- Extra annotations for the jobs-runner pod.
   annotations: {}
 
-  # Labels for job runner pods
+  # @schema type: [object, null]
+  # -- Extra labels for the jobs-runner pod.
   labels: {}
 
-  # Optional host/scheme: see top-level livenessProbe.
   startupProbe:
+    # @schema type: boolean
+    # -- Enable the jobs-runner startup probe.
     enabled: true
+    # @schema type: string
+    # -- HTTP path the probe requests.
     path: /api/checkJobsRunnerHealth
+    # @schema type: [string, null]
+    # -- (string) Host the probe connects to. See `livenessProbe.host`.
+    # @default -- the Pod IP
+    host:
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+    # -- (string) Scheme the probe uses.
+    # @default -- `HTTP`
+    scheme:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds before the probe times out.
     timeoutSeconds: 3
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds between probes.
     periodSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive successes before the probe passes.
     successThreshold: 1
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive failures before the container is restarted. With the defaults, the jobs runner has 3 minutes to start.
     failureThreshold: 18
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 backend:
-  # Annotations for backend pods
+  # @schema type: [object, null]
+  # -- Extra annotations for the main backend, workflow backend, dbconnector and worker pods.
   annotations: {}
 
-  # Labels for backend pods
+  # @schema type: [object, null]
+  # -- Extra labels for the main backend pods.
   labels: {}
 
-  # Make backend pods wait the specified time before kubernetes will forcibly kill them when they need to be rescheduled
-  # By default this is a 6 minutes + 30 seconds + 1 second (391) grace period to allow outstanding queries to complete
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds Kubernetes waits for a main backend pod to stop before killing it, so running queries can finish. The default is 6 minutes 31 seconds.
   terminationGracePeriodSeconds: 391
 
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 ui:
-  # Annotations for ui pods
+  # @schema type: [object, null]
+  # -- Extra annotations for the main backend pods, which also serve the Retool UI.
   annotations: {}
 
-  # Labels for ui pods
+  # @schema type: [object, null]
+  # -- Extra labels for the main backend pods, which also serve the Retool UI.
   labels: {}
 
 # Not yet annotated: excluded from values.schema.json and README.md.
@@ -841,118 +864,188 @@ workflows:
       cpu: 1000m
       memory: 2048Mi
 
-# Config for optional standalone dbconnector deployment.
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 dbconnector:
-  # By default (disabled), the main backend makes resource queries directly; if
-  # enabled, only dbconnector pods will make resource queries on behalf of main
-  # backend and workflow-backend pods.
+  # @schema type: boolean
+  # -- Deploy a standalone dbconnector. When enabled, dbconnector pods run resource queries for the main backend and workflow backend pods, which otherwise run them themselves.
   enabled: false
 
   java:
-    # Disable this to disable Retool's Java dbconnector. Applies whether
-    # dbconnector.enabled is true or false.
+    # @schema type: boolean
+    # -- Run Retool's Java dbconnector. Applies whether or not `dbconnector.enabled` is true.
     enabled: true
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Port the Java dbconnector listens on.
     port: 3007
 
-  # Desired pod count for dbconnector deployment.
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Number of dbconnector pods.
   replicas: 1
 
-  # (Optional) If set, make dbconnector pods wait the specified time before
-  # kubernetes will forcibly kill them when they need to be rescheduled. Setting
-  # this to a long duration will minimize disruption to any long-running
-  # resource queries during updates, at the cost of making updates take longer.
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Seconds Kubernetes waits for a dbconnector pod to stop before killing it. A longer period lets long-running queries finish during updates, but makes updates slower. `0` uses the Kubernetes default.
   terminationGracePeriodSeconds: 391
 
-  # If necessary, specify the resources to provision the workflows-backend pod
-  # separately from the main backend pods. If unspecified, uses the same
-  # resources configured for main backend.
-  # resources:
-  #   limits:
-  #     cpu: 4096m
-  #     memory: 8192Mi
-  #   requests:
-  #     cpu: 2048m
-  #     memory: 4096Mi
+  # Example:
+  #   resources:
+  #     limits:
+  #       cpu: 4096m
+  #       memory: 8192Mi
+  #     requests:
+  #       cpu: 2048m
+  #       memory: 4096Mi
+  # @schema type: [object, null]; $ref: schema/definitions.json#/definitions/resources
+  # -- (object) Resources for the dbconnector pods.
+  # @default -- the top-level `resources`
+  resources:
 
   config:
+    # @schema type: string
+    # -- `NODE_OPTIONS` for the dbconnector pods, e.g. to set the Node.js heap size.
     nodeOptions: '--max_old_space_size=1024'
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Maximum number of connections in each dbconnector pod's Postgres pool.
     postgresPoolMaxSize: 100
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Maximum number of concurrent outgoing HTTP connections per dbconnector pod.
     httpAgentMaxSockets: 1000
 
-  # Which port to listen on. Used for both Pods and Service for dbconnector.
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Port the dbconnector listens on, used for both its pods and its Service.
   port: 3002
 
-  # Extra annotations specific to standalone dbconnector pods.
+  # Currently unused: dbconnector pods get `backend.annotations` instead.
+  # @schema hidden
   annotations: {}
 
   startupProbe:
+    # @schema type: boolean
+    # -- Enable the dbconnector startup probe.
     enabled: true
+    # @schema type: string
+    # -- HTTP path the probe requests.
     path: /api/checkHealth
+    # @schema type: [string, null]
+    # -- (string) Host the probe connects to. See `livenessProbe.host`.
+    # @default -- the Pod IP
+    host:
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+    # -- (string) Scheme the probe uses.
+    # @default -- `HTTP`
+    scheme:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds before the probe times out.
     timeoutSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds between probes.
     periodSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive successes before the probe passes.
     successThreshold: 1
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive failures before the container is restarted. With the defaults, the dbconnector has 5 minutes to start.
     failureThreshold: 30
 
-
-# Not yet annotated: excluded from values.schema.json and README.md.
-# @schema hidden
 multiplayer:
-  # Enable this to use Retool's experimental multiplayer editing feature.
-  # This feature is not ready for production use; please check with the Retool team before enablement.
+  # @schema type: boolean
+  # -- Deploy Retool's multiplayer editing service. Experimental: not ready for production use, so check with Retool before enabling it.
   enabled: false
 
+  # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+  # -- Number of multiplayer pods.
   replicaCount: 1
 
-  # Resources for multiplayer pods
+  # @schema type: object; $ref: schema/definitions.json#/definitions/resources
+  # -- Resources for the multiplayer pods.
   resources:
+    # @schema hidden
     requests:
       cpu: "200m"
       memory: "256Mi"
+    # @schema hidden
     limits:
       memory: "2048Mi"
 
-  # Set environment variables for multiplayer pods, e.g. defining which origin to use
-  # environmentVariables:
-  #   WEBSOCKET_ALLOWED_ORIGIN: "retool.foo.com"
+  # Example:
+  #   environmentVariables:
+  #     WEBSOCKET_ALLOWED_ORIGIN: "retool.example.com"
+  # @schema type: [object, null]
+  # -- (object) Extra environment variables for the multiplayer pods, as a map of name to value.
+  environmentVariables:
 
-  # Annotations for multiplayer pods
+  # @schema type: [object, null]
+  # -- Extra annotations for the multiplayer pods.
   annotations: {}
 
-  # Labels for multiplayer pods
+  # @schema type: [object, null]
+  # -- Extra labels for the multiplayer pods.
   labels: {}
 
   startupProbe:
+    # @schema type: boolean
+    # -- Enable the multiplayer startup probe.
     enabled: true
+    # @schema type: string
+    # -- HTTP path the probe requests.
     path: /api/checkHealth
+    # @schema type: [string, null]
+    # -- (string) Host the probe connects to. See `livenessProbe.host`.
+    # @default -- the Pod IP
+    host:
+    # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
+    # -- (string) Scheme the probe uses.
+    # @default -- `HTTP`
+    scheme:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds after container start before the first probe.
     initialDelaySeconds: 0
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds before the probe times out.
     timeoutSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Seconds between probes.
     periodSeconds: 10
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive successes before the probe passes.
     successThreshold: 1
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Consecutive failures before the container is restarted. With the defaults, multiplayer has 5 minutes to start.
     failureThreshold: 30
 
-  # Paths to route to multiplayer pods; defaults to /api/multiplayer. Can specify both path and port.
   ingress:
-    # This conditional is dependent on multiplayer.enabled.
+    # @schema type: boolean
+    # -- Add `multiplayer.ingress.paths` to the chart's Ingress. Only applies when `multiplayer.enabled` is true.
     enabled: true
+    # @schema type: [array, null]; item: object
+    # -- Ingress paths routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `ImplementationSpecific`).
     paths:
-      - path: /api/multiplayer
-        port: 80
+      - path: /api/multiplayer  # @schema hidden
+        port: 80  # @schema hidden
 
-  # HTTPRoute rules for multiplayer when using Gateway API instead of ingress
   httpRoute:
-    # This conditional is dependent on multiplayer.enabled.
+    # @schema type: boolean
+    # -- Add `multiplayer.httpRoute.rules` to the chart's HTTPRoute. Only applies when `multiplayer.enabled` is true.
     enabled: true
+    # @schema type: [array, null]; item: object
+    # -- HTTPRoute rules routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `PathPrefix`).
     rules:
-      - path: /api/multiplayer
-        port: 80
+      - path: /api/multiplayer  # @schema hidden
+        port: 80  # @schema hidden
 
   service:
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
+    # -- Port the multiplayer Service exposes.
     externalPort: 80
+    # @schema type: [integer, string]
+    # -- Port on the multiplayer pods the Service targets, as a number or a port name.
     internalPort: 3001
+    # @schema type: [object, null]
+    # -- Extra annotations for the multiplayer Service.
     annotations: {}
+    # @schema type: [object, null]
+    # -- Extra labels for the multiplayer Service.
     labels: {}
 
 # MCP enablement examples:

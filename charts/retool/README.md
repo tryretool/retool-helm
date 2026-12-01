@@ -173,6 +173,67 @@ This table and `values.schema.json` are generated from the comments in [values.y
 | revisionHistoryLimit | int | `3` | Number of old ReplicaSets to keep for rollbacks. |
 | podDisruptionBudget | object | `{}` | PodDisruptionBudget spec for each Retool deployment except the jobs-runner, multiplayer, MCP and telemetry, with `minAvailable` or `maxUnavailable` as a pod count (`1`) or a percentage (`"50%"`). Empty creates none. |
 | podLabels | object | `{}` | Labels added to the Retool pods. |
+| replicaCount | int | `2` | Number of backend replicas. With more than 1, a separate jobs-runner pod is also deployed. |
+| jobRunner.enabled | bool | `false` | Deploy a separate jobs-runner pod even when `replicaCount` is 1. With a `replicaCount` above 1, it is always deployed. |
+| jobRunner.resources | object | `{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"1000m","memory":"2048Mi"}}` | Resources for the jobs-runner pod. Set to `null` to use the top-level `resources`. |
+| jobRunner.annotations | object | `{}` | Extra annotations for the jobs-runner pod. |
+| jobRunner.labels | object | `{}` | Extra labels for the jobs-runner pod. |
+| jobRunner.startupProbe.enabled | bool | `true` | Enable the jobs-runner startup probe. |
+| jobRunner.startupProbe.path | string | `"/api/checkJobsRunnerHealth"` | HTTP path the probe requests. |
+| jobRunner.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| jobRunner.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| jobRunner.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| jobRunner.startupProbe.timeoutSeconds | int | `3` | Seconds before the probe times out. |
+| jobRunner.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| jobRunner.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| jobRunner.startupProbe.failureThreshold | int | `18` | Consecutive failures before the container is restarted. With the defaults, the jobs runner has 3 minutes to start. |
+| backend.annotations | object | `{}` | Extra annotations for the main backend, workflow backend, dbconnector and worker pods. |
+| backend.labels | object | `{}` | Extra labels for the main backend pods. |
+| backend.terminationGracePeriodSeconds | int | `391` | Seconds Kubernetes waits for a main backend pod to stop before killing it, so running queries can finish. The default is 6 minutes 31 seconds. |
+| ui.annotations | object | `{}` | Extra annotations for the main backend pods, which also serve the Retool UI. |
+| ui.labels | object | `{}` | Extra labels for the main backend pods, which also serve the Retool UI. |
+| dbconnector.enabled | bool | `false` | Deploy a standalone dbconnector. When enabled, dbconnector pods run resource queries for the main backend and workflow backend pods, which otherwise run them themselves. |
+| dbconnector.java.enabled | bool | `true` | Run Retool's Java dbconnector. Applies whether or not `dbconnector.enabled` is true. |
+| dbconnector.java.port | int | `3007` | Port the Java dbconnector listens on. |
+| dbconnector.replicas | int | `1` | Number of dbconnector pods. |
+| dbconnector.terminationGracePeriodSeconds | int | `391` | Seconds Kubernetes waits for a dbconnector pod to stop before killing it. A longer period lets long-running queries finish during updates, but makes updates slower. `0` uses the Kubernetes default. |
+| dbconnector.resources | object | the top-level `resources` | Resources for the dbconnector pods. |
+| dbconnector.config.nodeOptions | string | `"--max_old_space_size=1024"` | `NODE_OPTIONS` for the dbconnector pods, e.g. to set the Node.js heap size. |
+| dbconnector.config.postgresPoolMaxSize | int | `100` | Maximum number of connections in each dbconnector pod's Postgres pool. |
+| dbconnector.config.httpAgentMaxSockets | int | `1000` | Maximum number of concurrent outgoing HTTP connections per dbconnector pod. |
+| dbconnector.port | int | `3002` | Port the dbconnector listens on, used for both its pods and its Service. |
+| dbconnector.startupProbe.enabled | bool | `true` | Enable the dbconnector startup probe. |
+| dbconnector.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| dbconnector.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| dbconnector.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| dbconnector.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| dbconnector.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| dbconnector.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| dbconnector.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| dbconnector.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. With the defaults, the dbconnector has 5 minutes to start. |
+| multiplayer.enabled | bool | `false` | Deploy Retool's multiplayer editing service. Experimental: not ready for production use, so check with Retool before enabling it. |
+| multiplayer.replicaCount | int | `1` | Number of multiplayer pods. |
+| multiplayer.resources | object | `{"limits":{"memory":"2048Mi"},"requests":{"cpu":"200m","memory":"256Mi"}}` | Resources for the multiplayer pods. |
+| multiplayer.environmentVariables | object | `nil` | Extra environment variables for the multiplayer pods, as a map of name to value. |
+| multiplayer.annotations | object | `{}` | Extra annotations for the multiplayer pods. |
+| multiplayer.labels | object | `{}` | Extra labels for the multiplayer pods. |
+| multiplayer.startupProbe.enabled | bool | `true` | Enable the multiplayer startup probe. |
+| multiplayer.startupProbe.path | string | `"/api/checkHealth"` | HTTP path the probe requests. |
+| multiplayer.startupProbe.host | string | the Pod IP | Host the probe connects to. See `livenessProbe.host`. |
+| multiplayer.startupProbe.scheme | string | `HTTP` | Scheme the probe uses. |
+| multiplayer.startupProbe.initialDelaySeconds | int | `0` | Seconds after container start before the first probe. |
+| multiplayer.startupProbe.timeoutSeconds | int | `10` | Seconds before the probe times out. |
+| multiplayer.startupProbe.periodSeconds | int | `10` | Seconds between probes. |
+| multiplayer.startupProbe.successThreshold | int | `1` | Consecutive successes before the probe passes. |
+| multiplayer.startupProbe.failureThreshold | int | `30` | Consecutive failures before the container is restarted. With the defaults, multiplayer has 5 minutes to start. |
+| multiplayer.ingress.enabled | bool | `true` | Add `multiplayer.ingress.paths` to the chart's Ingress. Only applies when `multiplayer.enabled` is true. |
+| multiplayer.ingress.paths | list | `[{"path":"/api/multiplayer","port":80}]` | Ingress paths routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `ImplementationSpecific`). |
+| multiplayer.httpRoute.enabled | bool | `true` | Add `multiplayer.httpRoute.rules` to the chart's HTTPRoute. Only applies when `multiplayer.enabled` is true. |
+| multiplayer.httpRoute.rules | list | `[{"path":"/api/multiplayer","port":80}]` | HTTPRoute rules routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `PathPrefix`). |
+| multiplayer.service.externalPort | int | `80` | Port the multiplayer Service exposes. |
+| multiplayer.service.internalPort | int | `3001` | Port on the multiplayer pods the Service targets, as a number or a port name. |
+| multiplayer.service.annotations | object | `{}` | Extra annotations for the multiplayer Service. |
+| multiplayer.service.labels | object | `{}` | Extra labels for the multiplayer Service. |
 | persistentVolumeClaim.enabled | bool | `false` | Mount a PersistentVolumeClaim into the backend, jobs-runner, dbconnector, multiplayer, MCP, git server and app serving layer pods. Creates the PVC unless `existingClaim` is set. |
 | persistentVolumeClaim.existingClaim | string | `""` | Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset. |
 | persistentVolumeClaim.annotations | object | `{}` | Annotations added to the created PVC. |

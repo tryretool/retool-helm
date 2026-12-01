@@ -355,6 +355,52 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_host_aliases_rejects_a_non_empty_map(self):
         self.assert_rejected("hostAliases", "--set-json", 'hostAliases={"ip":"1.1.1.1"}')
 
+    # core services: replicaCount, jobRunner, backend, ui, dbconnector, multiplayer
+
+    def test_replica_count_accepts_a_numeric_string(self):
+        self.assert_accepted("--set-string", "replicaCount=3")
+
+    def test_negative_integer_counts_are_rejected(self):
+        # `pattern` only checks strings; `minimum` covers integers.
+        self.assert_rejected("replicaCount", "--set-json", "replicaCount=-1")
+        self.assert_rejected("dbconnector.replicas", "--set-json", "dbconnector.replicas=-1")
+        self.assert_rejected("multiplayer.replicaCount", "--set-json", "multiplayer.replicaCount=-1")
+
+    def test_non_numeric_replica_count_is_rejected(self):
+        self.assert_rejected("replicaCount", "--set", "replicaCount=two")
+
+    def test_job_runner_enabled_rejects_a_string(self):
+        self.assert_rejected("jobRunner.enabled", "--set-string", "jobRunner.enabled=true")
+
+    def test_dbconnector_replicas_reject_a_fraction(self):
+        self.assert_rejected("dbconnector.replicas", "--set-json", "dbconnector.replicas=1.5")
+
+    def test_multiplayer_environment_variables_accept_a_map(self):
+        self.assert_accepted(
+            "--set", "multiplayer.enabled=true",
+            "--set", "multiplayer.environmentVariables.WEBSOCKET_ALLOWED_ORIGIN=retool.example.com",
+        )
+
+    def test_multiplayer_environment_variables_reject_a_list(self):
+        self.assert_rejected(
+            "multiplayer.environmentVariables",
+            "--set-json", 'multiplayer.environmentVariables=[{"name":"A","value":"b"}]',
+        )
+
+    def test_multiplayer_ingress_paths_accept_a_path_type(self):
+        self.assert_accepted(
+            "--set", "multiplayer.enabled=true",
+            "--set-json", 'multiplayer.ingress.paths=[{"path":"/api/multiplayer","port":"80","pathType":"Prefix"}]',
+        )
+
+    def test_multiplayer_service_internal_port_accepts_a_name(self):
+        self.assert_accepted(
+            "--set", "multiplayer.enabled=true", "--set", "multiplayer.service.internalPort=http-server"
+        )
+
+    def test_multiplayer_service_external_port_rejects_a_name(self):
+        self.assert_rejected("multiplayer.service.externalPort", "--set", "multiplayer.service.externalPort=http")
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
