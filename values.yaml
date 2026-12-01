@@ -2682,7 +2682,7 @@ agents:
   # -- Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these.
   annotations: {}
 
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
   # -- (int) Query timeout for agent and agent eval workers, in milliseconds.
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
@@ -2723,11 +2723,11 @@ agents:
     environmentVariables:
 
   worker:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Number of agent worker replicas.
     replicaCount: 1
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- (int) Maximum database connection pool size for agent workers.
     # @default -- `100`
     postgresPoolMaxSize:
@@ -2756,23 +2756,23 @@ agents:
       # -- (string) Host the probe connects to. See `livenessProbe.host`.
       # @default -- the Pod IP
       host:
-      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
       # -- (string) Scheme the probe uses.
       # @default -- `HTTP`
       scheme:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds after container start before the first probe.
       initialDelaySeconds: 0
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds before the probe times out.
       timeoutSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds between probes.
       periodSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive successes before the probe passes.
       successThreshold: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive failures before the container is restarted.
       failureThreshold: 30
 
@@ -2789,11 +2789,11 @@ agents:
         memory: 2048Mi
 
   evalWorker:
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Number of agent eval worker replicas.
     replicaCount: 1
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- (int) Maximum database connection pool size for agent eval workers.
     # @default -- `100`
     postgresPoolMaxSize:
@@ -2822,23 +2822,23 @@ agents:
       # -- (string) Host the probe connects to. See `livenessProbe.host`.
       # @default -- the Pod IP
       host:
-      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
       # -- (string) Scheme the probe uses.
       # @default -- `HTTP`
       scheme:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds after container start before the first probe.
       initialDelaySeconds: 0
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds before the probe times out.
       timeoutSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds between probes.
       periodSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive successes before the probe passes.
       successThreshold: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive failures before the container is restarted.
       failureThreshold: 30
 
@@ -2871,7 +2871,7 @@ retoolos:
   # -- Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these.
   annotations: {}
 
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
   # -- (int) Query timeout for the RetoolOS worker, in milliseconds.
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
@@ -2926,11 +2926,11 @@ retoolos:
 
   worker:
     # RetoolOS intentionally combines its workloads in one pod by default.
-    # @schema type: [integer, string]; pattern: ^[0-9]+$
+    # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Number of RetoolOS worker replicas.
     replicaCount: 1
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$
+    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
     # -- (int) Maximum database connection pool size for the RetoolOS worker.
     # @default -- `100`
     postgresPoolMaxSize:
@@ -2959,23 +2959,23 @@ retoolos:
       # -- (string) Host the probe connects to. See `livenessProbe.host`.
       # @default -- the Pod IP
       host:
-      # @schema type: [string, null]; enum: [HTTP, HTTPS, null]
+      # @schema type: [string, null]; enum: [HTTP, HTTPS, "", null]
       # -- (string) Scheme the probe uses.
       # @default -- `HTTP`
       scheme:
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds after container start before the first probe.
       initialDelaySeconds: 0
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds before the probe times out.
       timeoutSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Seconds between probes.
       periodSeconds: 10
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive successes before the probe passes.
       successThreshold: 1
-      # @schema type: [integer, string]; pattern: ^[0-9]+$
+      # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Consecutive failures before the container is restarted.
       failureThreshold: 30
 

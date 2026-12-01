@@ -744,6 +744,9 @@ class ValuesSchemaTests(unittest.TestCase):
         self.assert_rejected(
             "retoolos.worker.replicaCount", "--set-string", "retoolos.worker.replicaCount=-1"
         )
+        # `pattern` only checks strings; `minimum` covers integers.
+        for key in ("agents.worker.replicaCount", "agents.evalWorker.replicaCount", "retoolos.worker.replicaCount"):
+            self.assert_rejected(key, "--set-json", f"{key}=-1")
 
     def test_agents_db_connector_timeout_accepts_a_number_and_a_numeric_string(self):
         self.assert_accepted(
