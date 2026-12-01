@@ -2682,7 +2682,7 @@ agents:
   # -- Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these.
   annotations: {}
 
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
   # -- (int) Query timeout for agent and agent eval workers, in milliseconds.
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
@@ -2727,7 +2727,7 @@ agents:
     # -- Number of agent worker replicas.
     replicaCount: 1
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- (int) Maximum database connection pool size for agent workers.
     # @default -- `100`
     postgresPoolMaxSize:
@@ -2793,7 +2793,7 @@ agents:
     # -- Number of agent eval worker replicas.
     replicaCount: 1
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- (int) Maximum database connection pool size for agent eval workers.
     # @default -- `100`
     postgresPoolMaxSize:
@@ -2871,7 +2871,7 @@ retoolos:
   # -- Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these.
   annotations: {}
 
-  # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+  # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
   # -- (int) Query timeout for the RetoolOS worker, in milliseconds.
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
@@ -2888,7 +2888,7 @@ retoolos:
     # only outbound internet access and no public webhook ingress. It requires an
     # app-level token and maintains a long-lived WebSocket that must reconnect when
     # Slack refreshes the connection or the network is interrupted.
-    # @schema type: string; enum: [http, socket]
+    # @schema type: string; enum: [http, socket, ""]
     # -- How Slack delivers events: `socket` (Socket Mode, outbound only) or `http` (public request URL).
     mode: socket
     # When unset, organization admins configure Slack in Retool and the credentials
@@ -2930,7 +2930,7 @@ retoolos:
     # -- Number of RetoolOS worker replicas.
     replicaCount: 1
 
-    # @schema type: [integer, string, null]; pattern: ^[0-9]+$; minimum: 0
+    # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- (int) Maximum database connection pool size for the RetoolOS worker.
     # @default -- `100`
     postgresPoolMaxSize:

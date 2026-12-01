@@ -73,7 +73,7 @@
             "null"
           ],
           "minimum": 0,
-          "pattern": "^[0-9]+$"
+          "pattern": "^[0-9]*$"
         },
         "enabled": {
           "description": "Deploy the agent and agent eval workers. Also turns on Workflows, which agents need.",
@@ -114,7 +114,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "replicaCount": {
               "description": "Number of agent eval worker replicas.",
@@ -246,7 +246,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "replicaCount": {
               "description": "Number of agent worker replicas.",
@@ -2607,7 +2607,7 @@
             "null"
           ],
           "minimum": 0,
-          "pattern": "^[0-9]+$"
+          "pattern": "^[0-9]*$"
         },
         "enabled": {
           "description": "Deploy the RetoolOS worker and enable RetoolOS search and Slack messaging.",
@@ -2634,7 +2634,8 @@
               "type": "string",
               "enum": [
                 "http",
-                "socket"
+                "socket",
+                ""
               ]
             },
             "secretName": {
@@ -2672,7 +2673,7 @@
                 "null"
               ],
               "minimum": 0,
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]*$"
             },
             "replicaCount": {
               "description": "Number of RetoolOS worker replicas.",

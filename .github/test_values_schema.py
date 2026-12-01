@@ -718,6 +718,17 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_agents_enabled_accepts_a_string_boolean(self):
         self.assert_accepted("--set-string", "agents.enabled=true")
 
+    def test_empty_agents_and_retoolos_settings_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "agents.dbConnectorTimeout=",
+            "--set", "retoolos.dbConnectorTimeout=",
+            "--set", "agents.worker.postgresPoolMaxSize=",
+            "--set", "agents.evalWorker.postgresPoolMaxSize=",
+            "--set", "retoolos.worker.postgresPoolMaxSize=",
+            "--set", "retoolos.slack.mode=",
+        )
+
     def test_agents_enabled_rejects_other_strings(self):
         self.assert_rejected("agents.enabled", "--set-string", "agents.enabled=yes")
 
