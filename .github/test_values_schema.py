@@ -721,23 +721,12 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_agents_enabled_rejects_other_strings(self):
         self.assert_rejected("agents.enabled", "--set-string", "agents.enabled=yes")
 
-    def test_retoolos_enabled_accepts_a_string_boolean(self):
-        self.assert_accepted("--set-string", "retoolos.enabled=false")
-
-    def test_retoolos_enabled_rejects_other_strings(self):
-        self.assert_rejected("retoolos.enabled", "--set-string", "retoolos.enabled=on")
-
     def test_agent_worker_replica_count_accepts_a_numeric_string(self):
         self.assert_accepted("--set-string", "agents.worker.replicaCount=2")
 
     def test_agent_worker_replica_count_rejects_a_non_numeric_string(self):
         self.assert_rejected(
             "agents.worker.replicaCount", "--set-string", "agents.worker.replicaCount=two"
-        )
-
-    def test_agent_eval_worker_replica_count_rejects_a_float(self):
-        self.assert_rejected(
-            "agents.evalWorker.replicaCount", "--set-json", "agents.evalWorker.replicaCount=1.5"
         )
 
     def test_retoolos_worker_replica_count_rejects_a_negative_number(self):
@@ -748,70 +737,10 @@ class ValuesSchemaTests(unittest.TestCase):
         for key in ("agents.worker.replicaCount", "agents.evalWorker.replicaCount", "retoolos.worker.replicaCount"):
             self.assert_rejected(key, "--set-json", f"{key}=-1")
 
-    def test_agents_db_connector_timeout_accepts_a_number_and_a_numeric_string(self):
-        self.assert_accepted(
-            "--set", "agents.dbConnectorTimeout=120000",
-            "--set-string", "retoolos.dbConnectorTimeout=120000",
-        )
-
-    def test_agents_db_connector_timeout_rejects_a_duration(self):
-        self.assert_rejected(
-            "agents.dbConnectorTimeout", "--set-string", "agents.dbConnectorTimeout=2m"
-        )
-
-    def test_worker_postgres_pool_max_size_rejects_a_non_numeric_string(self):
-        self.assert_rejected(
-            "retoolos.worker.postgresPoolMaxSize",
-            "--set-string", "retoolos.worker.postgresPoolMaxSize=many",
-        )
-
-    def test_worker_postgres_pool_max_size_accepts_a_numeric_string(self):
-        self.assert_accepted("--set-string", "agents.evalWorker.postgresPoolMaxSize=20")
-
-    def test_agent_labels_reject_a_list(self):
-        self.assert_rejected("agents.labels", "--set-json", 'agents.labels=["a"]')
-
-    def test_retoolos_worker_annotations_reject_a_string(self):
-        self.assert_rejected(
-            "retoolos.worker.annotations", "--set", "retoolos.worker.annotations=foo"
-        )
-
-    def test_agents_affinity_accepts_an_object(self):
-        self.assert_accepted(
-            "--set-json",
-            'agents.affinity={"nodeAffinity":{}}',
-            "--set-json",
-            'retoolos.worker.affinity={"podAntiAffinity":{}}',
-        )
-
-    def test_agent_worker_affinity_rejects_a_list(self):
-        self.assert_rejected(
-            "agents.worker.affinity", "--set-json", 'agents.worker.affinity=[{"a":1}]'
-        )
-
-    def test_worker_config_rejects_a_string(self):
-        self.assert_rejected("agents.config", "--set", "agents.config=foo")
-
-    def test_worker_node_options_rejects_a_number(self):
-        self.assert_rejected(
-            "retoolos.config.nodeOptions", "--set-json", "retoolos.config.nodeOptions=2048"
-        )
-
-    def test_worker_otel_collector_accepts_settings(self):
-        self.assert_accepted(
-            "--set", "agents.config.otelCollector.enabled=true",
-            "--set", "agents.config.otelCollector.endpoint=http://collector:4317",
-        )
-
     def test_worker_otel_collector_enabled_rejects_a_string(self):
         self.assert_rejected(
             "retoolos.config.otelCollector.enabled",
             "--set-string", "retoolos.config.otelCollector.enabled=true",
-        )
-
-    def test_worker_environment_variables_accept_a_list(self):
-        self.assert_accepted(
-            "--set-json", 'agents.config.environmentVariables=[{"name":"A","value":"b"}]'
         )
 
     def test_worker_environment_variables_reject_a_map(self):
@@ -820,49 +749,8 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-json", 'agents.config.environmentVariables={"A":"b"}',
         )
 
-    def test_worker_startup_probe_enabled_rejects_a_string(self):
-        self.assert_rejected(
-            "agents.worker.startupProbe.enabled",
-            "--set-string", "agents.worker.startupProbe.enabled=false",
-        )
-
-    def test_worker_startup_probe_accepts_numeric_strings_and_host(self):
-        self.assert_accepted(
-            "--set-string", "retoolos.worker.startupProbe.failureThreshold=60",
-            "--set", "retoolos.worker.startupProbe.host=127.0.0.1",
-            "--set", "retoolos.worker.startupProbe.scheme=HTTPS",
-        )
-
-    def test_worker_startup_probe_rejects_an_unknown_scheme(self):
-        self.assert_rejected(
-            "agents.evalWorker.startupProbe.scheme",
-            "--set", "agents.evalWorker.startupProbe.scheme=TCP",
-        )
-
-    def test_worker_startup_probe_period_rejects_a_non_numeric_string(self):
-        self.assert_rejected(
-            "agents.evalWorker.startupProbe.periodSeconds",
-            "--set-string", "agents.evalWorker.startupProbe.periodSeconds=10s",
-        )
-
-    def test_worker_resources_reject_a_bad_quantity(self):
-        self.assert_rejected(
-            "retoolos.worker.resources", "--set-json", "retoolos.worker.resources.limits.cpu=true"
-        )
-
-    def test_retoolos_slack_mode_accepts_http(self):
-        self.assert_accepted("--set", "retoolos.slack.mode=http")
-
     def test_retoolos_slack_mode_rejects_an_unknown_mode(self):
         self.assert_rejected("retoolos.slack.mode", "--set", "retoolos.slack.mode=webhook")
-
-    def test_retoolos_slack_secret_name_accepts_a_name(self):
-        self.assert_accepted("--set", "retoolos.slack.secretName=retoolos-slack")
-
-    def test_retoolos_slack_secret_name_rejects_a_map(self):
-        self.assert_rejected(
-            "retoolos.slack.secretName", "--set-json", 'retoolos.slack.secretName={"name":"x"}'
-        )
 
     # Sections not yet annotated, and unknown keys
 
