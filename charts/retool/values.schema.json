@@ -13,6 +13,33 @@
         "null"
       ]
     },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Extra annotations for the main backend, workflow backend, dbconnector and worker pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "labels": {
+          "description": "Extra labels for the main backend pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "terminationGracePeriodSeconds": {
+          "description": "Seconds Kubernetes waits for a main backend pod to stop before killing it, so running queries can finish. The default is 6 minutes 31 seconds.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
     "clusterDomain": {
       "description": "The cluster's DNS domain. Retool gets fully qualified Service addresses (`\u003cservice\u003e.\u003cnamespace\u003e.svc.\u003cclusterDomain\u003e`), since it resolves them without the pod's DNS search list.",
       "type": [
@@ -251,6 +278,167 @@
             "true",
             "false"
           ]
+        }
+      }
+    },
+    "dbconnector": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "type": "object",
+          "properties": {
+            "httpAgentMaxSockets": {
+              "description": "Maximum number of concurrent outgoing HTTP connections per dbconnector pod.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "nodeOptions": {
+              "description": "`NODE_OPTIONS` for the dbconnector pods, e.g. to set the Node.js heap size.",
+              "type": "string"
+            },
+            "postgresPoolMaxSize": {
+              "description": "Maximum number of connections in each dbconnector pod's Postgres pool.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "enabled": {
+          "description": "Deploy a standalone dbconnector. When enabled, dbconnector pods run resource queries for the main backend and workflow backend pods, which otherwise run them themselves.",
+          "type": "boolean"
+        },
+        "java": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Run Retool's Java dbconnector. Applies whether or not `dbconnector.enabled` is true.",
+              "type": "boolean"
+            },
+            "port": {
+              "description": "Port the Java dbconnector listens on.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "port": {
+          "description": "Port the dbconnector listens on, used for both its pods and its Service.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "replicas": {
+          "description": "Number of dbconnector pods.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the dbconnector pods.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "startupProbe": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Enable the dbconnector startup probe.",
+              "type": "boolean"
+            },
+            "failureThreshold": {
+              "description": "Consecutive failures before the container is restarted. With the defaults, the dbconnector has 5 minutes to start.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "host": {
+              "description": "Host the probe connects to. See `livenessProbe.host`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "initialDelaySeconds": {
+              "description": "Seconds after container start before the first probe.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "path": {
+              "description": "HTTP path the probe requests.",
+              "type": "string"
+            },
+            "periodSeconds": {
+              "description": "Seconds between probes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "scheme": {
+              "description": "Scheme the probe uses.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "HTTP",
+                "HTTPS",
+                null
+              ]
+            },
+            "successThreshold": {
+              "description": "Consecutive successes before the probe passes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "timeoutSeconds": {
+              "description": "Seconds before the probe times out.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "terminationGracePeriodSeconds": {
+          "description": "Seconds Kubernetes waits for a dbconnector pod to stop before killing it. A longer period lets long-running queries finish during updates, but makes updates slower. `0` uses the Kubernetes default.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
         }
       }
     },
@@ -584,6 +772,115 @@
         }
       }
     },
+    "jobRunner": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Extra annotations for the jobs-runner pod.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Deploy a separate jobs-runner pod even when `replicaCount` is 1. With a `replicaCount` above 1, it is always deployed.",
+          "type": "boolean"
+        },
+        "labels": {
+          "description": "Extra labels for the jobs-runner pod.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the jobs-runner pod. Set to `null` to use the top-level `resources`.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "startupProbe": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Enable the jobs-runner startup probe.",
+              "type": "boolean"
+            },
+            "failureThreshold": {
+              "description": "Consecutive failures before the container is restarted. With the defaults, the jobs runner has 3 minutes to start.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "host": {
+              "description": "Host the probe connects to. See `livenessProbe.host`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "initialDelaySeconds": {
+              "description": "Seconds after container start before the first probe.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "path": {
+              "description": "HTTP path the probe requests.",
+              "type": "string"
+            },
+            "periodSeconds": {
+              "description": "Seconds between probes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "scheme": {
+              "description": "Scheme the probe uses.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "HTTP",
+                "HTTPS",
+                null
+              ]
+            },
+            "successThreshold": {
+              "description": "Consecutive successes before the probe passes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "timeoutSeconds": {
+              "description": "Seconds before the probe times out.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
+        }
+      }
+    },
     "livenessProbe": {
       "type": "object",
       "properties": {
@@ -650,6 +947,199 @@
           ],
           "minimum": 0,
           "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "multiplayer": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Extra annotations for the multiplayer pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Deploy Retool's multiplayer editing service. Experimental: not ready for production use, so check with Retool before enabling it.",
+          "type": "boolean"
+        },
+        "environmentVariables": {
+          "description": "Extra environment variables for the multiplayer pods, as a map of name to value.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "httpRoute": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Add `multiplayer.httpRoute.rules` to the chart's HTTPRoute. Only applies when `multiplayer.enabled` is true.",
+              "type": "boolean"
+            },
+            "rules": {
+              "description": "HTTPRoute rules routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `PathPrefix`).",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "ingress": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Add `multiplayer.ingress.paths` to the chart's Ingress. Only applies when `multiplayer.enabled` is true.",
+              "type": "boolean"
+            },
+            "paths": {
+              "description": "Ingress paths routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `ImplementationSpecific`).",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "labels": {
+          "description": "Extra labels for the multiplayer pods.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "replicaCount": {
+          "description": "Number of multiplayer pods.",
+          "type": [
+            "integer",
+            "string"
+          ],
+          "pattern": "^[0-9]+$"
+        },
+        "resources": {
+          "allOf": [
+            {
+              "description": "Resources for the multiplayer pods.",
+              "type": "object"
+            },
+            {
+              "$ref": "#/$defs/definitions.json/definitions/resources"
+            }
+          ]
+        },
+        "service": {
+          "type": "object",
+          "properties": {
+            "annotations": {
+              "description": "Extra annotations for the multiplayer Service.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "externalPort": {
+              "description": "Port the multiplayer Service exposes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "internalPort": {
+              "description": "Port on the multiplayer pods the Service targets, as a number or a port name.",
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "labels": {
+              "description": "Extra labels for the multiplayer Service.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        },
+        "startupProbe": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Enable the multiplayer startup probe.",
+              "type": "boolean"
+            },
+            "failureThreshold": {
+              "description": "Consecutive failures before the container is restarted. With the defaults, multiplayer has 5 minutes to start.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "host": {
+              "description": "Host the probe connects to. See `livenessProbe.host`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "initialDelaySeconds": {
+              "description": "Seconds after container start before the first probe.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "path": {
+              "description": "HTTP path the probe requests.",
+              "type": "string"
+            },
+            "periodSeconds": {
+              "description": "Seconds between probes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "scheme": {
+              "description": "Scheme the probe uses.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "HTTP",
+                "HTTPS",
+                null
+              ]
+            },
+            "successThreshold": {
+              "description": "Consecutive successes before the probe passes.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            },
+            "timeoutSeconds": {
+              "description": "Seconds before the probe times out.",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "pattern": "^[0-9]+$"
+            }
+          }
         }
       }
     },
@@ -960,6 +1450,14 @@
         }
       }
     },
+    "replicaCount": {
+      "description": "Number of backend replicas. With more than 1, a separate jobs-runner pod is also deployed.",
+      "type": [
+        "integer",
+        "string"
+      ],
+      "pattern": "^[0-9]+$"
+    },
     "resources": {
       "allOf": [
         {
@@ -1247,6 +1745,25 @@
         "null"
       ],
       "maxProperties": 0
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "description": "Extra annotations for the main backend pods, which also serve the Retool UI.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "labels": {
+          "description": "Extra labels for the main backend pods, which also serve the Retool UI.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
     }
   },
   "additionalProperties": true,
