@@ -7,6 +7,8 @@ strings, and keys the chart handles itself. One case per rule per section is
 enough. Setting a key to null tests nothing: Helm drops it before validating.
 """
 
+import json
+import os
 import subprocess
 import unittest
 from pathlib import Path
@@ -392,6 +394,14 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set", "multiplayer.enabled=true",
             "--set-json", 'multiplayer.ingress.paths=[{"path":"/api/multiplayer","port":"80","pathType":"Prefix"}]',
         )
+
+    def test_multiplayer_route_entries_are_typed(self):
+        self.assert_accepted(
+            "--set-json", 'multiplayer.httpRoute.rules=[{"path":"/api/multiplayer","port":80,"pathType":"PathPrefix"}]',
+        )
+        self.assert_rejected("multiplayer.ingress.paths.0.port", "--set-json", 'multiplayer.ingress.paths=[{"path":"/m","port":"http"}]')
+        self.assert_rejected("multiplayer.httpRoute.rules.0.pathType", "--set-json", 'multiplayer.httpRoute.rules=[{"path":"/m","port":80,"pathType":"Prefix"}]')
+        self.assert_unknown_key_rejected("multiplayer.ingress.paths.0", "service", "--set-json", 'multiplayer.ingress.paths=[{"path":"/m","port":80,"service":"x"}]')
 
     def test_multiplayer_service_internal_port_accepts_a_name(self):
         self.assert_accepted(
@@ -811,11 +821,160 @@ class ValuesSchemaTests(unittest.TestCase):
             "--set-json", 'telemetry.extraAnnotations={"example.com/a":"b"}',
         )
 
-    # Sections not yet annotated, and unknown keys
+    # Strict mode: unknown keys
 
-    def test_unknown_keys_are_accepted(self):
-        # Flips once unknown keys are rejected (strict mode).
-        self.assert_accepted("--set", "backend.notAKey=1", "--set", "notATopLevelKey=1")
+    def assert_unknown_key_rejected(self, parent, key, *args):
+        """Assert that the schema rejects `key` as an unknown key of `parent`."""
+        result = render(*args)
+        self.assertNotEqual(result.returncode, 0, "rendered, but the schema should have rejected it")
+        self.assertIn(SCHEMA_ERROR, result.stderr)
+        # Helm 3: `ingress: Additional property hostname is not allowed`;
+        # Helm 4: `at '/ingress': additional properties 'hostname' not allowed`.
+        self.assertIn(key, result.stderr)
+        self.assertIn("dditional propert", result.stderr)
+        if parent:
+            self.assertTrue(
+                parent in result.stderr or "/" + parent.replace(".", "/") in result.stderr,
+                f"expected an error about {parent}, got:\n{result.stderr}",
+            )
+
+    def test_unknown_keys_are_rejected(self):
+        self.assert_unknown_key_rejected("", "notATopLevelKey", "--set", "notATopLevelKey=1")
+        self.assert_unknown_key_rejected("backend", "notAKey", "--set", "backend.notAKey=1")
+        self.assert_unknown_key_rejected("rr.agentSandbox.proxy", "notAKey", "--set", "rr.agentSandbox.proxy.notAKey=1")
+
+    def test_misspelled_keys_are_rejected(self):
+        self.assert_unknown_key_rejected("ingress", "hostname", "--set", "ingress.hostname=retool.example.com")
+        self.assert_unknown_key_rejected("image", "tags", "--set", "image.tags=3.0.0")
+        self.assert_unknown_key_rejected("rr.blobStorage.s3", "bucketName", "--set", "rr.blobStorage.s3.bucketName=b")
+
+    def test_every_closed_object_lists_its_properties(self):
+        # An object that rejects unknown keys but lists none only accepts `{}`:
+        # a free-form map that is missing `additionalProperties: true`.
+        schema = json.loads((ROOT / "charts/retool/values.schema.json").read_text())
+        closed = []
+
+        def walk(node, path):
+            if isinstance(node, dict):
+                if node.get("additionalProperties") is False and "properties" not in node and node.get("maxProperties") != 0:
+                    closed.append(path)
+                for key, child in node.items():
+                    walk(child, f"{path}/{key}")
+            elif isinstance(node, list):
+                for i, child in enumerate(node):
+                    walk(child, f"{path}/{i}")
+
+        walk(schema, "")
+        self.assertEqual(closed, [])
+
+    def test_free_form_maps_accept_any_key(self):
+        self.assert_accepted(
+            "--set-json", 'env={"ANY_NAME":"1"}',
+            "--set-json", 'podAnnotations={"example.com/a":"b"}',
+            "--set-json", 'podLabels={"team":"a"}',
+            "--set-json", 'nodeSelector={"pool":"retool"}',
+            "--set-json", 'ingress.annotations={"example.com/a":"b"}',
+            "--set-json", 'service.selector={"a":"b"}',
+            "--set-json", 'affinity={"nodeAffinity":{}}',
+            "--set-json", 'podDisruptionBudget={"maxUnavailable":1}',
+            "--set-json", 'files={"a.json":"{}"}',
+            "--set-json", 'initContainers={"wait":{"image":"busybox"}}',
+            "--set-json", 'securityContext.extraSecurityContext={"runAsNonRoot":true}',
+            "--set-json", 'codeExecutor.securityContext={"privileged":true}',
+            "--set-json", 'rr.jsExecutor.env={"LOG_LEVEL":"info"}',
+            "--set-json", 'rr.agentSandbox.networkPolicy.dnsSelector={"podSelector":{"matchLabels":{"a":"b"}}}',
+            "--set-json", 'telemetry.customVectorConfig={"sinks":{}}',
+            "--set-json", 'telemetry.extraPodSpec={"priorityClassName":"high"}',
+            "--set-json", 'multiplayer.environmentVariables={"A":"b"}',
+        )
+
+    def test_subchart_and_global_values_accept_any_key(self):
+        self.assert_accepted(
+            "--set", "postgresql.auth.existingSecret=pg",
+            "--set", "postgresql.primary.persistence.size=20Gi",
+            "--set", "postgresql.architecture=standalone",
+            "--set", "retool-temporal-services-helm.server.replicaCount=2",
+            "--set", "global.imageRegistry=registry.example.com",
+        )
+
+    def test_keys_the_templates_read_but_values_yaml_leaves_out_are_accepted(self):
+        # Templates test these with hasKey or fall back to another key when unset,
+        # so values.yaml can't list them with a default.
+        self.assert_accepted(
+            "--set-json", "workflows.topologySpreadConstraints=[]",
+            "--set-json", "workflows.backend.topologySpreadConstraints=[]",
+            "--set-json", "workflows.worker.topologySpreadConstraints=[]",
+            "--set-json", "codeExecutor.topologySpreadConstraints=[]",
+            "--set-json", "agents.topologySpreadConstraints=[]",
+            "--set-json", "agents.worker.topologySpreadConstraints=[]",
+            "--set-json", "agents.evalWorker.topologySpreadConstraints=[]",
+            "--set-json", "retoolos.worker.topologySpreadConstraints=[]",
+            "--set-json", "rr.agent.worker.topologySpreadConstraints=[]",
+            "--set", "mcp.config.maxTransportSessions=1000",
+            "--set", "mcp.config.sessionIdleTimeoutMs=3600000",
+            "--set", "mcp.config.sessionSweepIntervalMs=60000",
+            "--set", "mcp.config.sessionGaugeEmitIntervalMs=30000",
+            "--set", "startupProbe.tcpSocket=true",
+            "--set", "workflows.replicaCount=2",
+            "--set", "rr.agent.replicaCount=2",
+            "--set", "workflows.temporal.enabled=false",
+            "--set", "retoolJwtSecret=secret",
+            "--set", "rr.blobStorage.s3.bucket=my-bucket",
+            "--set", "rr.agent.config.nodeOptions=--max_old_space_size=2048",
+        )
+
+    def test_keys_values_yaml_leaves_out_are_still_typed(self):
+        self.assert_rejected("workflows.topologySpreadConstraints", "--set-json", 'workflows.topologySpreadConstraints={"maxSkew":1}')
+        self.assert_rejected("mcp.config.maxTransportSessions", "--set", "mcp.config.maxTransportSessions=many")
+        self.assert_rejected("startupProbe.tcpSocket", "--set", "startupProbe.tcpSocket=yes")
+        self.assert_rejected("workflows.temporal.port", "--set", "workflows.temporal.port=temporal")
+        self.assert_unknown_key_rejected("workflows.temporal", "hostname", "--set", "workflows.temporal.hostname=t")
+
+    def test_removed_keys_reach_the_template_migration_message(self):
+        # The schema accepts these so the chart, not the schema, explains the move.
+        cases = {
+            "jsExecutor": "jsExecutor:  ->  rr.jsExecutor:",
+            "r2": "r2:  ->  rr:",
+            "r2Agent": "r2Agent:  ->  rr.agent:",
+            "agentSandbox": "agentSandbox:  ->  rr.agentSandbox:",
+            "rrGitServer": "rrGitServer:  ->  rr.gitServer:",
+            "blobStorage": "blobStorage:  ->  rr.blobStorage:",
+            "rr.rrAgent": "rr.rrAgent:  ->  rr.agent:",
+            "rr.r2Agent": "rr.r2Agent:  ->  rr.agent:",
+            "rr.rrGitServer": "rr.rrGitServer:  ->  rr.gitServer:",
+            "rr.rrBlobStorage": "rr.rrBlobStorage:  ->  rr.blobStorage:",
+        }
+        for key, move in cases.items():
+            with self.subTest(key=key):
+                result = render("--set-json", f'{key}={{"enabled":true}}')
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertNotIn(SCHEMA_ERROR, result.stderr)
+                self.assertIn("ACTION REQUIRED", result.stderr)
+                self.assertIn(move, result.stderr)
+
+    def test_unsupported_js_executor_hpa_metrics_reach_the_template_message(self):
+        result = render(
+            "--set", "rr.jsExecutor.enabled=true",
+            "--set", "rr.jsExecutor.autoscaling.enabled=true",
+            "--set-json", 'rr.jsExecutor.autoscaling.metrics=[{"type":"Pods"}]',
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn(SCHEMA_ERROR, result.stderr)
+        self.assertIn("rr.jsExecutor.autoscaling.metrics is not supported", result.stderr)
+
+    def test_removed_container_security_context_reaches_the_install_notes(self):
+        key = 'securityContext.extraContainerSecurityContext={"privileged":false}'
+        self.assert_accepted("--set-json", key)
+        # `helm template` skips NOTES.txt; a client-side dry run renders it.
+        result = subprocess.run(
+            ["helm", "install", "schema", "charts/retool", "--dry-run=client",
+             "--values", "charts/retool/ci/test-install-values.yaml", "--set-json", key],
+            cwd=ROOT, text=True, capture_output=True, env={**os.environ, "KUBECONFIG": os.devnull},
+        )
+        if "Kubernetes cluster unreachable" in result.stderr:
+            self.skipTest("this Helm's --dry-run=client needs a cluster (Helm 4 doesn't)")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("securityContext.extraContainerSecurityContext is set but is no", result.stdout)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,9 @@
       "description": "An integer or a string, e.g. a pod count (`1`) or a percentage (`\"50%\"`).",
       "type": ["integer", "string"]
     },
+    "removedKey": {
+      "description": "Removed or unsupported. Accepted by the schema only so the chart itself can say what to use instead: it fails, or warns in the install notes, when this key is set."
+    },
     "resources": {
       "description": "Container resource requests and limits (core/v1 ResourceRequirements).",
       "type": ["object", "null"],

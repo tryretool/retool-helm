@@ -152,7 +152,12 @@ generate() {
   (
     cd "$chart"
     # draft 7: the newest draft Helm 3 validates (Helm 4 accepts it too).
+    # --no-additional-properties rejects unknown keys in every object, except
+    # those annotated `additionalProperties: true`. schema/unlisted-values.yaml
+    # adds keys the schema accepts but values.yaml deliberately leaves out; it
+    # comes first so values.yaml's annotations win where both define a key.
     "$HELM_SCHEMA" \
+      --values schema/unlisted-values.yaml \
       --values values.yaml \
       --output values.schema.json \
       --draft 7 \
@@ -162,7 +167,7 @@ generate() {
       --bundle-without-id \
       --bundle-root . \
       --schema-root.title "Retool Helm chart values" \
-      --schema-root.additional-properties >/dev/null
+      --no-additional-properties >/dev/null
   )
 
   echo "Generating README.md..." >&2
@@ -180,6 +185,7 @@ generate() {
 # ---------------------------------------------------------------------------
 install_tools
 check_explicit_types "${CHART_DIR}/values.yaml"
+check_explicit_types "${SCRIPT_DIR}/unlisted-values.yaml"
 
 if [[ "${1:-}" == "--check" ]]; then
   tmp="$(mktemp -d)"

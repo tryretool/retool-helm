@@ -16,7 +16,6 @@ config:
       # clientSecretSecretName:
       # clientSecretSecretKey is the key in the k8s secret, default: google-client-secret
       # clientSecretSecretKey:
-      domain:
   encryptionKey: '0000000000'
   # encryptionKeySecretName is the name of the secret where the encryption key is stored (can be used instead of encryptionKey)
   # encryptionKeySecretName:
@@ -136,7 +135,6 @@ ingress:
   # ingressClassName:
   labels: {}
   annotations: {}
-  kubernetes.io/ingress.class: nginx
   # kubernetes.io/tls-acme: "true"
   hosts:
   - host: retool.example.com
@@ -284,7 +282,6 @@ persistentVolumeClaim:
 # default security context
 securityContext:
   enabled: false
-  allowPrivilegeEscalation: false
   runAsUser: 1000
   fsGroup: 2000
 

@@ -32,7 +32,6 @@ env:
   # NODE_DEBUG: 'module'
 
 ingress:
-  kubernetes.io/ingress.class: nginx
   hosts:
   - host: retool.example.com
     paths:
@@ -55,8 +54,6 @@ securityContext:
   enabled: true
   runAsUser: 1000
   fsGroup: 2000
-  extraContainerLevelSecurityContext:
-    allowPrivilegeEscalation: false
 # ================================================
 
 # === New telemetry stuff ===

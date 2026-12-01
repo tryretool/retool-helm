@@ -147,7 +147,7 @@ commandline:
 #       valueFrom:
 #         fieldRef:
 #           fieldPath: status.podIP
-# @schema type: [object, null]
+# @schema type: [object, null]; additionalProperties: true
 # -- (object) Environment variables for Retool containers, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`.
 env: {}
 
@@ -228,15 +228,15 @@ externalSecrets:
     # -- Backend type for legacy ExternalSecret resources.
     backendType: secretsManager
 
-# @schema type: object
+# @schema type: object; additionalProperties: true
 # -- Legacy. Mounts each key as a file under `/usr/share/retool/config/` from a volume named after the chart, which you supply with `extraVolumes`.
 files: {}
 
 deployment:
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Labels added to Retool Deployments.
   labels: {}
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Annotations added to Retool Deployments.
   annotations: {}
 
@@ -268,13 +268,13 @@ service:
   # @schema type: [string, null]
   # -- (string) Name for the Service port.
   portName:
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to the Service.
   annotations: {}
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to the Service.
   labels: {}
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Extra selector labels for the Service.
   selector: {}
 
@@ -312,10 +312,10 @@ ingress:
   # @schema type: [string, null]
   # -- (string) IngressClass to use. Applies on Kubernetes 1.18 and later.
   ingressClassName:
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to the Ingress.
   labels: {}
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to the Ingress.
   annotations: {}
   # @schema type: [string, null]
@@ -352,10 +352,10 @@ httpRoute:
   # @schema type: boolean
   # -- Create a Gateway API HTTPRoute for Retool, as an alternative to `ingress`. Requires a Gateway API implementation (e.g. GKE Gateway, Istio, Envoy Gateway, NGINX Gateway Fabric).
   enabled: false
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to the HTTPRoute.
   labels: {}
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to the HTTPRoute.
   annotations: {}
   # @schema type: [array, null]
@@ -370,6 +370,7 @@ httpRoute:
 
 # Values for the bundled Bitnami postgresql subchart. Only the keys Retool
 # relies on are listed here; any other key of the subchart can be set too.
+# @schema additionalProperties: true
 postgresql:
   # We highly recommend you do NOT use this subchart as is to run Postgres in a container
   # for your production instance of Retool; it is a default. Please use a managed Postgres,
@@ -384,6 +385,7 @@ postgresql:
   # -- (string) Override the subchart name used in the Postgres resource names, and so in the host Retool connects to.
   # @default -- `postgresql`
   nameOverride:
+  # @schema additionalProperties: true
   auth:
     # @schema type: string
     # -- Database name.
@@ -398,12 +400,14 @@ postgresql:
     # -- (string) Password for the `postgres` admin user. When unset, a random one is generated on first install; set it so a reinstall keeps working with the existing volume.
     # @default -- random
     postgresPassword:
+  # @schema additionalProperties: true
   service:
     # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
     # -- Port Retool connects to. Must match the subchart's service port, `postgresql.primary.service.ports.postgresql`.
     port: 5432
   # The official image rather than bitnami/postgresql, since Retool depends on
   # the uuid-ossp extension.
+  # @schema additionalProperties: true
   image:
     # @schema type: string
     # -- Postgres image repository.
@@ -414,7 +418,9 @@ postgresql:
   # @schema type: string
   # -- Postgres data directory.
   postgresqlDataDir: "/data/pgdata"
+  # @schema additionalProperties: true
   primary:
+    # @schema additionalProperties: true
     persistence:
       # @schema type: boolean
       # -- Persist Postgres data in a PersistentVolumeClaim.
@@ -431,10 +437,10 @@ serviceAccount:
   # -- (string) ServiceAccount to use. When `create` is true and this is unset, a name is generated from the full name. When `create` is false, it must already exist.
   # @default -- the full name if `create` is true, otherwise `default`
   name:
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to the ServiceAccount, e.g. for IRSA or Workload Identity.
   annotations: {}
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to the ServiceAccount.
   labels: {}
   # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
@@ -606,7 +612,7 @@ resources:
 priorityClassName: ""
 
 # Ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity
-# @schema type: [object, null]
+# @schema type: [object, null]; additionalProperties: true
 # -- Affinity for the backend, jobs-runner, dbconnector, workflows backend, multiplayer and MCP pods, and the default for the workflow and agent workers, git server and app serving layer. The default prefers spreading Retool pods across nodes. The code executor uses `codeExecutor.affinity` instead.
 affinity:
   # @schema hidden
@@ -653,13 +659,13 @@ tolerations: []
 topologySpreadConstraints: []
 
 # Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector
-# @schema type: [object, null]
+# @schema type: [object, null]; additionalProperties: true
 # -- Node selector for all Retool pods, including the code executor and telemetry. Also the default for the JS executor, agent sandbox and AppArmor installer when they don't set their own.
 nodeSelector:
   # @schema hidden
   kubernetes.io/arch: amd64
 
-# @schema type: [object, null]
+# @schema type: [object, null]; additionalProperties: true
 # -- Annotations added to the Retool pods.
 podAnnotations: {}
 
@@ -671,11 +677,11 @@ revisionHistoryLimit: 3
 # Example:
 #   podDisruptionBudget:
 #     maxUnavailable: 1
-# @schema type: [object, null]
+# @schema type: [object, null]; additionalProperties: true
 # -- PodDisruptionBudget spec for each Retool deployment except the jobs-runner, multiplayer, MCP and telemetry, with `minAvailable` or `maxUnavailable` as a pod count (`1`) or a percentage (`"50%"`). Empty creates none.
 podDisruptionBudget: {}
 
-# @schema type: [object, null]
+# @schema type: [object, null]; additionalProperties: true
 # -- Labels added to the Retool pods.
 podLabels: {}
 
@@ -704,11 +710,11 @@ jobRunner:
       cpu: 1000m
       memory: 2048Mi
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra annotations for the jobs-runner pod.
   annotations: {}
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra labels for the jobs-runner pod.
   labels: {}
 
@@ -744,11 +750,11 @@ jobRunner:
     failureThreshold: 18
 
 backend:
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra annotations for the main backend, workflow backend, dbconnector and worker pods.
   annotations: {}
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra labels for the main backend pods.
   labels: {}
 
@@ -757,11 +763,11 @@ backend:
   terminationGracePeriodSeconds: 391
 
 ui:
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra annotations for the main backend pods, which also serve the Retool UI.
   annotations: {}
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra labels for the main backend pods, which also serve the Retool UI.
   labels: {}
 
@@ -865,11 +871,11 @@ workflows:
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Annotations for workflow worker pods.
   annotations: {}
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Labels for workflow worker and workflow backend pods.
   labels: {}
 
@@ -966,7 +972,7 @@ dbconnector:
   port: 3002
 
   # Currently unused: dbconnector pods get `backend.annotations` instead.
-  # @schema hidden
+  # @schema type: [object, null]; additionalProperties: true
   annotations: {}
 
   startupProbe:
@@ -1023,15 +1029,15 @@ multiplayer:
   # Example:
   #   environmentVariables:
   #     WEBSOCKET_ALLOWED_ORIGIN: "retool.example.com"
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Extra environment variables for the multiplayer pods, as a map of name to value.
   environmentVariables:
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra annotations for the multiplayer pods.
   annotations: {}
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Extra labels for the multiplayer pods.
   labels: {}
 
@@ -1070,7 +1076,7 @@ multiplayer:
     # @schema type: boolean
     # -- Add `multiplayer.ingress.paths` to the chart's Ingress. Only applies when `multiplayer.enabled` is true.
     enabled: true
-    # @schema type: [array, null]; item: object
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "Prefix", "ImplementationSpecific", null]}, "port": {"type": ["integer", "string"], "pattern": "^[0-9]+$", "minimum": 0}}
     # -- Ingress paths routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `ImplementationSpecific`).
     paths:
       - path: /api/multiplayer  # @schema hidden
@@ -1080,7 +1086,7 @@ multiplayer:
     # @schema type: boolean
     # -- Add `multiplayer.httpRoute.rules` to the chart's HTTPRoute. Only applies when `multiplayer.enabled` is true.
     enabled: true
-    # @schema type: [array, null]; item: object
+    # @schema type: [array, null]; item: object; itemProperties: {"path": {"type": "string"}, "pathType": {"type": ["string", "null"], "enum": ["Exact", "PathPrefix", "RegularExpression", null]}, "port": {"type": ["integer", "string"], "pattern": "^[0-9]+$", "minimum": 0}}
     # -- HTTPRoute rules routed to the multiplayer Service. Each entry takes a `path`, the Service `port` and an optional `pathType` (default `PathPrefix`).
     rules:
       - path: /api/multiplayer  # @schema hidden
@@ -1093,10 +1099,10 @@ multiplayer:
     # @schema type: [integer, string]
     # -- Port on the multiplayer pods the Service targets, as a number or a port name.
     internalPort: 3001
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- Extra annotations for the multiplayer Service.
     annotations: {}
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- Extra labels for the multiplayer Service.
     labels: {}
 
@@ -1154,11 +1160,11 @@ mcp:
   # -- Number of MCP server replicas.
   replicaCount: 1
 
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to MCP server pods.
   annotations: {}
 
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to MCP server pods.
   labels: {}
 
@@ -1315,10 +1321,10 @@ mcp:
       # @schema type: [integer, string, null]
       # -- Container port number or name the backend API Service targets.
       internalPort: 3001
-      # @schema type: [object, null]
+      # @schema type: [object, null]; additionalProperties: true
       # -- Annotations added to the backend API Service.
       annotations: {}
-      # @schema type: [object, null]
+      # @schema type: [object, null]; additionalProperties: true
       # -- Labels added to the backend API Service.
       labels: {}
 
@@ -1360,7 +1366,7 @@ mcp:
     # Prefix paths, so the /.well-known paths use ImplementationSpecific.
     # The chart itself rejects anything but true, false or null, with a clearer
     # message than the schema would give.
-    # @schema type: [boolean, null, string, number, object, array]
+    # @schema type: [boolean, null, string, number, object, array]; additionalProperties: true
     # -- (bool) Add the MCP paths to the chart's Ingress. Empty adds them in `direct` mode only; `false` leaves them to an external Ingress; `true` conflicts with `backendRelay`.
     # @default -- added in `direct` mode
     enabled: null
@@ -1386,7 +1392,7 @@ mcp:
     # with backendRelay is invalid; remove an older true override when switching.
     # The chart itself rejects anything but true, false or null, with a clearer
     # message than the schema would give.
-    # @schema type: [boolean, null, string, number, object, array]
+    # @schema type: [boolean, null, string, number, object, array]; additionalProperties: true
     # -- (bool) Add the MCP rules to the chart's HTTPRoute. Empty adds them in `direct` mode only; `false` leaves them to an external HTTPRoute; `true` conflicts with `backendRelay`.
     # @default -- added in `direct` mode
     enabled: null
@@ -1411,10 +1417,10 @@ mcp:
     # @schema type: [integer, string, null]; pattern: ^[0-9]*$; minimum: 0
     # -- Container port the MCP server listens on and the Service targets.
     internalPort: 4010
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- Annotations added to the MCP Service.
     annotations: {}
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- Labels added to the MCP Service.
     labels: {}
 
@@ -1448,11 +1454,11 @@ codeExecutor:
   # -- Seconds the code executor gets to finish in-flight requests before it is killed.
   terminationGracePeriodSeconds: 391
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Annotations for code executor pods.
   annotations: {}
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Labels for code executor pods.
   labels: {}
 
@@ -1496,7 +1502,7 @@ codeExecutor:
   # -- (list) Extra volume mounts for the code executor container.
   volumeMounts: []
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Affinity and anti-affinity rules for code executor pods.
   affinity: {}
 
@@ -1531,7 +1537,7 @@ codeExecutor:
   # Example:
   #   securityContext:
   #     privileged: true
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Security context for the code executor container, used as is. Overrides both the privileged default and `useSeccompProfile`.
   securityContext:
 
@@ -1554,13 +1560,13 @@ codeExecutor:
   # container never finishes.
   # @schema type: [object, null]
   appArmorInstaller:
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- Node selector for the AppArmor installer pods. Empty uses the top-level `nodeSelector`.
     nodeSelector: {}
     # @schema type: [array, null]
     # -- Tolerations for the AppArmor installer pods. Empty uses the top-level `tolerations`.
     tolerations: []
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- Annotations for the AppArmor installer pods, e.g. `sidecar.istio.io/inject: "false"`.
     annotations: {}
     # @schema type: [object, null]; $ref: schema/definitions.json#/definitions/resources
@@ -1653,7 +1659,7 @@ rr:
       # @schema type: [integer, string]; pattern: ^[0-9]+$; minimum: 0
       # -- Target average memory utilization, as a percentage of the memory request. Set to `0` or `null` to not scale on memory.
       targetMemoryUtilizationPercentage: 70
-      # @schema type: [object, null]
+      # @schema type: [object, null]; additionalProperties: true
       # -- (object) Scaling behavior (stabilization windows and policies), in `HorizontalPodAutoscalerBehavior` form.
       behavior:
 
@@ -1670,7 +1676,7 @@ rr:
     # Example:
     #   env:
     #     LOG_LEVEL: info
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Environment variables for the JS executor, as `NAME: value`. A value can also be a map with `value` and/or `valueFrom`. The top-level `env` is not applied to the JS executor.
     env: {}
     # @schema type: array
@@ -1680,11 +1686,11 @@ rr:
     # -- Environment variables for the JS executor in Kubernetes `EnvVar` form. The top-level `environmentVariables` is not applied to the JS executor.
     environmentVariables: []
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Annotations added to JS executor pods.
     annotations: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Labels added to JS executor pods.
     labels: {}
 
@@ -1727,13 +1733,13 @@ rr:
     # -- (list) Extra volume mounts added to the JS executor container.
     volumeMounts: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Affinity for JS executor pods. Does not fall back to the top-level `affinity`.
     affinity: {}
 
     # With codeExecutor.appArmorProfileInstaller, also set
     # codeExecutor.appArmorInstaller placement so the installer reaches these nodes.
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Node selector for JS executor pods. Empty uses the top-level `nodeSelector`.
     nodeSelector: {}
     # @schema type: array
@@ -1766,7 +1772,7 @@ rr:
     # @default -- `rr.enabled`
     enabled: null
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Labels added to RR agent worker pods.
     labels: {}
 
@@ -1783,7 +1789,7 @@ rr:
     # -- RR agent worker settings: `nodeOptions` sets `NODE_OPTIONS` (default `--max_old_space_size=1024`), `otelCollector` (`enabled`, `endpoint`) exports Temporal metrics to an OpenTelemetry Collector, and `environmentVariables` adds env vars in `EnvVar` form.
     config: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Annotations added to RR agent worker pods.
     annotations: {}
 
@@ -1873,11 +1879,11 @@ rr:
     # -- Run the agent sandbox DaemonSets (image prepuller, node installer and device plugin) on the host network.
     hostNetwork: true
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Annotations added to the agent sandbox controller and proxy pods.
     annotations: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Labels added to the agent sandbox controller and proxy pods.
     labels: {}
 
@@ -2084,7 +2090,7 @@ rr:
       # Each is a no-op when the matching autoscaler isn't present. To allow
       # disruption on a specific autoscaler, override its key (e.g. set
       # cluster-autoscaler.kubernetes.io/safe-to-evict: "true").
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Annotations added to sandbox pods, the pods that run agent code. Entries override the default do-not-disrupt annotations of the same key.
       annotations: {}
 
@@ -2260,7 +2266,7 @@ rr:
         # @schema type: string; enum: [ClusterIP, NodePort, LoadBalancer, ""]
         # -- Proxy Service type. Use `LoadBalancer` or `NodePort` to expose the proxy outside the cluster.
         type: ClusterIP
-        # @schema type: object
+        # @schema type: object; additionalProperties: true
         # -- Annotations added to the proxy Service.
         annotations: {}
       # This is separate from the main Retool ingress since the proxy typically
@@ -2283,7 +2289,7 @@ rr:
         # @schema type: [string, null]
         # -- (string) IngressClass for the proxy Ingress.
         ingressClassName:
-        # @schema type: object
+        # @schema type: object; additionalProperties: true
         # -- Annotations added to the proxy Ingress, e.g. longer proxy timeouts for WebSockets.
         annotations: {}
         # @schema type: string
@@ -2354,7 +2360,7 @@ rr:
         - fc00::/7           # IPv6 unique local addresses
         - fe80::/10          # IPv6 link-local
         - '::1/128'         # IPv6 loopback
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Peer (`namespaceSelector` and `podSelector`) DNS traffic is allowed to, typically kube-dns. Set it and `dnsCidrs` both empty to allow DNS to any destination (not recommended).
       dnsSelector:
         # @schema hidden
@@ -2408,13 +2414,13 @@ rr:
       # -- Peers allowed to reach sandbox pods, replacing the default of the Retool backend pods. The controller and proxy use `extraIngressFrom` instead.
       ingressFrom: []
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Node selector for the agent sandbox pods and DaemonSets. Empty uses the top-level `nodeSelector`.
     nodeSelector: {}
     # @schema type: array
     # -- Tolerations for the agent sandbox pods and DaemonSets. Empty uses the top-level `tolerations`.
     tolerations: []
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Affinity for the agent sandbox controller and proxy pods.
     affinity: {}
 
@@ -2470,13 +2476,13 @@ rr:
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
       # -- Resources for the git server pods. Empty uses the top-level `resources`.
       resources: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Affinity for the git server pods. Empty uses the top-level `affinity`.
       affinity: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Annotations added to the git server pods.
       annotations: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Labels added to the git server pods.
       labels: {}
       startupProbe:
@@ -2502,10 +2508,10 @@ rr:
         # -- Consecutive failures before the container is restarted. With the defaults, the git server has 3 minutes to start.
         failureThreshold: 18
       service:
-        # @schema type: object
+        # @schema type: object; additionalProperties: true
         # -- Annotations added to the git server Service.
         annotations: {}
-        # @schema type: object
+        # @schema type: object; additionalProperties: true
         # -- Labels added to the git server Service.
         labels: {}
 
@@ -2550,7 +2556,7 @@ rr:
       # @schema type: string
       # -- IngressClass for the serving layer Ingress.
       ingressClassName: ''
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Annotations added to the serving layer Ingress.
       annotations: {}
       # e.g. for domain apps.retool.example.com with wildcardSandboxes on:
@@ -2559,10 +2565,10 @@ rr:
       # -- TLS configuration for the serving layer Ingress, in Kubernetes `IngressTLS` form.
       tls: []
     service:
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Annotations added to the serving layer Service.
       annotations: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Labels added to the serving layer Service.
       labels: {}
     separate:
@@ -2578,13 +2584,13 @@ rr:
       # @schema type: object; $ref: schema/definitions.json#/definitions/resources
       # -- Resources for the serving layer pods. Empty uses the top-level `resources`.
       resources: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Affinity for the serving layer pods. Empty uses the top-level `affinity`.
       affinity: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Annotations added to the serving layer pods.
       annotations: {}
-      # @schema type: object
+      # @schema type: object; additionalProperties: true
       # -- Labels added to the serving layer pods.
       labels: {}
       startupProbe:
@@ -2674,11 +2680,11 @@ agents:
   # -- Deploy the agent and agent eval workers. Also turns on Workflows, which agents need.
   enabled: false
 
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to agent and agent eval worker pods. `worker.labels` and `evalWorker.labels` add to or override these.
   labels: {}
 
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to agent and agent eval worker pods. `worker.annotations` and `evalWorker.annotations` add to or override these.
   annotations: {}
 
@@ -2687,7 +2693,7 @@ agents:
   # @default -- `config.dbConnectorTimeout`, else `5400000`
   dbConnectorTimeout:
 
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Affinity for agent and agent eval worker pods. `worker.affinity` and `evalWorker.affinity` take precedence.
   # @default -- top-level `affinity`
   affinity:
@@ -2732,15 +2738,15 @@ agents:
     # @default -- `100`
     postgresPoolMaxSize:
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Labels added to agent worker pods, on top of `agents.labels`.
     labels: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Annotations added to agent worker pods, on top of `agents.annotations`.
     annotations: {}
 
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- (object) Affinity for agent worker pods.
     # @default -- `agents.affinity`
     affinity:
@@ -2798,15 +2804,15 @@ agents:
     # @default -- `100`
     postgresPoolMaxSize:
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Labels added to agent eval worker pods, on top of `agents.labels`.
     labels: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Annotations added to agent eval worker pods, on top of `agents.annotations`.
     annotations: {}
 
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- (object) Affinity for agent eval worker pods.
     # @default -- `agents.affinity`
     affinity:
@@ -2863,11 +2869,11 @@ retoolos:
   # -- Deploy the RetoolOS worker and enable RetoolOS search and Slack messaging.
   enabled: false
 
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Labels added to RetoolOS worker pods. `worker.labels` adds to or overrides these.
   labels: {}
 
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Annotations added to RetoolOS worker pods. `worker.annotations` adds to or overrides these.
   annotations: {}
 
@@ -2935,15 +2941,15 @@ retoolos:
     # @default -- `100`
     postgresPoolMaxSize:
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Labels added to RetoolOS worker pods, on top of `retoolos.labels`.
     labels: {}
 
-    # @schema type: object
+    # @schema type: object; additionalProperties: true
     # -- Annotations added to RetoolOS worker pods, on top of `retoolos.annotations`.
     annotations: {}
 
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- (object) Affinity for RetoolOS worker pods.
     # @default -- top-level `affinity`
     affinity:
@@ -3027,6 +3033,7 @@ temporal:
 
 # Values for the bundled retool-temporal-services-helm subchart. Only `enabled` is documented
 # here; see the subchart's values.yaml for every other setting.
+# @schema additionalProperties: true
 retool-temporal-services-helm:
   # @schema type: boolean
   # -- Deploy a new Temporal cluster alongside Retool for workflows. Incompatible with `temporal.enabled`.
@@ -3146,7 +3153,7 @@ persistentVolumeClaim:
   # @schema type: [string, boolean, null]
   # -- Name of an existing PVC to use instead of creating one. Older values files set `false`, which counts as unset.
   existingClaim: ""
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Annotations added to the created PVC.
   annotations: {}
   # @schema type: [array, null]
@@ -3175,11 +3182,11 @@ securityContext:
   fsGroup: 2000
   # See https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#podsecuritycontext-v1-core
   # for the fields allowed here (match the version of your cluster).
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- Additional pod security context fields for the main Retool pods except the dbconnector, in Kubernetes `PodSecurityContext` form. Applied when `enabled` is true.
   extraSecurityContext: {}
 
-# @schema type: [array, object, null]
+# @schema type: [array, object, null]; additionalProperties: true
 # -- (list) ConfigMaps to mount into the Retool containers. Currently broken: a non-empty list renders an invalid backend Deployment. Mount ConfigMaps with `extraVolumes` and `extraVolumeMounts` instead.
 extraConfigMapMounts: []
 
@@ -3189,7 +3196,7 @@ extraConfigMapMounts: []
 #     wait-for-db:
 #       image: busybox
 #       command: ["sh", "-c", "until nc -z db 5432; do sleep 2; done"]
-# @schema type: [object, array, null]
+# @schema type: [object, array, null]; additionalProperties: true
 # -- (object) Init containers for the Retool pods, as a map of container name to container spec.
 initContainers: {}
 
@@ -3202,7 +3209,7 @@ initContainers: {}
 #       spec:
 #         securityPolicy:
 #           name: "my-gcp-cloud-armor-policy"
-# @schema type: [array, object, null]
+# @schema type: [array, object, null]; additionalProperties: true
 # -- (list) Extra Kubernetes manifests to deploy with the chart. Each is rendered with `tpl`, so it can use template expressions.
 extraManifests: []
 
@@ -3245,7 +3252,7 @@ telemetry:
     enabled: true
 
     # Not used by the chart.
-    # @schema hidden
+    # @schema type: [string, null]
     address: "https://telemetry.retool.com:443"
 
     # Available inputs:
@@ -3291,7 +3298,7 @@ telemetry:
   #         inputs: [metrics]
   #         encoding:
   #           codec: json
-  # @schema type: object
+  # @schema type: object; additionalProperties: true
   # -- Extra [Vector](https://vector.dev/docs/reference/configuration/) configuration for the telemetry pod, e.g. additional sinks for the collected data. Rendered with `tpl`.
   customVectorConfig: {}
 
@@ -3307,7 +3314,7 @@ telemetry:
     # -- (string) ServiceAccount for the telemetry pod.
     # @default -- `<release>-telemetry` when `telemetry.serviceAccount.create` is true, otherwise `default`
     name:
-    # @schema type: [object, null]
+    # @schema type: [object, null]; additionalProperties: true
     # -- (object) Annotations for the created ServiceAccount.
     annotations:
     # @schema type: [boolean, string]; enum: [true, false, "true", "false"]
@@ -3322,10 +3329,10 @@ telemetry:
   # @schema type: [array, null]
   # -- (list) Extra environment variables for the telemetry container.
   extraEnv: []
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Extra annotations for the telemetry pod.
   extraAnnotations: {}
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Extra fields added to the telemetry pod spec. Its `nodeSelector` and `tolerations` replace the top-level `nodeSelector` and `tolerations`.
   extraPodSpec: {}
   # @schema type: [array, null]
@@ -3337,6 +3344,6 @@ telemetry:
   # @schema type: [array, null]
   # -- (list) Extra container ports for the telemetry container.
   extraPorts: []
-  # @schema type: [object, null]
+  # @schema type: [object, null]; additionalProperties: true
   # -- (object) Extra fields added to the telemetry container spec.
   extraContainerSpec: {}
