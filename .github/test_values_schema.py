@@ -401,6 +401,114 @@ class ValuesSchemaTests(unittest.TestCase):
     def test_multiplayer_service_external_port_rejects_a_name(self):
         self.assert_rejected("multiplayer.service.externalPort", "--set", "multiplayer.service.externalPort=http")
 
+    # workflows, codeExecutor, temporal, retool-temporal-services-helm
+
+    def test_workflows_enabled_accepts_string_booleans_and_null(self):
+        self.assert_accepted("--set-string", "workflows.enabled=true")
+        self.assert_accepted("--set-string", "workflows.enabled=false")
+        self.assert_accepted("--set", "workflows.enabled=null")
+
+    def test_workflows_enabled_rejects_other_strings(self):
+        self.assert_rejected("workflows.enabled", "--set", "workflows.enabled=yes")
+
+    def test_workflows_counts_accept_numeric_strings(self):
+        self.assert_accepted(
+            "--set-string", "workflows.worker.replicaCount=3",
+            "--set-string", "workflows.backend.replicaCount=2",
+            "--set-string", "workflows.worker.postgresPoolMaxSize=50",
+            "--set-string", "workflows.backend.postgresPoolMaxSize=50",
+        )
+
+    def test_empty_workflows_db_connector_timeout_is_accepted(self):
+        # Templates treat "" as unset (or Kubernetes fills in its default).
+        self.assert_accepted(
+            "--set", "workflows.dbConnectorTimeout=",
+        )
+
+    def test_workflows_worker_replica_count_rejects_non_numeric(self):
+        self.assert_rejected("workflows.worker.replicaCount", "--set", "workflows.worker.replicaCount=two")
+
+    def test_workflows_negative_integer_replica_count_is_rejected(self):
+        self.assert_rejected("workflows.worker.replicaCount", "--set-json", "workflows.worker.replicaCount=-1")
+
+    def test_workflows_empty_startup_probe_scheme_is_accepted(self):
+        self.assert_accepted("--set", "workflows.backend.startupProbe.scheme=")
+
+    def test_workflows_startup_probe_enabled_rejects_a_string(self):
+        # Tested with `if`, so the string "false" would turn the probe on.
+        self.assert_rejected(
+            "workflows.worker.startupProbe.enabled",
+            "--set-string", "workflows.worker.startupProbe.enabled=false",
+        )
+
+    def test_workflows_config(self):
+        self.assert_accepted(
+            "--set", "workflows.config.nodeOptions=--max_old_space_size=2048",
+            "--set", "workflows.config.otelCollector.enabled=true",
+            "--set", "workflows.config.otelCollector.endpoint=http://collector:4317",
+            "--set-json", 'workflows.config.environmentVariables=[{"name":"A","value":"1"}]',
+        )
+        self.assert_rejected(
+            "workflows.config.environmentVariables",
+            "--set-json", 'workflows.config.environmentVariables={"A":"1"}',
+        )
+        self.assert_rejected(
+            "workflows.config.otelCollector.enabled",
+            "--set-string", "workflows.config.otelCollector.enabled=true",
+        )
+
+    def test_code_executor_enabled_leaves_other_values_to_the_template(self):
+        # The template rejects non-boolean values with a clearer message.
+        result = render("--set", "codeExecutor.enabled=yes")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn(SCHEMA_ERROR, result.stderr)
+        self.assertIn("codeExecutor.enabled must be true, false, or unset/null", result.stderr)
+
+    def test_code_executor_volumes(self):
+        self.assert_accepted(
+            "--set-json", 'codeExecutor.volumes=[{"name":"v","emptyDir":{}}]',
+            "--set-json", 'codeExecutor.volumeMounts=[{"name":"v","mountPath":"/v"}]',
+        )
+        # The old `{}` default stays valid.
+        self.assert_accepted(
+            "--set-json", "codeExecutor.volumes={}", "--set-json", "codeExecutor.volumeMounts={}"
+        )
+        self.assert_rejected(
+            "codeExecutor.volumes", "--set-json", 'codeExecutor.volumes={"v":{"emptyDir":{}}}'
+        )
+        self.assert_rejected(
+            "codeExecutor.volumeMounts", "--set-json", 'codeExecutor.volumeMounts={"v":{"mountPath":"/v"}}'
+        )
+
+    def test_code_executor_apparmor_installer(self):
+        self.assert_accepted(
+            "--set", "codeExecutor.appArmorProfileInstaller=cos",
+            "--set", "codeExecutor.appArmorInstallerImage=registry.example.com/busybox:1.37",
+            "--set-json", 'codeExecutor.appArmorInstaller.tolerations=[{"operator":"Exists"}]',
+        )
+        self.assert_accepted("--set", "codeExecutor.appArmorProfileInstaller=true")
+        self.assert_rejected(
+            "codeExecutor.appArmorProfileInstaller", "--set", "codeExecutor.appArmorProfileInstaller=1"
+        )
+        self.assert_rejected(
+            "codeExecutor.appArmorInstaller.tolerations",
+            "--set-json", 'codeExecutor.appArmorInstaller.tolerations={"operator":"Exists"}',
+        )
+        self.assert_rejected(
+            "codeExecutor.appArmorInstaller.resources",
+            "--set", "codeExecutor.appArmorInstaller.resources=small",
+        )
+
+    def test_temporal_enabled_rejects_a_string(self):
+        # Tested with `if`, so the string "false" would turn it on.
+        self.assert_rejected("temporal.enabled", "--set-string", "temporal.enabled=false")
+
+    def test_temporal_subchart_enabled_rejects_a_string(self):
+        self.assert_rejected(
+            "retool-temporal-services-helm.enabled",
+            "--set-string", "retool-temporal-services-helm.enabled=false",
+        )
+
     # Sections not yet annotated, and unknown keys
 
     def test_unknown_keys_are_accepted(self):
