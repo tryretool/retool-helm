@@ -250,12 +250,13 @@ kubectl wait --for=condition=Ready pod/test-sandbox -n "$NAMESPACE" --timeout=60
 # What the sandbox does: a user and network namespace like spawnRunsc, then a
 # child stopped by a signal and a child's environ read, which need the profile's
 # signal and ptrace rules to match its own stacked label.
-SANDBOX_CHECKS='echo "label=$(cat /proc/self/attr/current)"
+kubectl exec -i test-sandbox -n "$NAMESPACE" -- sh -c 'cat > /retool/agent_executor/oci && chmod +x /retool/agent_executor/oci' <<'EOF'
+#!/bin/sh
+echo "label=$(cat /proc/self/attr/current)"
 unshare -U -r -n -m -p -f true && echo userns=ok
 sleep 30 & c=$!; kill -TERM $c && echo kill=ok; wait $c
-sleep 30 & c=$!; cat /proc/$c/environ >/dev/null && echo read=ok; kill $c'
-
-kubectl exec test-sandbox -n "$NAMESPACE" -- sh -c "printf '#!/bin/sh\n%s\n' '$SANDBOX_CHECKS' > /retool/agent_executor/oci && chmod +x /retool/agent_executor/oci"
+sleep 30 & c=$!; cat /proc/$c/environ >/dev/null && echo read=ok; kill $c
+EOF
 
 CURRENT=$(kubectl exec test-sandbox -n "$NAMESPACE" -- cat /proc/self/attr/current 2>/dev/null || echo "UNKNOWN")
 if [[ "$CURRENT" == "retool-agent-sandbox "* || "$CURRENT" == "retool-agent-sandbox//&"* ]]; then
