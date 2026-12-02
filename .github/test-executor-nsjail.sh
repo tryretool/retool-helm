@@ -134,7 +134,7 @@ check_processes() {
         pid=${d#/proc/}
         [ "$pid" = "$$" ] && continue
         label=$(cat "$d/attr/current" 2>/dev/null) || continue
-        echo "$pid|$label|$(tr "\0" " " < "$d/cmdline" 2>/dev/null | cut -c1-100)"
+        echo "$pid|$label|$(cat "$d/comm" 2>/dev/null)|$(tr "\0" " " < "$d/cmdline" 2>/dev/null | cut -c1-100)"
       done' 2>&1); then
     fail "could not list processes in $deploy: $out"
     return
@@ -150,19 +150,20 @@ check_processes() {
     fail "$deploy PID 1 should have NoNewPrivs: 1, got: $nnp"
   fi
 
-  local pid label cmd argv0 problem wrong=0 total=0
-  while IFS='|' read -r pid label cmd; do
+  # Identifies nsjail by comm, not cmdline: an nsjail that has exited but isn't
+  # reaped yet has an empty cmdline and keeps its label.
+  local pid label comm cmd problem wrong=0 total=0
+  while IFS='|' read -r pid label comm cmd; do
     [[ -z "$pid" ]] && continue
     total=$((total + 1))
-    argv0=${cmd%% *}
-    if [[ "${argv0##*/}" == "nsjail" ]]; then
+    if [[ "$comm" == "nsjail" ]]; then
       problem=$(label_problem "$label" nsjail)
     else
       problem=$(label_problem "$label" restricted)
     fi
     if [[ -n "$problem" ]]; then
       wrong=$((wrong + 1))
-      echo "    pid $pid is '$label', $problem: $cmd"
+      echo "    pid $pid ($comm) is '$label', $problem: $cmd"
     fi
   done <<< "$table"
 
