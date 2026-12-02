@@ -71,8 +71,6 @@ data:
       signal (send,receive) peer=retool-executor-restricted,
       signal (receive) peer=unconfined,
 
-      # Restricted processes may trace each other but only read nsjail, whose
-      # label never contains retool-executor-restricted.
       ptrace (trace,read,tracedby,readby) peer="retool-executor//&retool-executor-restricted{,//&**}",
       ptrace (read,tracedby,readby) peer="retool-executor{,//&**}",
 

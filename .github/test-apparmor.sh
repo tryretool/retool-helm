@@ -88,9 +88,7 @@ sysctl -w kernel.apparmor_restrict_unprivileged_userns=1 || {
   echo "  WARNING: sysctl not available (older kernel?), test may not be meaningful."
 }
 
-# Left at the host's default, so each runner tests its own: 0 on Ubuntu 24.04,
-# 1 on 26.04. At 1 runc's switch to a container's profile is stacked onto
-# unconfined, which the profiles must handle (see apparmor_nsjail_configmap.yaml).
+# Left at each runner's default: 0 on Ubuntu 24.04, 1 on 26.04.
 echo "  Kernel $(uname -r); kernel.apparmor_restrict_unprivileged_unconfined=$(sysctl -n kernel.apparmor_restrict_unprivileged_unconfined 2>/dev/null || echo unset)"
 TEST_START=$(date '+%Y-%m-%d %H:%M:%S')
 
@@ -210,11 +208,8 @@ fi
 # ---------------------------------------------------------------------------
 echo "=== Testing retool-agent-sandbox profile ==="
 
-# Runs like a sandbox job pod: non-root, no privilege escalation, no
-# capabilities. The real sandbox's start.sh execs /retool/agent_executor/oci,
-# which creates every namespace. The pod puts a script at that path, so the
-# retool-agent-sandbox attachment applies to it the same way. A shell
-# runs it, like start.sh: runc's own exec into the container never attaches.
+# Puts a script at /retool/agent_executor/oci, the path the profile attaches to,
+# and runs it from a shell like start.sh does: runc's own exec never attaches.
 kubectl apply -n "$NAMESPACE" -f - <<'EOF'
 apiVersion: v1
 kind: Pod
@@ -247,9 +242,6 @@ EOF
 
 kubectl wait --for=condition=Ready pod/test-sandbox -n "$NAMESPACE" --timeout=60s
 
-# What the sandbox does: a user and network namespace like spawnRunsc, then a
-# child stopped by a signal and a child's environ read, which need the profile's
-# signal and ptrace rules to match its own stacked label.
 kubectl exec -i test-sandbox -n "$NAMESPACE" -- sh -c 'cat > /retool/agent_executor/oci && chmod +x /retool/agent_executor/oci' <<'EOF'
 #!/bin/sh
 echo "label=$(cat /proc/self/attr/current)"
@@ -280,10 +272,6 @@ for check in userns kill read; do
   fi
 done
 
-# The shell kubectl exec starts runs as retool-agent-sandbox//&unconfined on
-# hosts that stack (Ubuntu 26.04), and as retool-agent-sandbox elsewhere. Its own
-# children must still take signals, and only oci may create user namespaces
-# where the host stacks.
 OUT=$(kubectl exec test-sandbox -n "$NAMESPACE" -- sh -c 'sleep 30 & c=$!; kill -TERM $c && echo kill=ok' 2>&1 || true)
 if [[ "$OUT" == *"kill=ok"* ]]; then
   pass "a shell under $CURRENT can signal its own child"
@@ -307,11 +295,8 @@ fi
 # ---------------------------------------------------------------------------
 # Real agent-sandbox image
 # ---------------------------------------------------------------------------
-# Runs the real image with the chart's sandbox job pod spec. The retool-agent-sandbox
-# attachment only works while the image's start.sh execs /retool/agent_executor/oci,
-# so every process the image starts must run as plain retool-agent-sandbox. On
-# hosts that stack (Ubuntu 26.04) they would carry //&unconfined otherwise.
-# Uses the newest X.Y.Z-edge tag, or $AGENT_SANDBOX_IMAGE_TAG.
+# Fails if the image stops exec'ing /retool/agent_executor/oci, which the
+# retool-agent-sandbox attachment depends on.
 if [[ -z "${AGENT_SANDBOX_IMAGE_TAG:-}" ]]; then
   AGENT_SANDBOX_IMAGE_TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/tryretool/agent-sandbox-service/tags?page_size=100&ordering=last_updated" \
     | jq -r '[.results[].name | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+-edge$"))][0] // empty')
@@ -321,8 +306,7 @@ echo "=== Running the real agent-sandbox image at ${AGENT_SANDBOX_IMAGE_TAG:-<no
 if [[ -z "$AGENT_SANDBOX_IMAGE_TAG" ]]; then
   fail "no X.Y.Z-edge tag found for tryretool/agent-sandbox-service; set AGENT_SANDBOX_IMAGE_TAG"
 else
-  # The job template is JSON inside a ConfigMap. The TUN device plugin and the
-  # resource requests are dropped so the pod schedules on a bare test node.
+  # Drops the TUN device plugin and resource requests so the pod fits a bare node.
   helm template "$RELEASE" "$CHART_DIR" "${COMMON_SETS[@]}" \
     --set rr.agentSandbox.sandboxNetwork.devicePlugin=false \
     -s templates/deployment_agent_sandbox.yaml \
@@ -333,7 +317,6 @@ else
     | kubectl apply -n "$NAMESPACE" -f -
 
   if kubectl wait --for=condition=Ready pod/real-sandbox -n "$NAMESPACE" --timeout=300s; then
-    # pid|comm|label|cmdline for every process but the listing shell itself.
     PROCS=$(kubectl exec real-sandbox -n "$NAMESPACE" -c agent-sandbox -- sh -c '
       for d in /proc/[0-9]*; do
         p=${d#/proc/}; [ "$p" = $$ ] && continue

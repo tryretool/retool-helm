@@ -9,10 +9,7 @@
 #   - every process except nsjail carries the retool-executor-restricted layer,
 #     PID 1 included. The profile only narrows processes started by an exec, so
 #     an image whose entrypoint is the service itself would run unrestricted.
-#   - nsjail runs without an unconfined layer. Hosts with
-#     kernel.apparmor_restrict_unprivileged_unconfined=1 (Ubuntu 26.04's default)
-#     stack unconfined onto every process in the container, and nsjail can only
-#     create its user namespace once its attachment to retool-executor removes it.
+#   - nsjail runs without the unconfined layer Ubuntu 26.04 stacks on.
 #
 # Needs the retool-executor profile loaded on the nodes (test-apparmor.sh does
 # this in CI). Uses the newest X.Y.Z-edge tag both images have, or
