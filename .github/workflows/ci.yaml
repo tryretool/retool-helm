@@ -178,9 +178,6 @@ jobs:
   test-apparmor:
     name: test-apparmor (${{ matrix.os }})
     if: needs.changed.outputs.run == 'true'
-    # 24.04 runs container profiles as they are. 26.04 sets
-    # kernel.apparmor_restrict_unprivileged_unconfined=1, which stacks them onto
-    # unconfined; test-apparmor.sh leaves each runner's default in place.
     strategy:
       fail-fast: false
       matrix:
