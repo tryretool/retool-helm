@@ -305,6 +305,60 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Real agent-sandbox image
+# ---------------------------------------------------------------------------
+# Runs the real image with the chart's sandbox job pod spec. The retool-agent-sandbox
+# attachment only works while the image's start.sh execs /retool/agent_executor/oci,
+# so every process the image starts must run as plain retool-agent-sandbox. On
+# hosts that stack (Ubuntu 26.04) they would carry //&unconfined otherwise.
+# Uses the newest X.Y.Z-edge tag, or $AGENT_SANDBOX_IMAGE_TAG.
+if [[ -z "${AGENT_SANDBOX_IMAGE_TAG:-}" ]]; then
+  AGENT_SANDBOX_IMAGE_TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/tryretool/agent-sandbox-service/tags?page_size=100&ordering=last_updated" \
+    | jq -r '[.results[].name | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+-edge$"))][0] // empty')
+fi
+echo "=== Running the real agent-sandbox image at ${AGENT_SANDBOX_IMAGE_TAG:-<none>} ==="
+
+if [[ -z "$AGENT_SANDBOX_IMAGE_TAG" ]]; then
+  fail "no X.Y.Z-edge tag found for tryretool/agent-sandbox-service; set AGENT_SANDBOX_IMAGE_TAG"
+else
+  # The job template is JSON inside a ConfigMap. The TUN device plugin and the
+  # resource requests are dropped so the pod schedules on a bare test node.
+  helm template "$RELEASE" "$CHART_DIR" "${COMMON_SETS[@]}" \
+    --set rr.agentSandbox.sandboxNetwork.devicePlugin=false \
+    -s templates/deployment_agent_sandbox.yaml \
+    | awk '/job-template.json: \|/ { p = 1; next } p && /^(---|[^ ])/ { exit } p { sub(/^    /, ""); print }' \
+    | sed "s/__IMAGE_TAG__/$AGENT_SANDBOX_IMAGE_TAG/g" \
+    | jq '{apiVersion: "v1", kind: "Pod", metadata: {name: "real-sandbox"}, spec: .spec.template.spec}
+          | del(.spec.containers[0].resources)' \
+    | kubectl apply -n "$NAMESPACE" -f -
+
+  if kubectl wait --for=condition=Ready pod/real-sandbox -n "$NAMESPACE" --timeout=300s; then
+    # pid|comm|label|cmdline for every process but the listing shell itself.
+    PROCS=$(kubectl exec real-sandbox -n "$NAMESPACE" -c agent-sandbox -- sh -c '
+      for d in /proc/[0-9]*; do
+        p=${d#/proc/}; [ "$p" = $$ ] && continue
+        printf "%s|%s|%s|%s\n" "$p" "$(cat $d/comm 2>/dev/null)" "$(cat $d/attr/current 2>/dev/null)" \
+          "$(tr "\0" " " < $d/cmdline 2>/dev/null | cut -c1-100)"
+      done' 2>&1 || true)
+    echo "$PROCS" | sed 's/^/    /'
+    if echo "$PROCS" | awk -F'|' '$1 == 1 && $4 ~ /(^| )\/retool\/agent_executor\/oci( |$)/ { found = 1 } END { exit !found }'; then
+      pass "the image's PID 1 is /retool/agent_executor/oci"
+    else
+      fail "the image's PID 1 is not /retool/agent_executor/oci, so the retool-agent-sandbox attachment never applies"
+    fi
+    if echo "$PROCS" | awk -F'|' 'NF == 4 { n++; if ($3 != "retool-agent-sandbox (enforce)") bad = 1 } END { exit !(n > 0 && !bad) }'; then
+      pass "every process in the real image runs as plain retool-agent-sandbox"
+    else
+      fail "a process in the real image is not plain retool-agent-sandbox (see above)"
+    fi
+  else
+    kubectl describe pod real-sandbox -n "$NAMESPACE" | tail -20 | sed 's/^/    /'
+    kubectl logs real-sandbox -n "$NAMESPACE" -c agent-sandbox --tail=20 2>&1 | sed 's/^/    /' || true
+    fail "the real agent-sandbox image did not become Ready"
+  fi
+fi
+
+# ---------------------------------------------------------------------------
 # COS mode: verify profiles render without userns keyword
 # ---------------------------------------------------------------------------
 echo "=== COS mode: verifying profiles omit userns ==="
@@ -345,7 +399,7 @@ fi
 # ---------------------------------------------------------------------------
 echo "=== Cleanup ==="
 
-kubectl delete pod test-sandbox -n "$NAMESPACE" --grace-period=0 --force 2>/dev/null || true
+kubectl delete pod test-sandbox real-sandbox -n "$NAMESPACE" --grace-period=0 --force 2>/dev/null || true
 kubectl delete namespace "$NAMESPACE" --wait=false 2>/dev/null || true
 
 if $CLEANUP_K3S; then
