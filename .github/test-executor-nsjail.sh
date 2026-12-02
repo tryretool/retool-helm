@@ -12,7 +12,7 @@
 #   - nsjail runs without an unconfined layer. Hosts with
 #     kernel.apparmor_restrict_unprivileged_unconfined=1 (Ubuntu 26.04's default)
 #     stack unconfined onto every process in the container, and nsjail can only
-#     create its user namespace once retool-executor-userns has replaced it.
+#     create its user namespace once its attachment to retool-executor removes it.
 #
 # Needs the retool-executor profile loaded on the nodes (test-apparmor.sh does
 # this in CI). Uses the newest X.Y.Z-edge tag both images have, or
@@ -110,7 +110,6 @@ label_problem() {
       retool-executor) has_executor=true ;;
       retool-executor-restricted) has_restricted=true ;;
       unconfined) has_unconfined=true ;;
-      retool-executor-userns) ;;
       *) echo "has unexpected layer '$layer'"; return ;;
     esac
   done
@@ -119,7 +118,7 @@ label_problem() {
   elif [[ "$kind" == nsjail ]] && $has_restricted; then
     echo "nsjail should not have retool-executor-restricted"
   elif [[ "$kind" == nsjail ]] && $has_unconfined; then
-    echo "nsjail should not have an unconfined layer (retool-executor-userns did not attach)"
+    echo "nsjail should not have an unconfined layer (retool-executor did not attach to it)"
   elif [[ "$kind" == restricted ]] && ! $has_restricted; then
     echo "lacks retool-executor-restricted"
   fi

@@ -213,7 +213,7 @@ echo "=== Testing retool-agent-sandbox profile ==="
 # Runs like a sandbox job pod: non-root, no privilege escalation, no
 # capabilities. The real sandbox's start.sh execs /retool/agent_executor/oci,
 # which creates every namespace. The pod puts a script at that path, so the
-# retool-agent-sandbox-userns attachment applies to it the same way. A shell
+# retool-agent-sandbox attachment applies to it the same way. A shell
 # runs it, like start.sh: runc's own exec into the container never attaches.
 kubectl apply -n "$NAMESPACE" -f - <<'EOF'
 apiVersion: v1

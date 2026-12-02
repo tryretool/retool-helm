@@ -12,7 +12,11 @@ data:
   retool-agent-sandbox: |
     #include <tunables/global>
 
-    profile retool-agent-sandbox flags=(attach_disconnected,mediate_deleted) {
+    # Ubuntu 26.04 runs the sandbox as retool-agent-sandbox//&unconfined and denies
+    # user namespaces to the unconfined layer. Attaching this profile to oci, which
+    # the sandbox starts before creating any namespace, turns that layer into
+    # retool-agent-sandbox there.
+    profile retool-agent-sandbox /retool/agent_executor/oci flags=(attach_disconnected,mediate_deleted) {
       #include <abstractions/base>
 
       network,
@@ -46,15 +50,5 @@ data:
       deny /sys/devices/virtual/powercap/** rwklx,
       deny /sys/kernel/security/** rwklx,
     }
-{{- if eq (include "retool.appArmor.includeUserns" .Values.rr.agentSandbox.appArmorProfileInstaller) "1" }}
-
-    # Ubuntu 26.04 runs the sandbox as retool-agent-sandbox//&unconfined and
-    # denies user namespaces to the unconfined layer. This profile replaces that
-    # layer when the sandbox runs oci, and allows them. It applies node-wide, so
-    # the path must be unique to Retool's image.
-    profile retool-agent-sandbox-userns /retool/agent_executor/oci flags=(unconfined) {
-      userns,
-    }
-{{- end }}
 {{- end }}
 {{- end }}

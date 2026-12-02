@@ -17,7 +17,12 @@ data:
     # When a restricted process execs nsjail, nsjail drops back to retool-executor.
     # allowPrivilegeEscalation: false lets a process drop a stacked profile, but not
     # switch to one with more rights.
-    profile retool-executor flags=(attach_disconnected,mediate_deleted) {
+    #
+    # Ubuntu 26.04 runs the executors as retool-executor//&unconfined and denies
+    # user namespaces to the unconfined layer. Attaching this profile to nsjail's
+    # paths turns that layer into retool-executor when nsjail starts, so nsjail
+    # runs as plain retool-executor, as it does on 24.04.
+    profile retool-executor /{usr/bin,usr/local/bin}/nsjail flags=(attach_disconnected,mediate_deleted) {
       network,
       capability,
       /{,**} rwlkm,
@@ -89,14 +94,4 @@ data:
       /usr/bin/nsjail px -> retool-executor,
       /usr/local/bin/nsjail px -> retool-executor,
     }
-{{- if eq (include "retool.appArmor.includeUserns" .Values.codeExecutor.appArmorProfileInstaller) "1" }}
-
-    # Ubuntu 26.04 runs the executors as retool-executor//&unconfined and denies
-    # user namespaces to the unconfined layer. This profile replaces that layer
-    # when nsjail is exec'd, and allows them. It confines nothing; retool-executor
-    # still does. A copy of nsjail at another path doesn't match and stays denied.
-    profile retool-executor-userns /{usr/bin,usr/local/bin}/nsjail flags=(unconfined) {
-      userns,
-    }
-{{- end }}
 {{- end }}
