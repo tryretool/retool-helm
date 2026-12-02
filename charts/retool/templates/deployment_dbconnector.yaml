@@ -41,7 +41,7 @@ spec:
         - bash
         - -c
         - chmod -R +x ./docker_scripts; sync; ./docker_scripts/start_api.sh
-        image: "{{ .Values.image.repository }}:{{ required "Please set a value for .Values.image.tag" .Values.image.tag }}"
+        image: "{{ include "retool.imageRepository" (list $ .Values.image.repository) }}:{{ required "Please set a value for .Values.image.tag" .Values.image.tag }}"
         name: {{ include "retool.dbconnector.name" . }}
         securityContext:
           allowPrivilegeEscalation: false

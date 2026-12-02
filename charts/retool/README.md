@@ -34,6 +34,7 @@ This table and `values.schema.json` are generated from the comments in [values.y
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| image.registry | string | `""` | Registry host put in front of every Retool image repository (backend, code executor, JS executor, agent sandbox, telemetry), e.g. `123456789012.dkr.ecr.us-west-2.amazonaws.com`. Empty pulls from Docker Hub. A repository that already names a host is used as is. |
 | image.repository | string | `"tryretool/backend"` | Retool backend image repository. |
 | image.tag | string | none (required) | Retool version to deploy, e.g. `4.86.0-stable`. Required: the chart does not pick a version for you. |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for Retool containers. |

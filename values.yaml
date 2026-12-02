@@ -59,6 +59,9 @@ config:
 
 image:  # @schema required
   # @schema type: string
+  # -- Registry host put in front of every Retool image repository (backend, code executor, JS executor, agent sandbox, telemetry), e.g. `123456789012.dkr.ecr.us-west-2.amazonaws.com`. Empty pulls from Docker Hub. A repository that already names a host is used as is.
+  registry: ""
+  # @schema type: string
   # -- Retool backend image repository.
   repository: "tryretool/backend"
   # @schema type: string; required; minLength: 1

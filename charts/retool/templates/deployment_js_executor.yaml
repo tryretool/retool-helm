@@ -120,7 +120,7 @@ spec:
 {{- end }}
       containers:
       - name: js-executor
-        image: "{{ .Values.rr.jsExecutor.image.repository }}:{{ include "retool.jsExecutor.image.tag" . }}"
+        image: "{{ include "retool.imageRepository" (list $ .Values.rr.jsExecutor.image.repository) }}:{{ include "retool.jsExecutor.image.tag" . }}"
         imagePullPolicy: {{ .Values.rr.jsExecutor.image.pullPolicy | default .Values.image.pullPolicy }}
         securityContext:
           allowPrivilegeEscalation: false

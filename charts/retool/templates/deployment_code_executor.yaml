@@ -125,7 +125,7 @@ spec:
 {{- end }}
       containers:
       - name: code-executor
-        image: "{{ .Values.codeExecutor.image.repository }}:{{ include "retool.codeExecutor.image.tag" . }}"
+        image: "{{ include "retool.imageRepository" (list $ .Values.codeExecutor.image.repository) }}:{{ include "retool.codeExecutor.image.tag" . }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         securityContext:
           {{- if .Values.codeExecutor.securityContext }}

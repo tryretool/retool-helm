@@ -94,7 +94,7 @@ spec:
 {{- end }}
       containers:
       - name: rr-app-serving-layer
-        image: "{{ .Values.image.repository }}:{{ required "Please set a value for .Values.image.tag" .Values.image.tag }}"
+        image: "{{ include "retool.imageRepository" (list $ .Values.image.repository) }}:{{ required "Please set a value for .Values.image.tag" .Values.image.tag }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         securityContext:
           allowPrivilegeEscalation: false
