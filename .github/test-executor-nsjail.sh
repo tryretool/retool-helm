@@ -9,6 +9,7 @@
 #   - every process except nsjail carries the retool-executor-restricted layer,
 #     PID 1 included. The profile only narrows processes started by an exec, so
 #     an image whose entrypoint is the service itself would run unrestricted.
+#   - nsjail runs without the unconfined layer Ubuntu 26.04 stacks on.
 #
 # Needs the retool-executor profile loaded on the nodes (test-apparmor.sh does
 # this in CI). Uses the newest X.Y.Z-edge tag both images have, or
@@ -27,8 +28,6 @@ NAMESPACE="${1:-apparmor-test}"
 RELEASE="executor-nsjail-test"
 CODE_EXECUTOR="$RELEASE-retool-code-executor"
 JS_EXECUTOR="$RELEASE-retool-js-executor"
-RESTRICTED="retool-executor//&retool-executor-restricted (enforce)"
-NSJAIL_PROFILE="retool-executor (enforce)"
 LOCAL_PORT=39000
 
 KUBECTL=(kubectl)
@@ -95,6 +94,33 @@ wait_ready() {
   return 1
 }
 
+# Prints what is wrong with an AppArmor label, or nothing if it is right. A label
+# reads "<profile>//&<profile>... (<mode>)", one profile per stacked layer. $2 is
+# "nsjail" for nsjail, which must not have retool-executor-restricted or
+# unconfined, or "restricted" for every other process, which must have
+# retool-executor-restricted. Both must have retool-executor.
+label_problem() {
+  local label="${1% (*)}" kind="$2" layer
+  local has_executor=false has_restricted=false has_unconfined=false
+  for layer in ${label//\/\/&/ }; do
+    case "$layer" in
+      retool-executor) has_executor=true ;;
+      retool-executor-restricted) has_restricted=true ;;
+      unconfined) has_unconfined=true ;;
+      *) echo "has unexpected layer '$layer'"; return ;;
+    esac
+  done
+  if ! $has_executor; then
+    echo "lacks retool-executor"
+  elif [[ "$kind" == nsjail ]] && $has_restricted; then
+    echo "nsjail should not have retool-executor-restricted"
+  elif [[ "$kind" == nsjail ]] && $has_unconfined; then
+    echo "nsjail should not have an unconfined layer (retool-executor did not attach to it)"
+  elif [[ "$kind" == restricted ]] && ! $has_restricted; then
+    echo "lacks retool-executor-restricted"
+  fi
+}
+
 # Checks NoNewPrivs on PID 1 and the AppArmor label of every process in the container.
 check_processes() {
   local deploy="$1" container="$2"
@@ -105,7 +131,7 @@ check_processes() {
         pid=${d#/proc/}
         [ "$pid" = "$$" ] && continue
         label=$(cat "$d/attr/current" 2>/dev/null) || continue
-        echo "$pid|$label|$(tr "\0" " " < "$d/cmdline" 2>/dev/null | cut -c1-100)"
+        echo "$pid|$label|$(cat "$d/comm" 2>/dev/null)|$(tr "\0" " " < "$d/cmdline" 2>/dev/null | cut -c1-100)"
       done' 2>&1); then
     fail "could not list processes in $deploy: $out"
     return
@@ -121,19 +147,20 @@ check_processes() {
     fail "$deploy PID 1 should have NoNewPrivs: 1, got: $nnp"
   fi
 
-  local pid label cmd argv0 expected wrong=0 total=0
-  while IFS='|' read -r pid label cmd; do
+  # Identifies nsjail by comm, not cmdline: an nsjail that has exited but isn't
+  # reaped yet has an empty cmdline and keeps its label.
+  local pid label comm cmd problem wrong=0 total=0
+  while IFS='|' read -r pid label comm cmd; do
     [[ -z "$pid" ]] && continue
     total=$((total + 1))
-    argv0=${cmd%% *}
-    if [[ "${argv0##*/}" == "nsjail" ]]; then
-      expected="$NSJAIL_PROFILE"
+    if [[ "$comm" == "nsjail" ]]; then
+      problem=$(label_problem "$label" nsjail)
     else
-      expected="$RESTRICTED"
+      problem=$(label_problem "$label" restricted)
     fi
-    if [[ "$label" != "$expected" ]]; then
+    if [[ -n "$problem" ]]; then
       wrong=$((wrong + 1))
-      echo "    pid $pid is '$label', expected '$expected': $cmd"
+      echo "    pid $pid ($comm) is '$label', $problem: $cmd"
     fi
   done <<< "$table"
 

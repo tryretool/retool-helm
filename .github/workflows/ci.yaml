@@ -176,9 +176,13 @@ jobs:
         run: ct install --config .github/ct.yaml
 
   test-apparmor:
-    name: test-apparmor
+    name: test-apparmor (${{ matrix.os }})
     if: needs.changed.outputs.run == 'true'
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
     needs:
       - changed
       - lint-chart
