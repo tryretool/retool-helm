@@ -1950,3 +1950,23 @@ Usage:
 {{- toYaml $out -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Put image.registry in front of a Retool image repository. A repository that
+already names a registry host (its first path segment has a "." or ":", or is
+"localhost") is returned unchanged, so full repository overrides keep working.
+Usage: (include "retool.imageRepository" (list $ .Values.codeExecutor.image.repository))
+*/}}
+{{- define "retool.imageRepository" -}}
+{{- $root := index . 0 -}}
+{{- $repository := index . 1 -}}
+{{- $registry := trimSuffix "/" ($root.Values.image.registry | default "") -}}
+{{- $segments := splitList "/" $repository -}}
+{{- $first := first $segments -}}
+{{- $hasHost := and (gt (len $segments) 1) (or (contains "." $first) (contains ":" $first) (eq $first "localhost")) -}}
+{{- if and $registry (not $hasHost) -}}
+{{- printf "%s/%s" $registry $repository -}}
+{{- else -}}
+{{- $repository -}}
+{{- end -}}
+{{- end -}}
