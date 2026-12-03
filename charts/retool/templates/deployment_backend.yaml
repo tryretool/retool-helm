@@ -177,6 +177,7 @@ spec:
             value: http://{{ template "retool.codeExecutor.name" . }}.{{ include "retool.serviceDomain" . }}
           {{- end }}
           {{- include "retool.appServingLayer.domainEnv" . | nindent 10 }}
+          {{- include "retool.appServingLayer.publicRateLimitingEnv" . | nindent 10 }}
           {{- if and (include "retool.appServingLayer.enabled" .) (not (include "retool.appServingLayer.separateEnabled" .)) }}
           - name: RR_APP_SERVING_LAYER_SERVER_PORT
             value: {{ include "retool.appServingLayer.port" . | quote }}

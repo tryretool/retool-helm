@@ -1768,6 +1768,18 @@ rr:
     # Port the serving layer listens on (RR_APP_SERVING_LAYER_SERVER_PORT) and
     # that its Service exposes.
     port: 3010
+    # Front-door rate limits for public (no session cookie) R2 app traffic: page
+    # loads and serverless-function executions, counted per app and tracked in
+    # memory, so each limit applies per serving-layer pod. Enabled by default.
+    # Tune the limits through environmentVariables, e.g.:
+    # environmentVariables:
+    #   - name: RR_PUBLIC_EXECUTE_V2_PER_APP_PER_MINUTE  # default 600
+    #     value: "1200"
+    #   - name: RR_PUBLIC_PAGE_LOAD_PER_APP_PER_MINUTE   # default 300
+    #     value: "600"
+    publicRateLimiting:
+      # Renders RR_PUBLIC_APPS_RATE_LIMITING_ENABLED.
+      enabled: true
     # Renders an Ingress that routes *.<domain> to the serving layer and nothing
     # else; <domain> itself isn't served, so it needs no DNS record or
     # certificate. With per-sandbox origins on (wildcardSandboxes or
