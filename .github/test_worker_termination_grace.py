@@ -32,20 +32,24 @@ def worker(output, container):
 
 
 class WorkerTerminationGraceTests(unittest.TestCase):
-    def test_unset_leaves_the_kubernetes_default(self):
+    def test_retoolos_worker_defaults_to_420(self):
         document = worker(render(), "retoolos-temporal-worker")
-        self.assertNotIn("terminationGracePeriodSeconds", document)
-
-    def test_set_applies_to_that_worker(self):
-        document = worker(render("retoolos.worker.terminationGracePeriodSeconds=420"), "retoolos-temporal-worker")
         self.assertIn("\n      terminationGracePeriodSeconds: 420\n", document)
+
+    def test_override_applies_to_that_worker(self):
+        document = worker(render("retoolos.worker.terminationGracePeriodSeconds=600"), "retoolos-temporal-worker")
+        self.assertIn("\n      terminationGracePeriodSeconds: 600\n", document)
 
     def test_zero_is_kept(self):
         document = worker(render("retoolos.worker.terminationGracePeriodSeconds=0"), "retoolos-temporal-worker")
         self.assertIn("\n      terminationGracePeriodSeconds: 0\n", document)
 
-    def test_set_does_not_leak_to_other_workers(self):
-        document = worker(render("retoolos.worker.terminationGracePeriodSeconds=420"), "workflow-worker")
+    def test_null_leaves_the_kubernetes_default(self):
+        document = worker(render("retoolos.worker.terminationGracePeriodSeconds=null"), "retoolos-temporal-worker")
+        self.assertNotIn("terminationGracePeriodSeconds", document)
+
+    def test_other_workers_leave_the_kubernetes_default(self):
+        document = worker(render(), "workflow-worker")
         self.assertNotIn("terminationGracePeriodSeconds", document)
 
 
