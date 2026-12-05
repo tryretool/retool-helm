@@ -40,6 +40,10 @@ class WorkerTerminationGraceTests(unittest.TestCase):
         document = worker(render("retoolos.worker.terminationGracePeriodSeconds=420"), "retoolos-temporal-worker")
         self.assertIn("\n      terminationGracePeriodSeconds: 420\n", document)
 
+    def test_zero_is_kept(self):
+        document = worker(render("retoolos.worker.terminationGracePeriodSeconds=0"), "retoolos-temporal-worker")
+        self.assertIn("\n      terminationGracePeriodSeconds: 0\n", document)
+
     def test_set_does_not_leak_to_other_workers(self):
         document = worker(render("retoolos.worker.terminationGracePeriodSeconds=420"), "workflow-worker")
         self.assertNotIn("terminationGracePeriodSeconds", document)
