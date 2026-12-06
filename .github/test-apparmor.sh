@@ -324,10 +324,11 @@ else
           "$(tr "\0" " " < $d/cmdline 2>/dev/null | cut -c1-100)"
       done' 2>&1 || true)
     echo "$PROCS" | sed 's/^/    /'
-    if echo "$PROCS" | awk -F'|' '$1 == 1 && $4 ~ /(^| )\/retool\/agent_executor\/oci( |$)/ { found = 1 } END { exit !found }'; then
-      pass "the image's PID 1 is /retool/agent_executor/oci"
+    # Launchers from rules_js 3.3.1 on exec node, so PID 1 is the launcher or node from its runfiles.
+    if echo "$PROCS" | awk -F'|' '$1 == 1 && ($4 ~ /(^| )\/retool\/agent_executor\/oci( |$)/ || $4 ~ /^\/retool\/agent_executor\/oci\.runfiles\//) { found = 1 } END { exit !found }'; then
+      pass "the image's PID 1 was started through /retool/agent_executor/oci"
     else
-      fail "the image's PID 1 is not /retool/agent_executor/oci, so the retool-agent-sandbox attachment never applies"
+      fail "the image's PID 1 was not started through /retool/agent_executor/oci, so the retool-agent-sandbox attachment never applies"
     fi
     if echo "$PROCS" | awk -F'|' 'NF == 4 { n++; if ($3 != "retool-agent-sandbox (enforce)") bad = 1 } END { exit !(n > 0 && !bad) }'; then
       pass "every process in the real image runs as plain retool-agent-sandbox"
