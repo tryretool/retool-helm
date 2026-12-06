@@ -296,7 +296,9 @@ fi
 # Real agent-sandbox image
 # ---------------------------------------------------------------------------
 # Fails if the image stops exec'ing /retool/agent_executor/oci, which the
-# retool-agent-sandbox attachment depends on.
+# retool-agent-sandbox attachment depends on. oci is a launcher that execs
+# node, so PID 1 is node rather than oci; the attachment shows up as a plain
+# retool-agent-sandbox label on a host that stacks unconfined.
 if [[ -z "${AGENT_SANDBOX_IMAGE_TAG:-}" ]]; then
   AGENT_SANDBOX_IMAGE_TAG=$(curl -fsS "https://hub.docker.com/v2/repositories/tryretool/agent-sandbox-service/tags?page_size=100&ordering=last_updated" \
     | jq -r '[.results[].name | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+-edge$"))][0] // empty')
@@ -324,10 +326,15 @@ else
           "$(tr "\0" " " < $d/cmdline 2>/dev/null | cut -c1-100)"
       done' 2>&1 || true)
     echo "$PROCS" | sed 's/^/    /'
-    if echo "$PROCS" | awk -F'|' '$1 == 1 && $4 ~ /(^| )\/retool\/agent_executor\/oci( |$)/ { found = 1 } END { exit !found }'; then
-      pass "the image's PID 1 is /retool/agent_executor/oci"
+    # runc starts the container stacked as retool-agent-sandbox//&unconfined on
+    # hosts that restrict unprivileged unconfined; only exec'ing the path the
+    # profile is attached to replaces that unconfined layer. A plain label on
+    # PID 1 therefore proves the image still exec'd oci, whether or not oci
+    # stayed PID 1 or exec'd node over itself.
+    if echo "$PROCS" | awk -F'|' '$1 == 1 && $3 == "retool-agent-sandbox (enforce)" { found = 1 } END { exit !found }'; then
+      pass "the image's PID 1 runs under retool-agent-sandbox, so the attachment applies"
     else
-      fail "the image's PID 1 is not /retool/agent_executor/oci, so the retool-agent-sandbox attachment never applies"
+      fail "the image's PID 1 does not run under retool-agent-sandbox, so the attachment never applies"
     fi
     if echo "$PROCS" | awk -F'|' 'NF == 4 { n++; if ($3 != "retool-agent-sandbox (enforce)") bad = 1 } END { exit !(n > 0 && !bad) }'; then
       pass "every process in the real image runs as plain retool-agent-sandbox"
