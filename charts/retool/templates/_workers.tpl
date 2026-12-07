@@ -149,7 +149,7 @@ spec:
 {{- end }}
       containers:
       - name: {{ $containerName }}
-        image: "{{ $.Values.image.repository }}:{{ required "Please set a value for .Values.image.tag" $.Values.image.tag }}"
+        image: "{{ include "retool.imageRepository" (list $ $.Values.image.repository) }}:{{ required "Please set a value for .Values.image.tag" $.Values.image.tag }}"
         imagePullPolicy: {{ $.Values.image.pullPolicy }}
         args:
           - bash
