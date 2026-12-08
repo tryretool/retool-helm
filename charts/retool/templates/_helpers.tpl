@@ -1521,6 +1521,23 @@ Usage: {{- include "retool.appServingLayer.domainEnv" . | nindent 10 }}
 {{- end -}}
 
 {{/*
+RR_PUBLIC_APPS_RATE_LIMITING_ENABLED for the workloads that serve public-app requests:
+the main backend (which runs the serving layer unless separate.enabled) and the separate
+serving layer. Front-door rate limits for public (no session cookie) R2 app requests.
+On by default; rr.appServingLayer.publicRateLimiting.enabled=false turns it off. The
+limits themselves are set with environmentVariables, and are counted in memory per
+backend process, so the effective ceiling scales with the number of node processes.
+Usage: {{- include "retool.appServingLayer.publicRateLimitingEnv" . | nindent 10 }}
+*/}}
+{{- define "retool.appServingLayer.publicRateLimitingEnv" -}}
+{{- if include "retool.appServingLayer.enabled" . }}
+{{- $prl := ((.Values.rr.appServingLayer | default dict).publicRateLimiting | default dict) -}}
+- name: RR_PUBLIC_APPS_RATE_LIMITING_ENABLED
+  value: {{ not (eq (toString $prl.enabled) "false") | quote }}
+{{- end }}
+{{- end -}}
+
+{{/*
 Fails the render unless value is a lowercase hostname. The backend and the agent-sandbox
 proxy compare these domains against the request Host header, which browsers lowercase, so
 a scheme, port, path, uppercase letter, or trailing dot would never match.
