@@ -137,6 +137,9 @@ spec:
 {{- end }}
     spec:
       serviceAccountName: {{ template "retool.serviceAccountName" $ }}
+      {{- if hasKey $workerValues "terminationGracePeriodSeconds" }}
+      terminationGracePeriodSeconds: {{ $workerValues.terminationGracePeriodSeconds }}
+      {{- end }}
       {{- if $.Values.priorityClassName }}
       priorityClassName: "{{ $.Values.priorityClassName }}"
       {{- end }}

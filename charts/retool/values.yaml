@@ -1980,6 +1980,12 @@ retoolos:
     # Annotations for RetoolOS worker pods
     annotations: {}
 
+    # How long Kubernetes waits for a stopping worker before killing it. The worker lets in-flight
+    # agent turns finish for RETOOLOS_TEMPORAL_WORKER_SHUTDOWN_GRACE_TIME (default 5 minutes, set
+    # under config.environmentVariables above), then needs about 20 seconds to wind down. Keep this
+    # above their sum when you change either one.
+    terminationGracePeriodSeconds: 420
+
     startupProbe:
       enabled: true
       path: /api/checkHealth
