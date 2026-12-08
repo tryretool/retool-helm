@@ -1769,9 +1769,10 @@ rr:
     # that its Service exposes.
     port: 3010
     # Front-door rate limits for public (no session cookie) R2 app traffic: page
-    # loads and serverless-function executions, counted per app and tracked in
-    # memory, so each limit applies per serving-layer pod. Enabled by default.
-    # Tune the limits through environmentVariables, e.g.:
+    # loads and serverless-function executions, counted per app. Counters live in
+    # memory per backend process, so the effective ceiling scales with the number
+    # of node processes rather than being shared per deployment. Enabled by default.
+    # Logged-in traffic is unaffected. Tune the limits through environmentVariables, e.g.:
     # environmentVariables:
     #   - name: RR_PUBLIC_EXECUTE_V2_PER_APP_PER_MINUTE  # default 600
     #     value: "1200"

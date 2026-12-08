@@ -1523,9 +1523,10 @@ Usage: {{- include "retool.appServingLayer.domainEnv" . | nindent 10 }}
 {{/*
 RR_PUBLIC_APPS_RATE_LIMITING_ENABLED for the workloads that serve public-app requests:
 the main backend (which runs the serving layer unless separate.enabled) and the separate
-serving layer. Front-door rate limits for public (no session cookie) R2 app requests,
-tracked in memory per pod. On by default; rr.appServingLayer.publicRateLimiting.enabled=false
-turns it off.
+serving layer. Front-door rate limits for public (no session cookie) R2 app requests.
+On by default; rr.appServingLayer.publicRateLimiting.enabled=false turns it off. The
+limits themselves are set with environmentVariables, and are counted in memory per
+backend process, so the effective ceiling scales with the number of node processes.
 Usage: {{- include "retool.appServingLayer.publicRateLimitingEnv" . | nindent 10 }}
 */}}
 {{- define "retool.appServingLayer.publicRateLimitingEnv" -}}
