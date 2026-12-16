@@ -124,6 +124,8 @@ jobs:
         run: python3 .github/test_worker_termination_grace.py
       - name: Verify agent sandbox job pods get image.pullSecrets
         run: python3 .github/test_agent_sandbox_pull_secrets.py
+      - name: Verify the telemetry pod gets image.pullSecrets
+        run: python3 .github/test_telemetry_pull_secrets.py
 
   kubeconform-chart:
     if: needs.changed.outputs.run == 'true'
