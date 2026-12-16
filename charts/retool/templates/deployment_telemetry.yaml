@@ -147,6 +147,10 @@ spec:
         {{- .Values.telemetry.extraVolumes | toYaml | nindent 8 }}
         {{- end }}
       {{- $extraPodSpec := .Values.telemetry.extraPodSpec | default dict }}
+      {{- if and .Values.image.pullSecrets (not (hasKey $extraPodSpec "imagePullSecrets")) }}
+      imagePullSecrets:
+        {{- toYaml .Values.image.pullSecrets | nindent 8 }}
+      {{- end }}
       {{- if and .Values.nodeSelector (not (hasKey $extraPodSpec "nodeSelector")) }}
       nodeSelector:
         {{- toYaml .Values.nodeSelector | nindent 8 }}
