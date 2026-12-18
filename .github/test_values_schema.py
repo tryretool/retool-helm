@@ -1,8 +1,10 @@
 """Check that values.schema.json accepts valid values and rejects invalid ones.
 
-Each annotated key should have at least one case here that the schema must
-reject, so a later change can't loosen the schema without a test failing.
-When you annotate a new section of values.yaml, add cases for it.
+Test the choices the schema makes, not each key's plain type (generate.sh
+already requires one on every key): a type wider than the default (numeric
+strings, string booleans, ""), an enum or pattern, a switch that must reject
+strings, and keys the chart handles itself. One case per rule per section is
+enough. Setting a key to null tests nothing: Helm drops it before validating.
 """
 
 import subprocess
