@@ -65,10 +65,11 @@ jobs:
           fi
 
           # Render tests and the AppArmor/executor integration scripts exercise
-          # the chart too.
-          changed_tests=$(git diff --name-only "origin/main...HEAD" -- '.github/test_*.py' '.github/test-*.sh')
+          # the chart too, and a change to this workflow or the ct and
+          # kubeconform setup can break the chart jobs themselves.
+          changed_tests=$(git diff --name-only "origin/main...HEAD" -- '.github/test_*.py' '.github/test-*.sh' '.github/workflows/ci.yaml' '.github/ct.yaml' '.github/kubeconform.sh')
           if [[ -n "$changed_tests" ]]; then
-            echo "Chart tests changed: $changed_tests"
+            echo "Chart tests or CI setup changed: $changed_tests"
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "changed=" >> "$GITHUB_OUTPUT"
             exit 0
@@ -184,12 +185,16 @@ jobs:
           node_image: kindest/node:${{ matrix.k8s }}
       - name: Set up chart-testing
         uses: helm/chart-testing-action@v2.9.0
-      # The kind cluster is thrown away when the job ends, so skip ct's
-      # uninstall and namespace deletion: the namespace waits out
+      # --all: on its own, ct install only installs charts that differ from
+      # main, so it installed nothing on main or on PRs that only change tests
+      # or CI. This job runs only when the changed job says to.
+      #
+      # --skip-clean-up: the kind cluster is thrown away when the job ends, so
+      # skip ct's uninstall and namespace deletion: the namespace waits out
       # code-executor's 391-second termination grace and times out after
       # 180 seconds on every run.
       - name: Run chart-testing (install)
-        run: ct install --config .github/ct.yaml --skip-clean-up
+        run: ct install --config .github/ct.yaml --all --skip-clean-up
 
   test-apparmor:
     name: test-apparmor (${{ matrix.os }})
