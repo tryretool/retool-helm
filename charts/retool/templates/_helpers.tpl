@@ -1012,6 +1012,30 @@ telemetry.retool.com/service-name: agent-sandbox-proxy
 {{- end -}}
 
 {{/*
+Set agent sandbox npm baseline registry name
+*/}}
+{{- define "retool.agentSandbox.npmBaseline.name" -}}
+{{ include "retool.fullnameWithSuffix" (list . "agent-sandbox-npm-baseline") }}
+{{- end -}}
+
+{{/*
+Selector labels for agent sandbox npm baseline registry.
+*/}}
+{{- define "retool.agentSandbox.npmBaseline.selectorLabels" -}}
+retoolService: {{ include "retool.agentSandbox.npmBaseline.name" . }}
+{{- end -}}
+
+{{/*
+Extra labels for agent sandbox npm baseline registry.
+*/}}
+{{- define "retool.agentSandbox.npmBaseline.labels" -}}
+app.kubernetes.io/name: {{ include "retool.agentSandbox.npmBaseline.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: npm-baseline
+telemetry.retool.com/service-name: agent-sandbox-npm-baseline
+{{- end -}}
+
+{{/*
 Internal URL for server-side callers to reach the agent sandbox proxy Service.
 The fully-qualified cluster DNS name keeps this default valid even when callers
 run outside the proxy Service's namespace.

@@ -628,6 +628,14 @@ spec:
               value: {{ $as.proxy.npmRegistry.authTokenTtlMs | quote }}
             {{- end }}
             {{- end }}
+            {{- if ($as.npmBaseline).enabled }}
+            - name: NPM_BASELINE_REGISTRY_URL
+              value: {{ printf "http://%s.%s:%s" (include "retool.agentSandbox.npmBaseline.name" .) (include "retool.serviceDomain" .) (toString $as.npmBaseline.port) | quote }}
+            {{- if $as.npmBaseline.timeoutMs }}
+            - name: NPM_BASELINE_REGISTRY_TIMEOUT_MS
+              value: {{ $as.npmBaseline.timeoutMs | quote }}
+            {{- end }}
+            {{- end }}
             {{- include "retool.agentSandbox.httpProxyEnv" . | nindent 12 }}
           lifecycle:
             preStop:
