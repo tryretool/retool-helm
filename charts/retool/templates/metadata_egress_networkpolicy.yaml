@@ -30,8 +30,12 @@ spec:
   policyTypes:
     - Egress
   egress:
+    # Allow all in-cluster pods (kube-dns, other Retool Services). ipBlock rules do
+    # not match cluster-internal endpoints on Cilium / GKE Dataplane V2, so without
+    # this peer the Egress policy type would deny them.
+    - to:
+        - namespaceSelector: {}
     # Allow all IPv4 egress except the metadata endpoint (and any extra ranges).
-    # DNS and in-cluster traffic fall within 0.0.0.0/0 and stay permitted.
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
