@@ -1036,6 +1036,14 @@ telemetry.retool.com/service-name: agent-sandbox-npm-baseline
 {{- end -}}
 
 {{/*
+Internal URL of the npm baseline registry Service. The backend and the agent
+sandbox proxy both get it as NPM_BASELINE_REGISTRY_URL and must agree.
+*/}}
+{{- define "retool.agentSandbox.npmBaseline.url" -}}
+{{- printf "http://%s.%s:%s" (include "retool.agentSandbox.npmBaseline.name" .) (include "retool.serviceDomain" .) (toString .Values.rr.agentSandbox.npmBaseline.port) -}}
+{{- end -}}
+
+{{/*
 Internal URL for server-side callers to reach the agent sandbox proxy Service.
 The fully-qualified cluster DNS name keeps this default valid even when callers
 run outside the proxy Service's namespace.
@@ -1413,6 +1421,11 @@ Usage: {{- include "retool.agentSandbox.backendEnvVars" . | nindent 10 }}
 - name: AGENT_SANDBOX_CONTROLLER_INGRESS_DOMAIN
   value: {{ .Values.rr.agentSandbox.controllerUrl | default (printf "http://%s.%s:%s" (include "retool.agentSandbox.controller.name" .) (include "retool.serviceDomain" .) (toString .Values.rr.agentSandbox.controller.port)) | quote }}
 {{- include "retool.agentSandbox.proxyEnvVars" . }}
+{{- if (.Values.rr.agentSandbox.npmBaseline).enabled }}
+{{- /* Turns on lockfile alignment in sandboxes this backend provisions. */}}
+- name: NPM_BASELINE_REGISTRY_URL
+  value: {{ include "retool.agentSandbox.npmBaseline.url" . | quote }}
+{{- end }}
 {{- if .Values.rr.agentSandbox.frontendWsProxyDomain }}
 - name: AGENT_SANDBOX_FRONTEND_WS_PROXY_DOMAIN
   value: {{ .Values.rr.agentSandbox.frontendWsProxyDomain | quote }}

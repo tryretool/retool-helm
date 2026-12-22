@@ -1574,6 +1574,8 @@ rr:
     # baseline pins, for deployments with no npm egress. The proxy asks it first
     # and falls back to npmRegistry above. It only has the baseline packages, so
     # other packages still need a reachable registry. It needs no credential.
+    # Enabling it also gives the backend its URL, so sandboxes align their lockfiles
+    # with the baseline before installing.
     npmBaseline:
       enabled: false
       image:
