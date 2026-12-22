@@ -1570,6 +1570,31 @@ rr:
         #   hosts:
         #     - sandbox.yourdomain.com
 
+    # Optional npm registry that serves the npm packages this release's sandbox
+    # baseline pins, for deployments with no npm egress. The proxy asks it first
+    # and falls back to npmRegistry above. It only has the baseline packages, so
+    # other packages still need a reachable registry. It needs no credential.
+    # Enabling it also gives the backend its URL, so sandboxes align their lockfiles
+    # with the baseline before installing.
+    npmBaseline:
+      enabled: false
+      image:
+        repository: tryretool/agent-sandbox-npm-baseline
+        # defaults to agentSandbox.image.tag, then the top level image.tag
+        tag: null
+        pullPolicy: IfNotPresent
+      replicaCount: 1
+      port: 3000
+      # Proxy-side lookup timeout. Leave empty for the proxy default (10000).
+      timeoutMs: ''
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi
+
     # Backend integration: these tell server-side Retool callers how to reach agent executor.
     # controllerUrl defaults to the internal controller service URL when empty.
     # proxyUrl defaults to the namespace-qualified in-cluster proxy Service URL:

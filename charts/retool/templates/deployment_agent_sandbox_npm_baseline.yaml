@@ -1,0 +1,125 @@
+{{- if and (eq (include "retool.rr.componentEnabled" (dict "root" $ "component" "agentSandbox")) "1") (.Values.rr.agentSandbox.npmBaseline).enabled }}
+{{- $as := .Values.rr.agentSandbox -}}
+{{- $nb := $as.npmBaseline -}}
+{{- $nodeSelector := $as.nodeSelector | default .Values.nodeSelector -}}
+{{- $tolerations := $as.tolerations | default .Values.tolerations -}}
+{{- /*
+=======================================================================
+  npm baseline registry: serves the npm packages the release's sandbox
+  baseline pins, so the proxy can install them without npm egress.
+=======================================================================
+*/}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "retool.agentSandbox.npmBaseline.name" . }}
+  labels:
+    {{- include "retool.agentSandbox.npmBaseline.selectorLabels" . | nindent 4 }}
+    {{- include "retool.agentSandbox.npmBaseline.labels" . | nindent 4 }}
+    {{- include "retool.labels" . | nindent 4 }}
+{{- if .Values.deployment.labels }}
+{{ toYaml .Values.deployment.labels | indent 4 }}
+{{- end }}
+{{- if .Values.deployment.annotations }}
+  annotations:
+{{ toYaml .Values.deployment.annotations | indent 4 }}
+{{- end }}
+spec:
+  replicas: {{ $nb.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "retool.agentSandbox.npmBaseline.selectorLabels" . | nindent 6 }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  template:
+    metadata:
+      annotations:
+{{- if .Values.podAnnotations }}
+{{ toYaml .Values.podAnnotations | indent 8 }}
+{{- end }}
+{{- if $as.annotations }}
+{{ toYaml $as.annotations | indent 8 }}
+{{- end }}
+      labels:
+        {{- include "retool.agentSandbox.npmBaseline.selectorLabels" . | nindent 8 }}
+        {{- include "retool.agentSandbox.npmBaseline.labels" . | nindent 8 }}
+        {{- include "retool.labels" . | nindent 8 }}
+{{- if .Values.podLabels }}
+{{ toYaml .Values.podLabels | indent 8 }}
+{{- end }}
+{{- if $as.labels }}
+{{ toYaml $as.labels | indent 8 }}
+{{- end }}
+    spec:
+      automountServiceAccountToken: false
+      {{- if .Values.priorityClassName }}
+      priorityClassName: "{{ .Values.priorityClassName }}"
+      {{- end }}
+      containers:
+        - name: npm-baseline
+          image: "{{ $nb.image.repository }}:{{ $nb.image.tag | default $as.image.tag | default .Values.image.tag }}"
+          imagePullPolicy: {{ $nb.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $nb.port }}
+              protocol: TCP
+          securityContext:
+            # retool_user in the image.
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: PORT
+              value: {{ $nb.port | quote }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            {{- toYaml $nb.resources | nindent 12 }}
+{{- if .Values.image.pullSecrets }}
+      imagePullSecrets:
+{{ toYaml .Values.image.pullSecrets | indent 8 }}
+{{- end }}
+{{- if $as.affinity }}
+      affinity:
+{{ toYaml $as.affinity | indent 8 }}
+{{- end }}
+{{- if $nodeSelector }}
+      nodeSelector:
+{{ toYaml $nodeSelector | indent 8 }}
+{{- end }}
+      tolerations:
+{{ toYaml $tolerations | indent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "retool.agentSandbox.npmBaseline.name" . }}
+  labels:
+    {{- include "retool.agentSandbox.npmBaseline.labels" . | nindent 4 }}
+    {{- include "retool.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ $nb.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "retool.agentSandbox.npmBaseline.selectorLabels" . | nindent 4 }}
+{{- end }}

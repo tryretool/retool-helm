@@ -191,6 +191,15 @@ spec:
         - port: {{ .Values.service.internalPort }}
           protocol: TCP
     {{- end }}
+    {{- if ($as.npmBaseline).enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "retool.agentSandbox.npmBaseline.selectorLabels" . | nindent 14 }}
+      ports:
+        - port: {{ $as.npmBaseline.port }}
+          protocol: TCP
+    {{- end }}
     {{- if $as.networkPolicy.backendAllowlist }}
     - to:
         {{- range $as.networkPolicy.backendAllowlist }}
