@@ -1,0 +1,19 @@
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: retool
+      sectionName: https
+  hostnames:
+    - retool.example.com
+  gcpBackendPolicy:
+    securityPolicy: retool-ingress
+
+multiplayer:
+  enabled: true
+
+mcp:
+  enabled: true
+  config:
+    mcpServiceExternalUrl: https://retool.example.com
+    oauthMainDomain: retool.example.com
+    agentSandboxJwtPrivateKey: test-agent-sandbox-jwt-private-key

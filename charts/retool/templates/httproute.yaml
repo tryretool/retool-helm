@@ -1,3 +1,4 @@
+{{- define "retool.httpRoute.manifests" -}}
 {{- if .Values.httpRoute.enabled }}
 {{- $fullName := include "retool.fullname" . -}}
 {{- $svcPort := .Values.service.externalPort -}}
@@ -90,3 +91,5 @@ spec:
           port: {{ .Values.rr.agentSandbox.proxy.port }}
 {{- end }}
 {{- end }}
+{{- end }}
+{{- include "retool.httpRoute.manifests" . }}

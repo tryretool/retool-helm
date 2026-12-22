@@ -1,0 +1,28 @@
+{{- if and .Values.httpRoute.enabled .Values.httpRoute.gcpBackendPolicy }}
+{{- $services := list }}
+{{- range splitList "\n---\n" (include "retool.httpRoute.manifests" .) }}
+{{- range ((fromYaml .).spec).rules }}
+{{- range .backendRefs }}
+{{- if and (eq (.kind | default "Service") "Service") (not .group) (or (not .namespace) (eq .namespace $.Release.Namespace)) }}
+{{- $services = append $services .name }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- range uniq $services }}
+---
+apiVersion: networking.gke.io/v1
+kind: GCPBackendPolicy
+metadata:
+  name: {{ . }}
+  labels:
+    {{- include "retool.labels" $ | nindent 4 }}
+spec:
+  default:
+    {{- toYaml $.Values.httpRoute.gcpBackendPolicy | nindent 4 }}
+  targetRef:
+    group: ""
+    kind: Service
+    name: {{ . }}
+{{- end }}
+{{- end }}

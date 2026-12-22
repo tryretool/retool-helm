@@ -280,6 +280,12 @@ httpRoute:
   #     backendRefs:
   #       - name: my-service
   #         port: 3000
+  # On GKE, gcpBackendPolicy renders a GCPBackendPolicy with this spec.default
+  # for each Service the HTTPRoutes above send traffic to, for example to
+  # attach a Cloud Armor security policy to all of them:
+  # gcpBackendPolicy:
+  #   securityPolicy: my-cloud-armor-policy
+  gcpBackendPolicy: {}
 
 # Not yet annotated: excluded from values.schema.json and README.md.
 # @schema hidden
