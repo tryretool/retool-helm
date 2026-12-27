@@ -112,6 +112,8 @@ jobs:
         run: python3 .github/test_values_schema.py
       - name: Verify telemetry ClusterRole names are unique per namespace
         run: python3 .github/test_telemetry_rbac.py
+      - name: Verify the metadata-egress NetworkPolicy keeps in-cluster traffic
+        run: python3 .github/test_metadata_egress_networkpolicy.py
       - name: Verify every pod inherits the top-level nodeSelector and tolerations
         run: |
           uv pip install pyyaml
