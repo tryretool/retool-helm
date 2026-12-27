@@ -352,7 +352,9 @@ networkPolicy:
   # application-layer SSRF filter.
   blockCloudMetadataEgress: null
   # Additional CIDRs to deny in backend egress (beyond the metadata IP). e.g.
-  # private ranges you don't want reachable from user-defined requests.
+  # private ranges you don't want reachable from user-defined requests. Setting
+  # this or blockedRanges6 drops the rule that allows all in-cluster pods, which
+  # Cilium / GKE Dataplane V2 need to reach DNS and Services.
   blockedRanges: []
   # IPv6 CIDRs to deny. Empty leaves IPv6 egress fully allowed (metadata is IPv4).
   blockedRanges6: []
