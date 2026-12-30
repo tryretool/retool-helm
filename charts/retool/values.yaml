@@ -572,6 +572,12 @@ backend:
   # By default this is a 6 minutes + 30 seconds + 1 second (391) grace period to allow outstanding queries to complete
   terminationGracePeriodSeconds: 391
 
+  # (Optional) NODE_OPTIONS for the main backend container only, for example
+  # '--max_old_space_size=6144' to cap the V8 heap below the pod memory limit.
+  # Unset by default: Node then sizes the heap itself. A NODE_OPTIONS key in
+  # env takes precedence and also reaches the other pods that read env.
+  # nodeOptions: --max_old_space_size=6144
+
 # Not yet annotated: excluded from values.schema.json and README.md.
 # @schema hidden
 ui:
