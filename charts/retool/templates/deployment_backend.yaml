@@ -293,6 +293,11 @@ spec:
           {{- if or (eq (include "retool.gitServer.enabled" .) "1") (eq (include "retool.retoolos.enabled" .) "1") }}
           {{- include "retool.blobStorage.envVars" . | nindent 10 }}
           {{- end }}
+          {{- /* backend.nodeOptions sets NODE_OPTIONS on the main backend only. A NODE_OPTIONS key in env wins, so it is not rendered twice. */}}
+          {{- if and .Values.backend.nodeOptions (not (hasKey (.Values.env | default dict) "NODE_OPTIONS")) }}
+          - name: NODE_OPTIONS
+            value: {{ .Values.backend.nodeOptions | quote }}
+          {{- end }}
           {{- include "retool.env" .Values.env | nindent 10 }}
           {{- range .Values.environmentSecrets }}
           - name: {{ .name }}
